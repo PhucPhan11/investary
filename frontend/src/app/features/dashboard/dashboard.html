@@ -31,6 +31,24 @@
   </a>
 </section>
 
+@if (allocation(); as a) {
+  <section class="card allocation-card" data-testid="dashboard-allocation">
+    <div class="card__header">
+      <h2 class="card__title" i18n="@@dashboard.allocation">TCBS allocation recommendation</h2>
+      <a routerLink="/allocation" class="link" i18n="@@dashboard.allocationLink">History →</a>
+    </div>
+    <span class="split-legend split-legend--stock"><ng-container i18n="@@allocation.stocks">Stocks</ng-container> <strong>{{ a.stockMin }}–{{ a.stockMax }}%</strong></span>
+    <span class="split-legend split-legend--cash"><ng-container i18n="@@allocation.cash">Cash</ng-container> <strong>{{ a.cashMin }}–{{ a.cashMax }}%</strong></span>
+    <app-split-bar [stockMin]="a.stockMin" [stockMax]="a.stockMax" />
+    <p class="muted allocation-history__note">
+      @if (a.stance) {
+        {{ a.stance }} ·
+      }
+      <ng-container i18n="@@dashboard.allocationSource">Report of {{ a.reportDate | date: 'dd/MM/yyyy' }}, TCBS's opinion, not Investary's advice.</ng-container>
+    </p>
+  </section>
+}
+
 <section class="card">
   <div class="card__header">
     <h2 class="card__title" i18n="@@dashboard.recent">Recently uploaded</h2>

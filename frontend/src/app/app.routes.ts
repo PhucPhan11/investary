@@ -38,6 +38,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/notes/note-detail').then((m) => m.NoteDetailPage),
   },
   {
+    path: 'allocation',
+    title: $localize`:@@title.allocation:TCBS allocation · Investary`,
+    loadComponent: () => import('./features/allocation/allocation-page').then((m) => m.AllocationPage),
+  },
+  {
     path: 'assistant',
     title: $localize`:@@title.researchAssistant:Research assistant · Investary`,
     loadComponent: () => import('./features/assistant/research-assistant').then((m) => m.ResearchAssistant),

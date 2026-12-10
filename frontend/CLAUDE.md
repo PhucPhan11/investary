@@ -60,3 +60,6 @@
 - Personal notes: `features/notes/` (`note-list` with sync, `note-detail` with plain-text sections in `<pre>`). Show a
   source's kind with `shared/components/source-type-tag.ts` and link it with `sourceRoute()` (`/notes/:id` for `NOTE`);
   a note is always tagged "Your note", never as a brokerage source.
+- Brokerage allocation: `features/allocation/allocation-page.ts` (`/allocation`) and a Dashboard card; the bar is
+  `shared/components/split-bar.ts` (CSS widths, no chart library). Fixtures in `testing/allocation-fixtures.ts`. Always show
+  the figures as TCBS's opinion and label chart-derived weeks.

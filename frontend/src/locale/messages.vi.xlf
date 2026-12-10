@@ -12947,5 +12947,322 @@
         <target>Ghi chú của bạn</target>
       </segment>
     </unit>
+    <unit id="title.allocation">
+      <notes>
+        <note category="location">src/app/app.routes.ts:42</note>
+      </notes>
+      <segment>
+        <source>TCBS allocation · Investary</source>
+        <target>Phân bổ TCBS · Investary</target>
+      </segment>
+    </unit>
+    <unit id="allocation.title">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:3,4</note>
+      </notes>
+      <segment>
+        <source>TCBS cash / stock allocation</source>
+        <target>Phân bổ tiền mặt / cổ phiếu của TCBS</target>
+      </segment>
+    </unit>
+    <unit id="allocation.subtitle">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:4,6</note>
+      </notes>
+      <segment>
+        <source>How much TCBS recommends holding in stocks and in cash, read from its weekly allocation reports.</source>
+        <target>Tỷ trọng cổ phiếu và tiền mặt TCBS khuyến nghị nắm giữ, đọc từ báo cáo phân bổ hằng tuần của TCBS.</target>
+      </segment>
+    </unit>
+    <unit id="allocation.rescanning">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:8,10</note>
+      </notes>
+      <segment>
+        <source>Scanning…</source>
+        <target>Đang quét…</target>
+      </segment>
+    </unit>
+    <unit id="allocation.rescan">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:10,12</note>
+      </notes>
+      <segment>
+        <source>Scan library again</source>
+        <target>Quét lại thư viện</target>
+      </segment>
+    </unit>
+    <unit id="allocation.disclaimer">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:15,17</note>
+      </notes>
+      <segment>
+        <source>This is TCBS&apos;s recommendation (third-party opinion), not Investary&apos;s advice. Figures are copied from the reports as printed.</source>
+        <target>Đây là khuyến nghị của TCBS (ý kiến bên thứ ba), không phải khuyến nghị của Investary. Số liệu được sao chép nguyên văn từ báo cáo.</target>
+      </segment>
+    </unit>
+    <unit id="allocation.rescanResult">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:19,20</note>
+      </notes>
+      <segment>
+        <source>Scanned <ph id="0" equiv="INTERPOLATION" disp="{{ r.scanned }}"/> document(s): <ph id="1" equiv="INTERPOLATION_1" disp="{{ r.found }}"/> allocation report(s) found.</source>
+        <target>Đã quét <ph id="0" equiv="INTERPOLATION" disp="{{ r.scanned }}"/> tài liệu: tìm thấy <ph id="1" equiv="INTERPOLATION_1" disp="{{ r.found }}"/> báo cáo phân bổ.</target>
+      </segment>
+    </unit>
+    <unit id="allocation.rescanUnparsed">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:21,22</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ r.unparsed }}"/> report(s) could not be read safely and were left out.</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ r.unparsed }}"/> báo cáo không đọc được an toàn nên đã bị bỏ qua.</target>
+      </segment>
+    </unit>
+    <unit id="allocation.loading">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:30,31</note>
+      </notes>
+      <segment>
+        <source>Loading allocation recommendations…</source>
+        <target>Đang tải khuyến nghị phân bổ…</target>
+      </segment>
+    </unit>
+    <unit id="allocation.latest">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:35,36</note>
+      </notes>
+      <segment>
+        <source>Latest recommendation</source>
+        <target>Khuyến nghị mới nhất</target>
+      </segment>
+    </unit>
+    <unit id="allocation.reportOf">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:37,38</note>
+      </notes>
+      <segment>
+        <source>Report of <ph id="0" equiv="INTERPOLATION" disp="{{ latest.reportDate | date: &apos;dd/MM/yyyy&apos; }}"/></source>
+        <target>Báo cáo ngày <ph id="0" equiv="INTERPOLATION" disp="{{ latest.reportDate | date: &apos;dd/MM/yyyy&apos; }}"/></target>
+      </segment>
+    </unit>
+    <unit id="allocation.openReport">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:38,41</note>
+      </notes>
+      <segment>
+        <source>Open the PDF</source>
+        <target>Mở PDF</target>
+      </segment>
+    </unit>
+    <unit id="allocation.stocks">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:49</note>
+        <note category="location">src/app/features/dashboard/dashboard.html:40</note>
+      </notes>
+      <segment>
+        <source>Stocks</source>
+        <target>Cổ phiếu</target>
+      </segment>
+    </unit>
+    <unit id="allocation.cash">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:52</note>
+        <note category="location">src/app/features/dashboard/dashboard.html:41</note>
+      </notes>
+      <segment>
+        <source>Cash</source>
+        <target>Tiền mặt</target>
+      </segment>
+    </unit>
+    <unit id="allocation.week">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:60,62</note>
+      </notes>
+      <segment>
+        <source>week</source>
+        <target>tuần</target>
+      </segment>
+    </unit>
+    <unit id="allocation.history">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:71,72</note>
+      </notes>
+      <segment>
+        <source>Weekly history</source>
+        <target>Lịch sử theo tuần</target>
+      </segment>
+    </unit>
+    <unit id="allocation.reportCount">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:72,73</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ o.reportCount }}"/> report(s) in the library</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ o.reportCount }}"/> báo cáo trong thư viện</target>
+      </segment>
+    </unit>
+    <unit id="allocation.col.week">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:78,79</note>
+      </notes>
+      <segment>
+        <source>Week</source>
+        <target>Tuần</target>
+      </segment>
+    </unit>
+    <unit id="allocation.col.split">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:79,80</note>
+      </notes>
+      <segment>
+        <source>Stocks / cash</source>
+        <target>Cổ phiếu / tiền mặt</target>
+      </segment>
+    </unit>
+    <unit id="allocation.col.bar">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:80,81</note>
+      </notes>
+      <segment>
+        <source>Split</source>
+        <target>Tỷ trọng</target>
+      </segment>
+    </unit>
+    <unit id="allocation.col.source">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:81,83</note>
+      </notes>
+      <segment>
+        <source>Source</source>
+        <target>Nguồn</target>
+      </segment>
+    </unit>
+    <unit id="allocation.basis.report">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:97,98</note>
+      </notes>
+      <segment>
+        <source>Weekly report</source>
+        <target>Báo cáo tuần</target>
+      </segment>
+    </unit>
+    <unit id="allocation.chartDiffersHelp">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:99</note>
+      </notes>
+      <segment>
+        <source>A later report&apos;s chart shows a different range for this week; the week&apos;s own report is shown.</source>
+        <target>Biểu đồ trong một báo cáo sau ghi tỷ trọng khác cho tuần này; đang hiển thị số liệu từ báo cáo của chính tuần đó.</target>
+      </segment>
+    </unit>
+    <unit id="allocation.chartDiffers">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:99,101</note>
+      </notes>
+      <segment>
+        <source>Chart differs</source>
+        <target>Biểu đồ khác</target>
+      </segment>
+    </unit>
+    <unit id="allocation.basis.chart">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:102,103</note>
+      </notes>
+      <segment>
+        <source>From the chart in the report of <ph id="0" equiv="INTERPOLATION" disp="{{ w.sourceReportDate | date: &apos;dd/MM&apos; }}"/></source>
+        <target>Theo biểu đồ trong báo cáo <ph id="0" equiv="INTERPOLATION" disp="{{ w.sourceReportDate | date: &apos;dd/MM&apos; }}"/></target>
+      </segment>
+    </unit>
+    <unit id="allocation.chartNote">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:110,113</note>
+      </notes>
+      <segment>
+        <source>Weeks without their own report in the library are read from the 8-week history chart printed in a later report. A chart that cannot be read reliably is left out.</source>
+        <target>Các tuần chưa có báo cáo riêng trong thư viện được đọc từ biểu đồ lịch sử 8 tuần in trong báo cáo sau. Biểu đồ không đọc được chắc chắn sẽ bị bỏ qua.</target>
+      </segment>
+    </unit>
+    <unit id="allocation.empty">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:114</note>
+      </notes>
+      <segment>
+        <source>No allocation reports yet</source>
+        <target>Chưa có báo cáo phân bổ</target>
+      </segment>
+    </unit>
+    <unit id="allocation.emptyHelp">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:114,115</note>
+      </notes>
+      <segment>
+        <source>Import the TCBS emails and download their reports, or press Scan library again.</source>
+        <target>Import email TCBS và tải các báo cáo được liên kết, hoặc bấm Quét lại thư viện.</target>
+      </segment>
+    </unit>
+    <unit id="allocation.error.rescan">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.ts:50</note>
+      </notes>
+      <segment>
+        <source>Could not scan the library.</source>
+        <target>Không quét được thư viện.</target>
+      </segment>
+    </unit>
+    <unit id="allocation.error.load">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.ts:63</note>
+      </notes>
+      <segment>
+        <source>Could not load the allocation recommendations.</source>
+        <target>Không tải được khuyến nghị phân bổ.</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.allocation">
+      <notes>
+        <note category="location">src/app/features/dashboard/dashboard.html:37,38</note>
+      </notes>
+      <segment>
+        <source>TCBS allocation recommendation</source>
+        <target>Khuyến nghị phân bổ của TCBS</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.allocationLink">
+      <notes>
+        <note category="location">src/app/features/dashboard/dashboard.html:38,40</note>
+      </notes>
+      <segment>
+        <source>History →</source>
+        <target>Lịch sử →</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.allocationSource">
+      <notes>
+        <note category="location">src/app/features/dashboard/dashboard.html:47,48</note>
+      </notes>
+      <segment>
+        <source>Report of <ph id="0" equiv="INTERPOLATION" disp="{{ a.reportDate | date: &apos;dd/MM/yyyy&apos; }}"/>, TCBS&apos;s opinion, not Investary&apos;s advice.</source>
+        <target>Báo cáo ngày <ph id="0" equiv="INTERPOLATION" disp="{{ a.reportDate | date: &apos;dd/MM/yyyy&apos; }}"/>, là ý kiến của TCBS, không phải khuyến nghị của Investary.</target>
+      </segment>
+    </unit>
+    <unit id="nav.allocation">
+      <notes>
+        <note category="location">src/app/layout/shell.ts:40,41</note>
+      </notes>
+      <segment>
+        <source>TCBS allocation</source>
+        <target>Phân bổ TCBS</target>
+      </segment>
+    </unit>
+    <unit id="splitBar.label">
+      <notes>
+        <note category="location">src/app/shared/components/split-bar.ts:26</note>
+      </notes>
+      <segment>
+        <source>Stocks <ph id="0" equiv="stockMin" disp="this.stockMin()"/>–<ph id="1" equiv="stockMax" disp="this.stockMax()"/>%, cash <ph id="2" equiv="cashMin" disp="100 - this.stockMax()"/>–<ph id="3" equiv="cashMax" disp="100 - this.stockMin()"/>%</source>
+        <target>Cổ phiếu <ph id="0" equiv="stockMin" disp="this.stockMin()"/>–<ph id="1" equiv="stockMax" disp="this.stockMax()"/>%, tiền mặt <ph id="2" equiv="cashMin" disp="100 - this.stockMax()"/>–<ph id="3" equiv="cashMax" disp="100 - this.stockMin()"/>%</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

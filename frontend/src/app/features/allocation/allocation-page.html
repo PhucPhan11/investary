@@ -1,0 +1,117 @@
+<section class="page-header">
+  <div>
+    <h1 class="page-title" i18n="@@allocation.title">TCBS cash / stock allocation</h1>
+    <p class="page-subtitle" i18n="@@allocation.subtitle">How much TCBS recommends holding in stocks and in cash, read from its weekly allocation reports.</p>
+  </div>
+  <button type="button" class="btn btn--ghost" [disabled]="rescanning()" (click)="rescan()">
+    @if (rescanning()) {
+      <ng-container i18n="@@allocation.rescanning">Scanning…</ng-container>
+    } @else {
+      <ng-container i18n="@@allocation.rescan">Scan library again</ng-container>
+    }
+  </button>
+</section>
+
+<app-alert kind="info" i18n="@@allocation.disclaimer">This is TCBS's recommendation (third-party opinion), not Investary's advice. Figures are copied from the reports as printed.</app-alert>
+
+@if (result(); as r) {
+  <app-alert kind="success" [dismissible]="true" (dismissed)="result.set(null)">
+    <ng-container i18n="@@allocation.rescanResult">Scanned {{ r.scanned }} document(s): {{ r.found }} allocation report(s) found.</ng-container>
+    @if (r.unparsed) {
+      {{ ' ' }}<ng-container i18n="@@allocation.rescanUnparsed">{{ r.unparsed }} report(s) could not be read safely and were left out.</ng-container>
+    }
+  </app-alert>
+}
+@if (error(); as message) {
+  <app-alert kind="error" [dismissible]="true" (dismissed)="error.set(null)">{{ message }}</app-alert>
+}
+
+@if (loading() && !overview()) {
+  <p class="muted" i18n="@@allocation.loading">Loading allocation recommendations…</p>
+} @else if (overview(); as o) {
+  @if (o.latest; as latest) {
+    <section class="card allocation-latest" data-testid="allocation-latest">
+      <div class="card__header">
+        <h2 class="card__title" i18n="@@allocation.latest">Latest recommendation</h2>
+        <span class="muted">
+          <ng-container i18n="@@allocation.reportOf">Report of {{ latest.reportDate | date: 'dd/MM/yyyy' }}</ng-container>
+          · <a class="link" [routerLink]="['/documents', latest.documentId]" i18n="@@allocation.openReport">Open the PDF</a>
+        </span>
+      </div>
+      @if (latest.stance) {
+        <p class="allocation-latest__stance">{{ latest.stance }}</p>
+      }
+      @if (latest.summary) {
+        <p class="allocation-latest__summary">{{ latest.summary }}</p>
+      }
+      <div class="allocation-latest__figures">
+        <span class="split-legend split-legend--stock" data-testid="latest-stock">
+          <ng-container i18n="@@allocation.stocks">Stocks</ng-container> <strong>{{ latest.stockMin }}–{{ latest.stockMax }}%</strong>
+        </span>
+        <span class="split-legend split-legend--cash" data-testid="latest-cash">
+          <ng-container i18n="@@allocation.cash">Cash</ng-container> <strong>{{ latest.cashMin }}–{{ latest.cashMax }}%</strong>
+        </span>
+      </div>
+      <app-split-bar [stockMin]="latest.stockMin" [stockMax]="latest.stockMax" />
+      @if (latest.vnindexClose !== null) {
+        <p class="muted allocation-latest__index">
+          VN-Index {{ latest.vnindexClose | number: '1.2-2' }}
+          @if (latest.vnindexWeekPct !== null) {
+            ({{ latest.vnindexWeekPct > 0 ? '+' : '' }}{{ latest.vnindexWeekPct | number: '1.2-2' }}% <ng-container i18n="@@allocation.week">week</ng-container>)
+          }
+          @if (latest.rsi14 !== null) {
+            · RSI(14) {{ latest.rsi14 | number: '1.1-1' }}
+          }
+        </p>
+      }
+    </section>
+
+    <section class="card">
+      <div class="card__header">
+        <h2 class="card__title" i18n="@@allocation.history">Weekly history</h2>
+        <span class="muted" i18n="@@allocation.reportCount">{{ o.reportCount }} report(s) in the library</span>
+      </div>
+      <div class="table-wrap">
+        <table class="table allocation-history">
+          <thead>
+            <tr>
+              <th scope="col" i18n="@@allocation.col.week">Week</th>
+              <th scope="col" i18n="@@allocation.col.split">Stocks / cash</th>
+              <th scope="col" class="allocation-history__bar-col" i18n="@@allocation.col.bar">Split</th>
+              <th scope="col" i18n="@@allocation.col.source">Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (w of o.weeks; track w.week) {
+              <tr [attr.data-testid]="'week-' + w.week">
+                <td>{{ w.week | date: 'dd/MM/yyyy' }}</td>
+                <td>
+                  {{ w.stockMin }}–{{ w.stockMax }}% / {{ w.cashMin }}–{{ w.cashMax }}%
+                  @if (w.stance) {
+                    <div class="muted allocation-history__stance">{{ w.stance }}</div>
+                  }
+                </td>
+                <td class="allocation-history__bar-col"><app-split-bar [stockMin]="w.stockMin" [stockMax]="w.stockMax" [compact]="true" /></td>
+                <td>
+                  @if (w.basis === 'REPORT') {
+                    <a class="badge badge--info" [routerLink]="['/documents', w.sourceDocumentId]" i18n="@@allocation.basis.report">Weekly report</a>
+                    @if (w.chartDiffers) {
+                      {{ ' ' }}<span class="badge badge--warning" i18n-title="@@allocation.chartDiffersHelp" title="A later report's chart shows a different range for this week; the week's own report is shown." i18n="@@allocation.chartDiffers">Chart differs</span>
+                    }
+                  } @else {
+                    <a class="badge badge--muted" [routerLink]="['/documents', w.sourceDocumentId]" i18n="@@allocation.basis.chart">From the chart in the report of {{ w.sourceReportDate | date: 'dd/MM' }}</a>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="muted allocation-history__note" i18n="@@allocation.chartNote">Weeks without their own report in the library are read from the 8-week history chart printed in a later report. A chart that cannot be read reliably is left out.</p>
+    </section>
+  } @else {
+    <section class="card">
+      <app-empty-state title="No allocation reports yet" i18n-title="@@allocation.empty"><ng-container i18n="@@allocation.emptyHelp">Import the TCBS emails and download their reports, or press Scan library again.</ng-container></app-empty-state>
+    </section>
+  }
+}

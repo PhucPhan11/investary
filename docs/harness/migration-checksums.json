@@ -10,5 +10,6 @@
   "V9__automation_center.sql": "480f8485167058db71467318a8cb0b40b7d1379bcbbf05775e0eade4c5f809e6",
   "V10__decision_journal.sql": "342c7a130a0ff9affd23085a8786c738e73cdd466f9db1537c94207a69c4e443",
   "V11__research_notebooks.sql": "ed9b4c8a095fac722e1b185f0e500ead64259912abf3e0a3e9599194aceb7f2b",
-  "V12__personal_notes.sql": "bd58fac3162f17b49c680bace7c8de8ccfd4f036ede1a97c67d0eebd0ffe90fe"
+  "V12__personal_notes.sql": "bd58fac3162f17b49c680bace7c8de8ccfd4f036ede1a97c67d0eebd0ffe90fe",
+  "V13__allocation_recommendations.sql": "8a36bfe000a923080ade2c3eeb54940a2f819cd41ba977ae69970d553b0c15a7"
 }

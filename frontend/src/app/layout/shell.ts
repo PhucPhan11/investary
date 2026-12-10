@@ -37,6 +37,7 @@ import { NotificationBell } from '../shared/components/notification-bell';
         <a routerLink="/journal" routerLinkActive="nav__link--active" class="nav__link" i18n="@@nav.journal">Journal</a>
         <a routerLink="/profile" routerLinkActive="nav__link--active" class="nav__link" i18n="@@nav.profile">Profile</a>
         <a routerLink="/briefs" routerLinkActive="nav__link--active" class="nav__link" i18n="@@nav.briefs">Daily brief</a>
+        <a routerLink="/allocation" routerLinkActive="nav__link--active" class="nav__link" i18n="@@nav.allocation">TCBS allocation</a>
         <a routerLink="/assistant" routerLinkActive="nav__link--active" class="nav__link" i18n="@@nav.assistant">Research assistant</a>
         <a routerLink="/notebooks" routerLinkActive="nav__link--active" class="nav__link" i18n="@@nav.notebooks">Notebooks</a>
         <a routerLink="/notes" routerLinkActive="nav__link--active" class="nav__link" i18n="@@nav.notes">Notes</a>

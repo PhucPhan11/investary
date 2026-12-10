@@ -1917,3 +1917,101 @@ h3 {
   padding-left: 1.1rem;
   overflow-wrap: anywhere;
 }
+
+// ---- Brokerage cash / stock allocation (ADR 0018) -------------------------
+
+/* Stock share (solid), the recommended range (striped), then cash. Widths are set inline in percent. */
+.split-bar {
+  display: flex;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0.5rem 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+
+  &--compact {
+    height: 0.75rem;
+    margin: 0;
+    min-width: 8rem;
+  }
+
+  &__stock {
+    background: var(--navy-700);
+  }
+
+  &__range {
+    background: repeating-linear-gradient(135deg, var(--navy-500) 0 4px, var(--navy-100) 4px 8px);
+  }
+
+  &__cash {
+    background: var(--green-600);
+  }
+}
+
+.split-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-right: 1.25rem;
+
+  &::before {
+    content: '';
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 3px;
+  }
+
+  &--stock::before {
+    background: var(--navy-700);
+  }
+
+  &--cash::before {
+    background: var(--green-600);
+  }
+
+  strong {
+    font-size: 1.25rem;
+  }
+}
+
+.allocation-latest {
+  &__stance {
+    margin: 0 0 0.25rem;
+    font-weight: 700;
+    color: var(--navy-700);
+    letter-spacing: 0.03em;
+  }
+
+  &__summary {
+    margin: 0 0 0.75rem;
+  }
+
+  &__figures {
+    margin-top: 0.5rem;
+  }
+
+  &__index {
+    margin: 0.25rem 0 0;
+  }
+}
+
+.allocation-history {
+  &__bar-col {
+    width: 30%;
+  }
+
+  &__stance {
+    font-size: 0.78rem;
+  }
+
+  &__note {
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
+  }
+}
+
+.allocation-card {
+  margin-bottom: 1.5rem;
+}

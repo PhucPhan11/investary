@@ -57,9 +57,17 @@
         <source>Note · Investary</source>
       </segment>
     </unit>
-    <unit id="title.researchAssistant">
+    <unit id="title.allocation">
       <notes>
         <note category="location">src/app/app.routes.ts:42</note>
+      </notes>
+      <segment>
+        <source>TCBS allocation · Investary</source>
+      </segment>
+    </unit>
+    <unit id="title.researchAssistant">
+      <notes>
+        <note category="location">src/app/app.routes.ts:47</note>
       </notes>
       <segment>
         <source>Research assistant · Investary</source>
@@ -67,7 +75,7 @@
     </unit>
     <unit id="title.notebooks">
       <notes>
-        <note category="location">src/app/app.routes.ts:47</note>
+        <note category="location">src/app/app.routes.ts:52</note>
       </notes>
       <segment>
         <source>Research notebooks · Investary</source>
@@ -75,7 +83,7 @@
     </unit>
     <unit id="title.notebook">
       <notes>
-        <note category="location">src/app/app.routes.ts:52</note>
+        <note category="location">src/app/app.routes.ts:57</note>
       </notes>
       <segment>
         <source>Notebook · Investary</source>
@@ -83,7 +91,7 @@
     </unit>
     <unit id="title.portfolios">
       <notes>
-        <note category="location">src/app/app.routes.ts:57</note>
+        <note category="location">src/app/app.routes.ts:62</note>
       </notes>
       <segment>
         <source>Portfolios · Investary</source>
@@ -91,7 +99,7 @@
     </unit>
     <unit id="title.portfolio">
       <notes>
-        <note category="location">src/app/app.routes.ts:62</note>
+        <note category="location">src/app/app.routes.ts:67</note>
       </notes>
       <segment>
         <source>Portfolio · Investary</source>
@@ -99,7 +107,7 @@
     </unit>
     <unit id="title.investorProfile">
       <notes>
-        <note category="location">src/app/app.routes.ts:67</note>
+        <note category="location">src/app/app.routes.ts:72</note>
       </notes>
       <segment>
         <source>Investor profile · Investary</source>
@@ -107,7 +115,7 @@
     </unit>
     <unit id="title.dailyBrief">
       <notes>
-        <note category="location">src/app/app.routes.ts:72</note>
+        <note category="location">src/app/app.routes.ts:77</note>
       </notes>
       <segment>
         <source>Daily brief · Investary</source>
@@ -115,7 +123,7 @@
     </unit>
     <unit id="title.brief">
       <notes>
-        <note category="location">src/app/app.routes.ts:77</note>
+        <note category="location">src/app/app.routes.ts:82</note>
       </notes>
       <segment>
         <source>Brief · Investary</source>
@@ -123,7 +131,7 @@
     </unit>
     <unit id="title.automationCenter">
       <notes>
-        <note category="location">src/app/app.routes.ts:86</note>
+        <note category="location">src/app/app.routes.ts:91</note>
       </notes>
       <segment>
         <source>Automation Center · Investary</source>
@@ -131,7 +139,7 @@
     </unit>
     <unit id="title.sourcesAutomationCenter">
       <notes>
-        <note category="location">src/app/app.routes.ts:91</note>
+        <note category="location">src/app/app.routes.ts:96</note>
       </notes>
       <segment>
         <source>Sources · Automation Center · Investary</source>
@@ -139,7 +147,7 @@
     </unit>
     <unit id="title.jobsAutomationCenter">
       <notes>
-        <note category="location">src/app/app.routes.ts:96</note>
+        <note category="location">src/app/app.routes.ts:101</note>
       </notes>
       <segment>
         <source>Jobs · Automation Center · Investary</source>
@@ -147,7 +155,7 @@
     </unit>
     <unit id="title.jobAutomationCenter">
       <notes>
-        <note category="location">src/app/app.routes.ts:101</note>
+        <note category="location">src/app/app.routes.ts:106</note>
       </notes>
       <segment>
         <source>Job · Automation Center · Investary</source>
@@ -155,7 +163,7 @@
     </unit>
     <unit id="title.settingsAutomationCenter">
       <notes>
-        <note category="location">src/app/app.routes.ts:106</note>
+        <note category="location">src/app/app.routes.ts:111</note>
       </notes>
       <segment>
         <source>Settings · Automation Center · Investary</source>
@@ -163,7 +171,7 @@
     </unit>
     <unit id="title.aiUsageAutomationCenter">
       <notes>
-        <note category="location">src/app/app.routes.ts:111</note>
+        <note category="location">src/app/app.routes.ts:116</note>
       </notes>
       <segment>
         <source>AI usage · Automation Center · Investary</source>
@@ -171,7 +179,7 @@
     </unit>
     <unit id="title.decisionJournal">
       <notes>
-        <note category="location">src/app/app.routes.ts:118</note>
+        <note category="location">src/app/app.routes.ts:123</note>
       </notes>
       <segment>
         <source>Decision journal · Investary</source>
@@ -179,7 +187,7 @@
     </unit>
     <unit id="title.newDecision">
       <notes>
-        <note category="location">src/app/app.routes.ts:123</note>
+        <note category="location">src/app/app.routes.ts:128</note>
       </notes>
       <segment>
         <source>New decision · Investary</source>
@@ -187,7 +195,7 @@
     </unit>
     <unit id="title.decision">
       <notes>
-        <note category="location">src/app/app.routes.ts:128</note>
+        <note category="location">src/app/app.routes.ts:133</note>
       </notes>
       <segment>
         <source>Decision · Investary</source>
@@ -195,7 +203,7 @@
     </unit>
     <unit id="title.editDecision">
       <notes>
-        <note category="location">src/app/app.routes.ts:133</note>
+        <note category="location">src/app/app.routes.ts:138</note>
       </notes>
       <segment>
         <source>Edit decision · Investary</source>
@@ -203,7 +211,7 @@
     </unit>
     <unit id="title.notifications">
       <notes>
-        <note category="location">src/app/app.routes.ts:138</note>
+        <note category="location">src/app/app.routes.ts:143</note>
       </notes>
       <segment>
         <source>Notifications · Investary</source>
@@ -489,6 +497,240 @@
         <source>Transaction unlinked</source>
       </segment>
     </unit>
+    <unit id="allocation.title">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:3,4</note>
+      </notes>
+      <segment>
+        <source>TCBS cash / stock allocation</source>
+      </segment>
+    </unit>
+    <unit id="allocation.subtitle">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:4,6</note>
+      </notes>
+      <segment>
+        <source>How much TCBS recommends holding in stocks and in cash, read from its weekly allocation reports.</source>
+      </segment>
+    </unit>
+    <unit id="allocation.rescanning">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:8,10</note>
+      </notes>
+      <segment>
+        <source>Scanning…</source>
+      </segment>
+    </unit>
+    <unit id="allocation.rescan">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:10,12</note>
+      </notes>
+      <segment>
+        <source>Scan library again</source>
+      </segment>
+    </unit>
+    <unit id="allocation.disclaimer">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:15,17</note>
+      </notes>
+      <segment>
+        <source>This is TCBS&apos;s recommendation (third-party opinion), not Investary&apos;s advice. Figures are copied from the reports as printed.</source>
+      </segment>
+    </unit>
+    <unit id="allocation.rescanResult">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:19,20</note>
+      </notes>
+      <segment>
+        <source>Scanned <ph id="0" equiv="INTERPOLATION" disp="{{ r.scanned }}"/> document(s): <ph id="1" equiv="INTERPOLATION_1" disp="{{ r.found }}"/> allocation report(s) found.</source>
+      </segment>
+    </unit>
+    <unit id="allocation.rescanUnparsed">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:21,22</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ r.unparsed }}"/> report(s) could not be read safely and were left out.</source>
+      </segment>
+    </unit>
+    <unit id="allocation.loading">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:30,31</note>
+      </notes>
+      <segment>
+        <source>Loading allocation recommendations…</source>
+      </segment>
+    </unit>
+    <unit id="allocation.latest">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:35,36</note>
+      </notes>
+      <segment>
+        <source>Latest recommendation</source>
+      </segment>
+    </unit>
+    <unit id="allocation.reportOf">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:37,38</note>
+      </notes>
+      <segment>
+        <source>Report of <ph id="0" equiv="INTERPOLATION" disp="{{ latest.reportDate | date: &apos;dd/MM/yyyy&apos; }}"/></source>
+      </segment>
+    </unit>
+    <unit id="allocation.openReport">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:38,41</note>
+      </notes>
+      <segment>
+        <source>Open the PDF</source>
+      </segment>
+    </unit>
+    <unit id="allocation.stocks">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:49</note>
+        <note category="location">src/app/features/dashboard/dashboard.html:40</note>
+      </notes>
+      <segment>
+        <source>Stocks</source>
+      </segment>
+    </unit>
+    <unit id="allocation.cash">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:52</note>
+        <note category="location">src/app/features/dashboard/dashboard.html:41</note>
+      </notes>
+      <segment>
+        <source>Cash</source>
+      </segment>
+    </unit>
+    <unit id="allocation.week">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:60,62</note>
+      </notes>
+      <segment>
+        <source>week</source>
+      </segment>
+    </unit>
+    <unit id="allocation.history">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:71,72</note>
+      </notes>
+      <segment>
+        <source>Weekly history</source>
+      </segment>
+    </unit>
+    <unit id="allocation.reportCount">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:72,73</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ o.reportCount }}"/> report(s) in the library</source>
+      </segment>
+    </unit>
+    <unit id="allocation.col.week">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:78,79</note>
+      </notes>
+      <segment>
+        <source>Week</source>
+      </segment>
+    </unit>
+    <unit id="allocation.col.split">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:79,80</note>
+      </notes>
+      <segment>
+        <source>Stocks / cash</source>
+      </segment>
+    </unit>
+    <unit id="allocation.col.bar">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:80,81</note>
+      </notes>
+      <segment>
+        <source>Split</source>
+      </segment>
+    </unit>
+    <unit id="allocation.col.source">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:81,83</note>
+      </notes>
+      <segment>
+        <source>Source</source>
+      </segment>
+    </unit>
+    <unit id="allocation.basis.report">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:97,98</note>
+      </notes>
+      <segment>
+        <source>Weekly report</source>
+      </segment>
+    </unit>
+    <unit id="allocation.chartDiffersHelp">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:99</note>
+      </notes>
+      <segment>
+        <source>A later report&apos;s chart shows a different range for this week; the week&apos;s own report is shown.</source>
+      </segment>
+    </unit>
+    <unit id="allocation.chartDiffers">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:99,101</note>
+      </notes>
+      <segment>
+        <source>Chart differs</source>
+      </segment>
+    </unit>
+    <unit id="allocation.basis.chart">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:102,103</note>
+      </notes>
+      <segment>
+        <source>From the chart in the report of <ph id="0" equiv="INTERPOLATION" disp="{{ w.sourceReportDate | date: &apos;dd/MM&apos; }}"/></source>
+      </segment>
+    </unit>
+    <unit id="allocation.chartNote">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:110,113</note>
+      </notes>
+      <segment>
+        <source>Weeks without their own report in the library are read from the 8-week history chart printed in a later report. A chart that cannot be read reliably is left out.</source>
+      </segment>
+    </unit>
+    <unit id="allocation.empty">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:114</note>
+      </notes>
+      <segment>
+        <source>No allocation reports yet</source>
+      </segment>
+    </unit>
+    <unit id="allocation.emptyHelp">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.html:114,115</note>
+      </notes>
+      <segment>
+        <source>Import the TCBS emails and download their reports, or press Scan library again.</source>
+      </segment>
+    </unit>
+    <unit id="allocation.error.rescan">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.ts:50</note>
+      </notes>
+      <segment>
+        <source>Could not scan the library.</source>
+      </segment>
+    </unit>
+    <unit id="allocation.error.load">
+      <notes>
+        <note category="location">src/app/features/allocation/allocation-page.ts:63</note>
+      </notes>
+      <segment>
+        <source>Could not load the allocation recommendations.</source>
+      </segment>
+    </unit>
     <unit id="researchAssistant.researchAssistant">
       <notes>
         <note category="location">src/app/features/assistant/research-assistant.html:3,4</note>
@@ -611,7 +853,7 @@
     </unit>
     <unit id="researchAssistant.modePortfolio">
       <notes>
-        <note category="location">src/app/features/assistant/research-assistant.html:47,49</note>
+        <note category="location">src/app/features/assistant/research-assistant.html:47,50</note>
       </notes>
       <segment>
         <source>Portfolio-aware</source>
@@ -845,7 +1087,7 @@
     </unit>
     <unit id="researchAssistant.cited">
       <notes>
-        <note category="location">src/app/features/assistant/research-assistant.html:217,218</note>
+        <note category="location">src/app/features/assistant/research-assistant.html:217,219</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="INTERPOLATION" disp="{{ t.answer?.citations?.length ?? 0 }}"/> cited</source>
@@ -4848,9 +5090,33 @@
         <source>Imported emails</source>
       </segment>
     </unit>
+    <unit id="dashboard.allocation">
+      <notes>
+        <note category="location">src/app/features/dashboard/dashboard.html:37,38</note>
+      </notes>
+      <segment>
+        <source>TCBS allocation recommendation</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.allocationLink">
+      <notes>
+        <note category="location">src/app/features/dashboard/dashboard.html:38,40</note>
+      </notes>
+      <segment>
+        <source>History →</source>
+      </segment>
+    </unit>
+    <unit id="dashboard.allocationSource">
+      <notes>
+        <note category="location">src/app/features/dashboard/dashboard.html:47,48</note>
+      </notes>
+      <segment>
+        <source>Report of <ph id="0" equiv="INTERPOLATION" disp="{{ a.reportDate | date: &apos;dd/MM/yyyy&apos; }}"/>, TCBS&apos;s opinion, not Investary&apos;s advice.</source>
+      </segment>
+    </unit>
     <unit id="dashboard.recent">
       <notes>
-        <note category="location">src/app/features/dashboard/dashboard.html:36,37</note>
+        <note category="location">src/app/features/dashboard/dashboard.html:54,55</note>
       </notes>
       <segment>
         <source>Recently uploaded</source>
@@ -4858,7 +5124,7 @@
     </unit>
     <unit id="dashboard.viewLibrary">
       <notes>
-        <note category="location">src/app/features/dashboard/dashboard.html:37,41</note>
+        <note category="location">src/app/features/dashboard/dashboard.html:55,59</note>
       </notes>
       <segment>
         <source>View library →</source>
@@ -4866,7 +5132,7 @@
     </unit>
     <unit id="documents.loading">
       <notes>
-        <note category="location">src/app/features/dashboard/dashboard.html:41,42</note>
+        <note category="location">src/app/features/dashboard/dashboard.html:59,60</note>
         <note category="location">src/app/features/documents/document-library.html:26,27</note>
       </notes>
       <segment>
@@ -4875,7 +5141,7 @@
     </unit>
     <unit id="dashboard.emptyTitle">
       <notes>
-        <note category="location">src/app/features/dashboard/dashboard.html:43</note>
+        <note category="location">src/app/features/dashboard/dashboard.html:61</note>
       </notes>
       <segment>
         <source>No research reports yet</source>
@@ -4883,7 +5149,7 @@
     </unit>
     <unit id="dashboard.empty">
       <notes>
-        <note category="location">src/app/features/dashboard/dashboard.html:44</note>
+        <note category="location">src/app/features/dashboard/dashboard.html:62</note>
       </notes>
       <segment>
         <source>Upload a brokerage PDF in the <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/documents&quot; class=&quot;link&quot;&gt;" dispEnd="&lt;/a&gt;">document library</pc> to get started.</source>
@@ -4891,7 +5157,7 @@
     </unit>
     <unit id="documents.unknownBrokerage">
       <notes>
-        <note category="location">src/app/features/dashboard/dashboard.ts:27</note>
+        <note category="location">src/app/features/dashboard/dashboard.ts:34</note>
       </notes>
       <segment>
         <source>Unknown brokerage</source>
@@ -7801,7 +8067,7 @@
     </unit>
     <unit id="notebook.delete">
       <notes>
-        <note category="location">src/app/features/notebooks/notebook-detail.html:83,85</note>
+        <note category="location">src/app/features/notebooks/notebook-detail.html:83,86</note>
       </notes>
       <segment>
         <source>Delete</source>
@@ -10434,7 +10700,7 @@
     </unit>
     <unit id="shell.menu">
       <notes>
-        <note category="location">src/app/layout/shell.ts:30,31</note>
+        <note category="location">src/app/layout/shell.ts:30,32</note>
       </notes>
       <segment>
         <source> Menu </source>
@@ -10480,9 +10746,17 @@
         <source>Profile</source>
       </segment>
     </unit>
-    <unit id="nav.assistant">
+    <unit id="nav.allocation">
       <notes>
         <note category="location">src/app/layout/shell.ts:40,41</note>
+      </notes>
+      <segment>
+        <source>TCBS allocation</source>
+      </segment>
+    </unit>
+    <unit id="nav.assistant">
+      <notes>
+        <note category="location">src/app/layout/shell.ts:41,42</note>
       </notes>
       <segment>
         <source>Research assistant</source>
@@ -10490,7 +10764,7 @@
     </unit>
     <unit id="nav.notebooks">
       <notes>
-        <note category="location">src/app/layout/shell.ts:41,42</note>
+        <note category="location">src/app/layout/shell.ts:42,43</note>
       </notes>
       <segment>
         <source>Notebooks</source>
@@ -10498,7 +10772,7 @@
     </unit>
     <unit id="nav.notes">
       <notes>
-        <note category="location">src/app/layout/shell.ts:42,43</note>
+        <note category="location">src/app/layout/shell.ts:43,44</note>
       </notes>
       <segment>
         <source>Notes</source>
@@ -10506,7 +10780,7 @@
     </unit>
     <unit id="nav.automation">
       <notes>
-        <note category="location">src/app/layout/shell.ts:43,45</note>
+        <note category="location">src/app/layout/shell.ts:44,46</note>
       </notes>
       <segment>
         <source>Automation</source>
@@ -10514,7 +10788,7 @@
     </unit>
     <unit id="shell.language">
       <notes>
-        <note category="location">src/app/layout/shell.ts:45</note>
+        <note category="location">src/app/layout/shell.ts:46</note>
       </notes>
       <segment>
         <source>Language</source>
@@ -10522,7 +10796,7 @@
     </unit>
     <unit id="shell.footer">
       <notes>
-        <note category="location">src/app/layout/shell.ts:67,69</note>
+        <note category="location">src/app/layout/shell.ts:68,71</note>
       </notes>
       <segment>
         <source> Investary · Phase 5 · local single-user mode, no authentication · not investment advice </source>
@@ -10530,7 +10804,7 @@
     </unit>
     <unit id="shell.switchToEnglish">
       <notes>
-        <note category="location">src/app/layout/shell.ts:79</note>
+        <note category="location">src/app/layout/shell.ts:80</note>
       </notes>
       <segment>
         <source>Switch to English</source>
@@ -10538,7 +10812,7 @@
     </unit>
     <unit id="shell.switchToVietnamese">
       <notes>
-        <note category="location">src/app/layout/shell.ts:80</note>
+        <note category="location">src/app/layout/shell.ts:81</note>
       </notes>
       <segment>
         <source>Switch to Vietnamese</source>
@@ -10785,6 +11059,14 @@
       </notes>
       <segment>
         <source>Your note</source>
+      </segment>
+    </unit>
+    <unit id="splitBar.label">
+      <notes>
+        <note category="location">src/app/shared/components/split-bar.ts:26</note>
+      </notes>
+      <segment>
+        <source>Stocks <ph id="0" equiv="stockMin" disp="this.stockMin()"/>–<ph id="1" equiv="stockMax" disp="this.stockMax()"/>%, cash <ph id="2" equiv="cashMin" disp="100 - this.stockMax()"/>–<ph id="3" equiv="cashMax" disp="100 - this.stockMin()"/>%</source>
       </segment>
     </unit>
     <unit id="badge.DISCOVERED">

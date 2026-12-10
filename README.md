@@ -530,6 +530,20 @@ Your own markdown notes, for example ones you keep in an Obsidian-style vault an
 - Wikilinks become plain text and empty "Quyết định của mình" placeholders are dropped; filled ones stay.
 - Details: [docs/phase-6-milestone-3.md](docs/phase-6-milestone-3.md), [ADR 0017](docs/adr/0017-personal-notes-source.md).
 
+## Brokerage cash / stock allocation (TCBS)
+
+**TCBS allocation** (`/allocation`) shows how much TCBS recommends holding in stocks and in cash, read from its weekly
+"Báo cáo khuyến nghị phân bổ Tiền mặt — Cổ phiếu" reports in the library. The Dashboard shows the latest split.
+
+- Every new PDF is checked (upload, email attachment or downloaded report). The report is recognised by its page title,
+  and the split, stance, summary and VN-Index line are copied from page 1 without a model. A split that does not add up
+  to 100% stores nothing.
+- The history lists one row per week. A week with its own report in the library shows that report (**Weekly report**).
+  A missing week is read from the 8-week chart printed in a later report (**From the chart in the report of dd/MM**).
+  A chart that cannot be read reliably is left out.
+- **Scan library again** checks reports that were in the library before this feature.
+- The figures are TCBS's opinion, never Investary's advice. Details: [ADR 0018](docs/adr/0018-brokerage-allocation-reports.md).
+
 ## Research assistant (Phase 3)
 
 1. Install [Ollama](https://ollama.com) and pull the models: `ollama pull bge-m3` and `ollama pull qwen3:8b`.
@@ -655,6 +669,7 @@ them on startup. Never edit an applied migration; add a new one.
 | `V11` | `notebooks`, `notebook_sources`, `notebook_messages`, `notebook_notes`, `notebook_citations`; `NOTEBOOK_NOTE` AI usage purpose |
 | `V10` | `investment_decisions`, `decision_portfolio_snapshots`, `decision_evidence`, `decision_transaction_links`, `decision_revisions`; trigger keeping revisions and snapshots append-only |
 | `V12` | `vault_notes`; `vault_note_id` on `knowledge_sources`, `notebook_sources`, `notebook_citations`; source type `NOTE`, date basis `NOTE_ENTRY` |
+| `V13` | `allocation_recommendations`, `allocation_history_points` (brokerage cash / stock split per report, cascade on document delete) |
 
 V2 is additive: it leaves `document` untouched and only adds foreign keys to it
 (`ON DELETE SET NULL` / `CASCADE` on association rows).
@@ -682,6 +697,7 @@ cd frontend && npm run build
 | Decision journal (Phase 6 / M1) | `DecisionSnapshotFactoryTest` (copied figures, missing prices, watchlist, diffs), `DecisionControllerTest`, `DecisionJournalIntegrationTest` (create, draft edit, finalize, snapshot unchanged after new trades and prices, amendments and locked fields, append-only trigger, cancel, invalid transitions, HOLD/OBSERVE without transactions, evidence of every kind, missing and deleted sources, transaction link rules, changed/deleted transactions, stale and concurrent writes, list filters) |
 | Research notebooks (Phase 6 / M2) | `NoteComposerTest` (per-source labels, uncited and trading items, figure checks, stored ratings, ordering), `PromptBuilderTest` (history as context, markers stripped), `NotebookControllerTest`, `NotebookIntegrationTest` (scoped chat without a model call outside the scope, history, filter resolution, version conflict, all note kinds, reuse, retries and manual retry, citation outliving a deleted source) |
 | Personal notes (Phase 6 / M3) | `MarkdownNoteParserTest` (daily/ticker/theme sections, entry dates, wikilinks, decision placeholders, rejected files), `VaultSyncServiceTest` (missing folder removes nothing), `VaultIntegrationTest` (sync add/update/remove and idempotency, no paths in responses, NOTE indexing with entry dates, exclusion from portfolio research and briefs, re-indexing of changed notes, notebook over notes with `personal note` sources and citations that outlive the note) |
+| Brokerage allocation | `AllocationReportParserTest` (labelled and headline splits, disagreeing or invalid splits rejected, stance and summary, VN-Index line, chart matched by position, year roll-over, unreadable charts left out), `AllocationIntegrationTest` (synthetic PDFs: extraction on upload, REPORT / CHART weeks and `chartDiffers`, idempotent re-extraction, cascade on delete, other PDFs ignored, rescan counts, local-only rescan); frontend `allocation-page.spec.ts`, `dashboard.spec.ts` |
 | Frontend | API services, error mapping, file-size pipe, app shell and notification bell, email inbox (search debounce, sender filter), email detail (retry action, download polling), index status, research assistant, briefs (generation status and retry, freshness, citation navigation), Automation Center (overview states, source rule validation and broad-rule acknowledgement, settings forms, job filters and retry, job detail polling, AI usage), notifications, decision journal (list filters, create/amend form, finalize, cancel reason, snapshot, unavailable evidence, link states, history), notebooks (create, citations as buttons, ask, consensus rendering, ticker note polling, source picker incl. notes), personal notes (list, kind filter, sync result, missing folder), source tags |
 
 - Tests that need Docker are **skipped** (not failed) without a Docker daemon; check the surefire summary.
@@ -833,6 +849,13 @@ Upload fields: `file` (required), `brokerageCompany` (≤200), `reportType` (`MA
 | `POST` | `/api/v1/notebooks/{id}/ask` | `{question}` → question and answer messages with citations · `422 NOTEBOOK_EMPTY` |
 | `GET` / `POST` | `/api/v1/notebooks/{id}/notes` | list · `{kind, ticker?}`: `202` new, `200` reused · `429 NOTE_LIMIT_REACHED` |
 | `GET` / `POST` | `/api/v1/notebooks/{id}/notes/{noteId}`, `/retry` | note · `202` retry (`409 NOTE_NOT_RETRYABLE`) |
+
+### Brokerage allocation
+
+| Method | Path | Result |
+|--------|------|--------|
+| `GET` | `/api/v1/allocations?brokerage=` | `{brokerage, latest, weeks, reportCount}`: newest report and weekly timeline (newest first, basis `REPORT` or `CHART`, `chartDiffers`); without `brokerage`, the newest report's brokerage |
+| `POST` | `/api/v1/allocations/rescan` | local-only; check every library document again: `{scanned, found, unparsed}` |
 
 ### Personal notes (Phase 6 / M3, local-only)
 

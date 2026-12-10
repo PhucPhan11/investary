@@ -169,3 +169,13 @@ errors are not reported in the same response. This is expected; see `DocumentCon
   `source_type in ('DOCUMENT', 'EMAIL')` condition.
 - Container test: `vault/VaultIntegrationTest.java` copies `src/test/resources/notes` into a temp notes root
   (`investary.vault.root`) and indexes with `KnowledgeTestSupport`.
+
+## Brokerage allocation (ADR 0018)
+
+- `research/allocation/`: `AllocationPageReader` (PDFBox page 1 as positioned `PageText`, runs merged per line),
+  `AllocationReportParser` (pure; `NotAllocation` / `Unparsed` / `Parsed`), `AllocationStore` (JDBC). The service and
+  views are `research/application/AllocationService.java` and `AllocationViews.java`; the controller is
+  `research/api/AllocationController.java`.
+- `AllocationService` listens to `DocumentUploadedEvent` for every origin and swallows failures (ids-only logging).
+- Tests: `AllocationReportParserTest` (synthetic `PageText` layouts); `AllocationIntegrationTest` builds PDFs with
+  `TestAllocationPdfs` (Liberation Sans, text at known positions, `y` from the top).

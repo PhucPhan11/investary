@@ -21,7 +21,7 @@ Browser (Angular SPA) ──/api/v1──▶ Spring Boot backend ──JDBC─�
 |--------|-------|----------------|
 | `document` | Phase 1 | Store, list, download and delete research PDFs (the document library) |
 | `email` | Phase 2 | Import EML files, parse MIME, normalize and sanitize content, keep originals |
-| `research` | Phase 2 | Link classification, secure report downloads and jobs, research items, message↔document provenance |
+| `research` | Phase 2 | Link classification, secure report downloads and jobs, research items, message↔document provenance; brokerage cash / stock allocation read from weekly reports (`research.allocation`, ADR 0018) |
 | `knowledge` | Phase 3 | Text extraction, chunking, embeddings, index jobs, hybrid search, RAG assistant with validated citations |
 | `common` | Phase 1 | Error handling (RFC 9457), file store, transaction helpers, CORS, shared web types |
 | `investor` | Phase 4 | Investor profile and goals (self-declared) |
@@ -286,6 +286,20 @@ Angular /notebooks (list), /notebooks/:id (sources, chat, notes)
 Retrieval and evidence never leave the notebook's sources; history is context in `<previous_turn>`, never
 evidence. Details: [phase-6-milestone-2.md](phase-6-milestone-2.md), [ADR 0016](adr/0016-research-notebooks.md).
 
+## Brokerage cash / stock allocation (ADR 0018)
+
+```
+DocumentUploadedEvent (any origin) -> research AllocationService.extract(documentId)
+  DocumentService.download -> AllocationPageReader (PDFBox, page 1, positioned text)
+  -> AllocationReportParser (pure): title -> date, split (labels and/or headline, must agree and add up to 100%),
+     stance and summary verbatim, VN-Index line, chart ranges matched to week labels by x-centre
+  -> Parsed: AllocationStore.replace (one row per document + history points) · Unparsed / not a report: row removed
+POST /api/v1/allocations/rescan (local-only)   every library document again
+GET  /api/v1/allocations?brokerage=            latest report + weeks: REPORT (own report) wins over CHART (newest
+                                               report whose chart covers the week); chartDiffers when they disagree
+Angular /allocation, Dashboard card            labelled as the brokerage's opinion, each week linked to its PDF
+```
+
 ## Personal notes (Phase 6 / Milestone 3)
 
 ```
@@ -358,6 +372,8 @@ because file references in the database are relative storage keys resolved under
 | `notebook_notes` | Generated notes and their jobs in one row: kind, ticker, status, fingerprint, claim token, attempts, content JSON, limitations (V11) |
 | `notebook_citations` | Citation copies of a message or note; source reference SET NULL on delete (V11; `vault_note_id` V12) |
 | `vault_notes` | Personal notes: relative path (internal sync key), kind, title, ticker, newest entry date, markdown content, SHA-256, entry count (V12) |
+| `allocation_recommendations` | One brokerage cash / stock split per allocation report: report date, stance and summary as printed, stock and cash ranges (sum CHECKs), VN-Index line, extraction method; cascade on document delete (V13) |
+| `allocation_history_points` | The report's own history chart: week date and stock range per week (V13) |
 
 ## Frontend
 
