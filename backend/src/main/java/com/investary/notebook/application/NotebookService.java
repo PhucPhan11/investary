@@ -30,7 +30,7 @@ import com.investary.notebook.persistence.NotebookStore.NotebookRow;
 import com.investary.notebook.persistence.NotebookStore.SourceRow;
 
 /**
- * Notebooks and their sources. A notebook holds a fixed list of library documents and emails: a filter is resolved
+ * Notebooks and their sources. A notebook holds a fixed list of library documents, emails and personal notes: a filter is resolved
  * to concrete sources once, when they are added, so the notebook does not change as new research arrives.
  */
 @Service
@@ -106,37 +106,54 @@ public class NotebookService {
      */
     @Transactional
     public NotebookDetail addSources(UUID id, Set<UUID> documentIds, Set<UUID> messageIds, SearchFilters filter) {
+        return addSources(id, documentIds, messageIds, Set.of(), filter);
+    }
+
+    /**
+     * Adds explicit documents, emails and personal notes, and the sources matching {@code filter}.
+     *
+     * @throws NotebookSourceLimitException when the explicit sources alone would exceed the notebook's capacity
+     */
+    @Transactional
+    public NotebookDetail addSources(UUID id, Set<UUID> documentIds, Set<UUID> messageIds, Set<UUID> noteIds, SearchFilters filter) {
         store.lock(id).orElseThrow(() -> new NotebookNotFoundException(id));
         List<SourceRow> existing = store.sources(id);
         Set<UUID> present = new java.util.HashSet<>();
-        existing.forEach(row -> present.add(row.documentId() != null ? row.documentId() : row.messageId()));
+        existing.forEach(row -> present.add(row.sourceId()));
 
         Set<UUID> documents = new LinkedHashSet<>(documentIds);
         Set<UUID> messages = new LinkedHashSet<>(messageIds);
+        Set<UUID> notes = new LinkedHashSet<>(noteIds);
         documents.removeAll(present);
         messages.removeAll(present);
+        notes.removeAll(present);
         int free = properties.maxNotebookSources() - existing.size();
-        if (documents.size() + messages.size() > free) {
+        if (documents.size() + messages.size() + notes.size() > free) {
             throw new NotebookSourceLimitException(properties.maxNotebookSources());
         }
         if (filter != null) {
-            int room = free - documents.size() - messages.size();
+            int room = free - documents.size() - messages.size() - notes.size();
             for (SourceRef ref : availability.matching(filter, properties.maxNotebookSources())) {
                 if (room <= 0) {
                     break;
                 }
-                if (present.contains(ref.sourceId()) || documents.contains(ref.sourceId()) || messages.contains(ref.sourceId())) {
+                if (present.contains(ref.sourceId()) || documents.contains(ref.sourceId()) || messages.contains(ref.sourceId())
+                        || notes.contains(ref.sourceId())) {
                     continue;
                 }
-                (ref.sourceType() == KnowledgeSourceType.DOCUMENT ? documents : messages).add(ref.sourceId());
+                (switch (ref.sourceType()) {
+                    case DOCUMENT -> documents;
+                    case EMAIL -> messages;
+                    case NOTE -> notes;
+                }).add(ref.sourceId());
                 room--;
             }
         }
-        int added = store.addSources(id, documents, messages);
+        int added = store.addSources(id, documents, messages, notes);
         if (added > 0) {
             store.touch(id);
         }
-        log.info("Notebook sources added id={} requested={} added={}", id, documents.size() + messages.size(), added);
+        log.info("Notebook sources added id={} requested={} added={}", id, documents.size() + messages.size() + notes.size(), added);
         return detail(id);
     }
 
@@ -155,18 +172,20 @@ public class NotebookService {
         List<SourceRow> rows = store.sources(id);
         Set<UUID> documents = new LinkedHashSet<>();
         Set<UUID> messages = new LinkedHashSet<>();
+        Set<UUID> notes = new LinkedHashSet<>();
         Map<UUID, java.time.Instant> addedAt = new HashMap<>();
         for (SourceRow row : rows) {
             if (row.documentId() != null) {
                 documents.add(row.documentId());
-                addedAt.put(row.documentId(), row.addedAt());
-            } else {
+            } else if (row.messageId() != null) {
                 messages.add(row.messageId());
-                addedAt.put(row.messageId(), row.addedAt());
+            } else {
+                notes.add(row.noteId());
             }
+            addedAt.put(row.sourceId(), row.addedAt());
         }
-        List<SourceState> states = availability.describe(documents, messages);
-        return new Scope(Set.copyOf(documents), Set.copyOf(messages), states, Map.copyOf(addedAt));
+        List<SourceState> states = availability.describe(documents, messages, notes);
+        return new Scope(Set.copyOf(documents), Set.copyOf(messages), Set.copyOf(notes), states, Map.copyOf(addedAt));
     }
 
     /** Fails with 404 when the notebook does not exist. */
@@ -187,7 +206,8 @@ public class NotebookService {
     /**
      * @param states every source of the notebook, newest first, with its index state
      */
-    public record Scope(Set<UUID> documentIds, Set<UUID> messageIds, List<SourceState> states, Map<UUID, java.time.Instant> addedAt) {
+    public record Scope(Set<UUID> documentIds, Set<UUID> messageIds, Set<UUID> noteIds, List<SourceState> states,
+                        Map<UUID, java.time.Instant> addedAt) {
 
         public List<SourceState> searchable() {
             List<SourceState> result = new ArrayList<>();
@@ -200,7 +220,7 @@ public class NotebookService {
         }
 
         public SearchFilters filters() {
-            return SearchFilters.NONE.scopedTo(documentIds, messageIds);
+            return SearchFilters.NONE.scopedTo(documentIds, messageIds, noteIds);
         }
     }
 }

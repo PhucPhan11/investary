@@ -21,7 +21,7 @@
   sanitized `/api/v1/emails/{id}/html` in an `<iframe sandbox>` without `allow-scripts` / `allow-same-origin`.
 - **Errors:** map HTTP errors to user text with `errorMessage()`. Show loading, empty and error states on every page.
 - **AI answers** are plain text: split them with `answerSegments()` and render citation markers as buttons;
-  never `innerHTML`. Citations link to `/documents/:id` or `/emails/:id`.
+  never `innerHTML`. Citations link to `/documents/:id`, `/emails/:id` or `/notes/:id` (`sourceRoute()`).
 
 ## Languages (ADR 0014)
 
@@ -57,3 +57,6 @@
 - Research notebooks: `features/notebooks/` (`notebook-list`, `notebook-detail` with sources, chat and notes); fixtures in
   `testing/notebook-fixtures.ts`. Notes poll every 3 s while PENDING or RUNNING. Note and answer text goes through
   `answerSegments()`; citations whose source was deleted have `available: false` and show no link.
+- Personal notes: `features/notes/` (`note-list` with sync, `note-detail` with plain-text sections in `<pre>`). Show a
+  source's kind with `shared/components/source-type-tag.ts` and link it with `sourceRoute()` (`/notes/:id` for `NOTE`);
+  a note is always tagged "Your note", never as a brokerage source.

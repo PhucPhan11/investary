@@ -28,6 +28,16 @@ export const routes: Routes = [
     loadComponent: () => import('./features/emails/email-detail').then((m) => m.EmailDetail),
   },
   {
+    path: 'notes',
+    title: $localize`:@@title.notes:Personal notes · Investary`,
+    loadComponent: () => import('./features/notes/note-list').then((m) => m.NoteList),
+  },
+  {
+    path: 'notes/:id',
+    title: $localize`:@@title.note:Note · Investary`,
+    loadComponent: () => import('./features/notes/note-detail').then((m) => m.NoteDetailPage),
+  },
+  {
     path: 'assistant',
     title: $localize`:@@title.researchAssistant:Research assistant · Investary`,
     loadComponent: () => import('./features/assistant/research-assistant').then((m) => m.ResearchAssistant),

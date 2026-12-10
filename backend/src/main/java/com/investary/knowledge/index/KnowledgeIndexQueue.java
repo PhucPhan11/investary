@@ -29,7 +29,7 @@ public class KnowledgeIndexQueue {
     }
 
     /**
-     * Starts tracking documents and emails that have no index state yet (new imports, downloads and
+     * Starts tracking documents, emails and personal notes that have no index state yet (new imports, downloads and
      * Phase 1/2 data). Reads committed rows only, so a source is never indexed before it is persisted.
      *
      * @return number of sources added
@@ -48,7 +48,13 @@ public class KnowledgeIndexQueue {
                 from source_messages m
                 where not exists (select 1 from knowledge_sources k where k.source_message_id = m.id)
                 on conflict do nothing""", params);
-        return documents + emails;
+        int notes = jdbc.update("""
+                insert into knowledge_sources (id, source_type, vault_note_id, status, max_attempts)
+                select gen_random_uuid(), 'NOTE', n.id, 'PENDING', :maxAttempts
+                from vault_notes n
+                where not exists (select 1 from knowledge_sources k where k.vault_note_id = n.id)
+                on conflict do nothing""", params);
+        return documents + emails + notes;
     }
 
     /**
@@ -110,11 +116,11 @@ public class KnowledgeIndexQueue {
                     order by next_attempt_at, requested_at
                     limit :limit
                     for update skip locked)
-                returning id, source_type, document_id, source_message_id, attempts, max_attempts, index_version, content_sha256""",
+                returning id, source_type, document_id, source_message_id, vault_note_id, attempts, max_attempts, index_version, content_sha256""",
                 new MapSqlParameterSource().addValue("token", token).addValue("limit", limit),
                 (rs, i) -> {
                     KnowledgeSourceType type = KnowledgeSourceType.valueOf(rs.getString("source_type"));
-                    UUID sourceId = rs.getObject(type == KnowledgeSourceType.DOCUMENT ? "document_id" : "source_message_id", UUID.class);
+                    UUID sourceId = rs.getObject(type.column(), UUID.class);
                     return new ClaimedSource(rs.getObject("id", UUID.class), type, sourceId, rs.getInt("attempts"),
                             rs.getInt("max_attempts"), token, rs.getString("index_version"), rs.getString("content_sha256"));
                 });
@@ -187,13 +193,13 @@ public class KnowledgeIndexQueue {
     }
 
     private static final String SELECT_JOB = """
-            select id, source_type, document_id, source_message_id, status, status_reason, index_version, chunk_count,
+            select id, source_type, document_id, source_message_id, vault_note_id, status, status_reason, index_version, chunk_count,
                    page_count, attempts, max_attempts, last_error, requested_at, started_at, completed_at, next_attempt_at
             from knowledge_sources""";
 
     private static KnowledgeJob mapJob(java.sql.ResultSet rs, int row) throws java.sql.SQLException {
         KnowledgeSourceType type = KnowledgeSourceType.valueOf(rs.getString("source_type"));
-        UUID sourceId = rs.getObject(type == KnowledgeSourceType.DOCUMENT ? "document_id" : "source_message_id", UUID.class);
+        UUID sourceId = rs.getObject(type.column(), UUID.class);
         Integer pages = rs.getObject("page_count", Integer.class);
         return new KnowledgeJob(rs.getObject("id", UUID.class), type, sourceId,
                 KnowledgeSourceStatus.valueOf(rs.getString("status")), rs.getString("status_reason"),
@@ -208,7 +214,7 @@ public class KnowledgeIndexQueue {
     }
 
     private static String column(KnowledgeSourceType type) {
-        return type == KnowledgeSourceType.DOCUMENT ? "document_id" : "source_message_id";
+        return type.column();
     }
 
     private static MapSqlParameterSource tokenParams(ClaimedSource job) {

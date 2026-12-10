@@ -21,6 +21,8 @@ investary:
       root: ${INVESTARY_EMAIL_STORAGE_ROOT:${user.dir}/../data/emails}
   download:
     temp-dir: ${INVESTARY_DOWNLOAD_TEMP_DIR:${user.dir}/../data/tmp}
+  vault:
+    root: ${INVESTARY_NOTES_ROOT:${user.dir}/../data/notes}
 
 logging:
   structured:

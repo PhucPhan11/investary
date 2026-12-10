@@ -4,12 +4,13 @@
 //   database.dump   pg_dump custom format of the whole database (schema, Flyway history, data)
 //   documents/      library PDFs  (investary.storage.root)
 //   emails/         original EMLs (investary.email.storage.root)
+//   notes/          personal markdown notes (investary.vault.root); missing in archives made before notes existed
 //   manifest.json   counts and the dump checksum
 // The archive contains personal data (emails) and third-party research. It must never be committed:
 // the scripts write it only outside the repository or into a git-ignored folder (default data/backups), and the
 // harness fails on tracked backups or anything tracked under data/.
 //
-// Local data lives in <repo>/data/ (documents, emails, tmp, backups), matching the dev profile defaults in
+// Local data lives in <repo>/data/ (documents, emails, notes, tmp, backups), matching the dev profile defaults in
 // backend/src/main/resources/application-dev.yml. The database stays in the Docker volume.
 
 import { createHash } from 'node:crypto';
@@ -71,6 +72,7 @@ export function settings(args = {}) {
     dbName: args['db-name'] ?? env.POSTGRES_DB ?? 'investary',
     documentsRoot: env.INVESTARY_STORAGE_ROOT ? resolve(BACKEND_DIR, env.INVESTARY_STORAGE_ROOT) : join(DATA_DIR, 'documents'),
     emailsRoot: env.INVESTARY_EMAIL_STORAGE_ROOT ? resolve(BACKEND_DIR, env.INVESTARY_EMAIL_STORAGE_ROOT) : join(DATA_DIR, 'emails'),
+    notesRoot: env.INVESTARY_NOTES_ROOT ? resolve(BACKEND_DIR, env.INVESTARY_NOTES_ROOT) : join(DATA_DIR, 'notes'),
     backendPort: Number(args['backend-port'] ?? 8080),
   };
 }
@@ -219,7 +221,7 @@ export async function backup(cfg, outDir, prefix = 'investary-backup') {
   try {
     const dump = join(staging, 'database.dump');
     await docker(['exec', cfg.container, 'pg_dump', '-U', cfg.dbUser, '-d', cfg.dbName, '-Fc', '--no-owner', '--no-privileges'], { stdoutFile: dump });
-    for (const [name, source] of [['documents', cfg.documentsRoot], ['emails', cfg.emailsRoot]]) {
+    for (const [name, source] of [['documents', cfg.documentsRoot], ['emails', cfg.emailsRoot], ['notes', cfg.notesRoot]]) {
       if (existsSync(source)) {
         cpSync(source, join(staging, name), { recursive: true });
       } else {
@@ -230,7 +232,11 @@ export async function backup(cfg, outDir, prefix = 'investary-backup') {
       format: FORMAT_VERSION,
       createdAt: new Date().toISOString(),
       database: { ...counts(cfg), dumpSha256: sha256File(dump), dumpBytes: statSync(dump).size },
-      files: { documents: countFiles(join(staging, 'documents')), emails: countFiles(join(staging, 'emails')) },
+      files: {
+        documents: countFiles(join(staging, 'documents')),
+        emails: countFiles(join(staging, 'emails')),
+        notes: countFiles(join(staging, 'notes')),
+      },
     };
     writeFileSync(join(staging, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 

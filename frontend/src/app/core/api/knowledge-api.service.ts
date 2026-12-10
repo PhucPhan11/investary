@@ -46,7 +46,14 @@ export class ResearchApiService {
 }
 
 function segment(type: KnowledgeSourceType): string {
-  return type === 'DOCUMENT' ? 'documents' : 'emails';
+  switch (type) {
+    case 'DOCUMENT':
+      return 'documents';
+    case 'EMAIL':
+      return 'emails';
+    case 'NOTE':
+      return 'notes';
+  }
 }
 
 /** Drops empty filter values so the backend sees "no filter" rather than an empty string. */

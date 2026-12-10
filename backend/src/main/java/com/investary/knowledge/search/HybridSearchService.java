@@ -195,6 +195,9 @@ public class HybridSearchService {
             where.append(" and s.source_type = :sourceType");
             params.addValue("sourceType", filters.sourceType().name());
         }
+        if (filters.excludeNotes()) {
+            where.append(" and s.source_type <> 'NOTE'");
+        }
         if (filters.from() != null) {
             where.append(" and c.published_on >= :from");
             params.addValue("from", Date.valueOf(filters.from()));
@@ -205,9 +208,11 @@ public class HybridSearchService {
         }
         if (filters.scoped()) {
             where.append(" and (s.document_id = any(cast(:scopeDocuments as uuid[]))"
-                    + " or s.source_message_id = any(cast(:scopeMessages as uuid[])))");
+                    + " or s.source_message_id = any(cast(:scopeMessages as uuid[]))"
+                    + " or s.vault_note_id = any(cast(:scopeNotes as uuid[])))");
             params.addValue("scopeDocuments", uuidArray(filters.documentIds()));
             params.addValue("scopeMessages", uuidArray(filters.messageIds()));
+            params.addValue("scopeNotes", uuidArray(filters.noteIds()));
         }
         return where.toString();
     }
@@ -219,7 +224,7 @@ public class HybridSearchService {
 
     /** Joins the email row only for the sender shown in citations. */
     static final String SELECT = """
-            select c.id, c.knowledge_source_id, s.source_type, coalesce(s.document_id, s.source_message_id) as source_id,
+            select c.id, c.knowledge_source_id, s.source_type, coalesce(s.document_id, s.source_message_id, s.vault_note_id) as source_id,
                    c.source_title, c.brokerage, c.published_on, c.date_basis, c.page_start, c.page_end, c.section,
                    c.chunk_index, c.content, c.tickers, c.source_ticker, m.sender_name, m.sender_address, m.sent_at,
                    %s as similarity

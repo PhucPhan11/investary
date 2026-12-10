@@ -28,7 +28,8 @@ Browser (Angular SPA) ──/api/v1──▶ Spring Boot backend ──JDBC─�
 | `portfolio` | Phase 4 | Instruments, manual prices, portfolios, transactions; holdings, valuation and allocation computed on read |
 | `intelligence` | Phase 4, 5 / M3 | Research matching, deterministic analysis, impact assessments, portfolio-aware assistant (read-only); daily briefs, their job queue and scheduler (M3) |
 | `journal` | Phase 6 / M1 | Investment decision journal: decisions and lifecycle, immutable portfolio/investor snapshots, evidence copies, links to portfolio transactions, append-only revisions |
-| `notebook` | Phase 6 / M2 | Research notebooks: a fixed set of documents and emails, chat over only those sources with history, generated notes (summary, consensus, timeline, FAQ) on a token-guarded queue, citation copies |
+| `vault` | Phase 6 / M3 | Personal markdown notes: read the notes folder (sync by content hash), parse daily/ticker/theme notes into dated plain-text sections, read API; publishes `NotesChangedEvent` |
+| `notebook` | Phase 6 / M2 | Research notebooks: a fixed set of documents, emails and personal notes, chat over only those sources with history, generated notes (summary, consensus, timeline, FAQ) on a token-guarded queue, citation copies |
 | `automation` | Phase 5 / M1, M2, M4 | Gmail OAuth connection (encrypted refresh token), brokerage source rules, Gmail sync (runs, cursor, message mapping), local-only filter; research workflows and the automation job queue (M2); Automation Center overview, settings API, AI usage report and in-app notifications (M4) |
 
 ### Dependency direction
@@ -57,6 +58,10 @@ intelligence ──▶ knowledge ──▶ email ──▶ research ──▶ do
   `ResearchAssistantService` with prior turns, `ResearchAvailabilityService.describe` / `matching` / `chunks`,
   `ChunkLookupService`, `ChatGateway`, `CitationValidator`, `TradingLanguage`) and `ResearchQueryService.recommendations`.
   It never imports `portfolio`, `investor` or `intelligence`, and nothing imports `notebook`.
+- `vault` (Phase 6 / M3) depends only on `common`. `knowledge` reads notes through `VaultQueryService` (and the
+  `vault.parsing` records) to index them as source type `NOTE`, and listens to `NotesChangedEvent` (published after
+  commit) to re-queue changed notes. Deleted notes leave the index by `ON DELETE CASCADE`. Notebooks hold notes by id
+  only; they never import `vault`.
 - `investor` and `portfolio` depend only on `common`. `intelligence` uses `knowledge` search/assistant
   building blocks, `research.link.Keywords` for text folding, and only the **read** services
   `PortfolioQueryService` / `InvestorQueryService` (enforced by `ArchitectureTest`), so AI output can
@@ -281,6 +286,24 @@ Angular /notebooks (list), /notebooks/:id (sources, chat, notes)
 Retrieval and evidence never leave the notebook's sources; history is context in `<previous_turn>`, never
 evidence. Details: [phase-6-milestone-2.md](phase-6-milestone-2.md), [ADR 0016](adr/0016-research-notebooks.md).
 
+## Personal notes (Phase 6 / Milestone 3)
+
+```
+scripts/import-notes.mjs <vault> --yes   mirrors daily/, tickers/, themes/ *.md into data/notes (INVESTARY_NOTES_ROOT)
+Angular /notes, /notes/:id
+  /api/v1/notes/sync        VaultSyncService: VaultFiles (inside the root, .md only, size cap, no links)
+                            -> MarkdownNoteParser -> vault_notes (insert / update by hash / delete gone files)
+                            -> after commit NotesChangedEvent -> knowledge NoteIndexListener -> knowledge_sources (NOTE)
+  KnowledgeIndexWorker      SourceLoader.noteSource: one segment per block, section = entry label, per-section date
+                            -> chunks with date_basis NOTE_ENTRY, brokerage null, source_ticker for ticker notes
+  search / assistant        NOTE sources searched with the rest; PromptBuilder type="personal note" (rule 10)
+  excluded                  ResearchAvailabilityService.available (briefs), ResearchMatcher and PortfolioAssistantService
+                            (SearchFilters.withoutNotes)
+```
+
+Notes are the user's own derived text, never brokerage material. Details: [phase-6-milestone-3.md](phase-6-milestone-3.md),
+[ADR 0017](adr/0017-personal-notes-source.md).
+
 ## Database
 
 Flyway owns the schema (`db/migration`); Hibernate runs with `ddl-auto=validate`. Tests use the same
@@ -302,8 +325,8 @@ because file references in the database are relative storage keys resolved under
 | `message_documents` | Many-to-many provenance between messages and documents (`ATTACHMENT`, `LINKED_REPORT`) |
 | `research_items` | Deterministic research items: type, ticker, original text, `structured_data` jsonb, method, location |
 | `download_jobs` | Queue: status, attempts, next attempt, claim token, lease, last error |
-| `knowledge_sources` | One per document/email: index status and reason, index version, content hash, job lease fields (V3) |
-| `knowledge_chunks` | Chunk text, page range or section, metadata snapshot, tickers, `vector` embedding, model, `tsvector` (V3) |
+| `knowledge_sources` | One per document, email or personal note (V12): index status and reason, index version, content hash, job lease fields (V3) |
+| `knowledge_chunks` | Chunk text, page range or section, metadata snapshot (date basis `PUBLISHED`, `EMAIL_SENT` or `NOTE_ENTRY`), tickers, `vector` embedding, model, `tsvector` (V3) |
 | `investor_profile`, `investor_goals` | Self-declared profile (single row) and goals (V4) |
 | `instruments`, `instrument_prices` | User-entered instruments with aliases; manual price observations with source and date (V4) |
 | `portfolios`, `portfolio_transactions` | Portfolios and their BUY/SELL/OPENING_POSITION transactions; the source of truth for holdings (V4) |
@@ -330,10 +353,11 @@ because file references in the database are relative storage keys resolved under
 | `decision_transaction_links` | Links to portfolio transactions (SET NULL) with the trade facts copied at link time, soft removal (V10) |
 | `decision_revisions` | Append-only audit trail: sequence, kind, reason, status after, JSON diff (V10) |
 | `notebooks` | Research notebooks: title, description, optimistic-lock version (V11) |
-| `notebook_sources` | One document or email per row, removed with the source (V11) |
+| `notebook_sources` | One document, email (V11) or personal note (V12) per row, removed with the source |
 | `notebook_messages` | Chat turns: role, text, evidence status, warnings, model (V11) |
 | `notebook_notes` | Generated notes and their jobs in one row: kind, ticker, status, fingerprint, claim token, attempts, content JSON, limitations (V11) |
-| `notebook_citations` | Citation copies of a message or note; source reference SET NULL on delete (V11) |
+| `notebook_citations` | Citation copies of a message or note; source reference SET NULL on delete (V11; `vault_note_id` V12) |
+| `vault_notes` | Personal notes: relative path (internal sync key), kind, title, ticker, newest entry date, markdown content, SHA-256, entry count (V12) |
 
 ## Frontend
 
@@ -345,7 +369,7 @@ src/app/
   features/   dashboard · documents (library, detail) · emails (inbox, import panel, detail) · assistant
               · portfolio (list, dashboard, transaction form, research insights) · investor (profile, goals)
               · automation (Automation Center: overview, sources, jobs, settings, AI usage) · briefs (list, detail)
-              · notifications · journal (decision list, form, detail) · notebooks (list, detail)
+              · notifications · journal (decision list, form, detail) · notebooks (list, detail) · notes (list, detail)
 ```
 
 - Standalone components with signals; no state library and no UI component library.

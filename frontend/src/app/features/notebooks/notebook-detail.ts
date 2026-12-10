@@ -7,9 +7,11 @@ import { DocumentApiService } from '../../core/api/document-api.service';
 import { EmailApiService } from '../../core/api/email-api.service';
 import { errorMessage } from '../../core/api/error-message';
 import { KnowledgeApiService } from '../../core/api/knowledge-api.service';
+import { NoteApiService } from '../../core/api/note-api.service';
 import { NotebookApiService } from '../../core/api/notebook-api.service';
 import { ResearchDocument } from '../../core/models/document.model';
 import { EmailSummary } from '../../core/models/email.model';
+import { NoteSummary } from '../../core/models/note.model';
 import { EvidenceStatus, KnowledgeSourceType } from '../../core/models/knowledge.model';
 import {
   FaqContent,
@@ -24,10 +26,11 @@ import {
   ViewsContent,
 } from '../../core/models/notebook.model';
 import { Alert } from '../../shared/components/alert';
+import { SourceTypeTag, sourceRoute } from '../../shared/components/source-type-tag';
 import { AnswerSegment, answerSegments } from '../assistant/answer-segments';
 
 type Tab = 'chat' | 'studio';
-type PickerTab = 'documents' | 'emails' | 'filter';
+type PickerTab = 'documents' | 'emails' | 'notes' | 'filter';
 
 const POLL_MS = 3000;
 
@@ -59,13 +62,14 @@ interface NoteCard {
  */
 @Component({
   selector: 'app-notebook-detail',
-  imports: [DatePipe, NgTemplateOutlet, FormsModule, RouterLink, Alert],
+  imports: [DatePipe, NgTemplateOutlet, FormsModule, RouterLink, Alert, SourceTypeTag],
   templateUrl: './notebook-detail.html',
 })
 export class NotebookDetailPage {
   private readonly api = inject(NotebookApiService);
   private readonly documentsApi = inject(DocumentApiService);
   private readonly emailsApi = inject(EmailApiService);
+  private readonly notesApi = inject(NoteApiService);
   private readonly knowledge = inject(KnowledgeApiService);
   private readonly router = inject(Router);
 
@@ -124,10 +128,12 @@ export class NotebookDetailPage {
   protected readonly pickerTab = signal<PickerTab>('documents');
   protected readonly pickerDocuments = signal<ResearchDocument[] | null>(null);
   protected readonly pickerEmails = signal<EmailSummary[] | null>(null);
+  protected readonly pickerNotes = signal<NoteSummary[] | null>(null);
   protected readonly pickerError = signal<string | null>(null);
   protected readonly selected = signal<ReadonlySet<string>>(new Set());
   protected readonly adding = signal(false);
   protected emailSearch = '';
+  protected noteSearch = '';
   protected filter: { ticker: string; brokerage: string; sourceType: '' | KnowledgeSourceType; from: string; to: string } = {
     ticker: '',
     brokerage: '',
@@ -209,6 +215,17 @@ export class NotebookDetailPage {
     if (this.pickerEmails() === null) {
       this.searchEmails();
     }
+    if (this.pickerNotes() === null) {
+      this.searchNotes();
+    }
+  }
+
+  protected searchNotes(): void {
+    this.notesApi.list({ q: this.noteSearch, size: 50 }).subscribe({
+      next: (page) => this.pickerNotes.set(page.content),
+      // Notes are local-only and optional: without them the tab just stays empty.
+      error: () => this.pickerNotes.set([]),
+    });
   }
 
   protected searchEmails(): void {
@@ -234,10 +251,11 @@ export class NotebookDetailPage {
     const selected = this.selected();
     const documentIds = (this.pickerDocuments() ?? []).filter((d) => selected.has(d.id)).map((d) => d.id);
     const messageIds = (this.pickerEmails() ?? []).filter((e) => selected.has(e.id)).map((e) => e.id);
-    if (!documentIds.length && !messageIds.length) {
+    const noteIds = (this.pickerNotes() ?? []).filter((note) => selected.has(note.id)).map((note) => note.id);
+    if (!documentIds.length && !messageIds.length && !noteIds.length) {
       return;
     }
-    this.add(n, { documentIds, messageIds });
+    this.add(n, { documentIds, messageIds, noteIds });
   }
 
   protected addByFilter(n: Notebook): void {
@@ -417,7 +435,7 @@ export class NotebookDetailPage {
   }
 
   protected sourceLink(type: KnowledgeSourceType, id: string): unknown[] {
-    return [type === 'DOCUMENT' ? '/documents' : '/emails', id];
+    return sourceRoute(type, id);
   }
 
   protected citationLink(c: NotebookCitation): unknown[] | null {

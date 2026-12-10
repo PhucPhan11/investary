@@ -112,7 +112,7 @@ describe('NotebookDetailPage', () => {
     http.expectNone('/api/v1/notebooks/nb1/notes');
   });
 
-  it('adds picked documents', () => {
+  it('adds picked documents and personal notes', () => {
     const fixture = create([], []);
     button(fixture, 'Add sources').click();
     http.expectOne('/api/v1/documents?page=0&size=50&sort=uploadedAt,desc').flush({
@@ -126,16 +126,31 @@ describe('NotebookDetailPage', () => {
       totalPages: 1,
     });
     http.expectOne((r) => r.url === '/api/v1/emails').flush({ content: [], page: 0, size: 50, totalElements: 0, totalPages: 0 });
+    http.expectOne((r) => r.url === '/api/v1/notes').flush({
+      content: [
+        { id: 'n1', kind: 'TICKER', title: 'QQX: Công ty Giả lập', ticker: 'QQX', noteDate: '2026-11-05', entryCount: 2, importedAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z' },
+      ],
+      page: 0,
+      size: 50,
+      totalElements: 1,
+      totalPages: 1,
+    });
     fixture.detectChanges();
 
     const boxes: HTMLInputElement[] = [...fixture.nativeElement.querySelectorAll('.picker__list input[type="checkbox"]')];
     expect(boxes[0].disabled).toBe(true); // already in the notebook
     boxes[1].click();
     fixture.detectChanges();
-    button(fixture, 'Add 1 selected').click();
+    button(fixture, 'Your notes').click();
+    fixture.detectChanges();
+    const notes: HTMLInputElement[] = [...fixture.nativeElement.querySelectorAll('.picker__list input[type="checkbox"]')];
+    expect(fixture.nativeElement.querySelector('.picker__list').textContent).toContain('QQX: Công ty Giả lập');
+    notes[0].click();
+    fixture.detectChanges();
+    button(fixture, 'Add 2 selected').click();
 
     const request = http.expectOne('/api/v1/notebooks/nb1/sources');
-    expect(request.request.body).toEqual({ documentIds: ['d2'] });
+    expect(request.request.body).toEqual({ documentIds: ['d2'], noteIds: ['n1'] });
     request.flush(NOTEBOOK);
   });
 });

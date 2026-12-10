@@ -1,0 +1,92 @@
+<section class="page-header">
+  <div>
+    <h1 class="page-title" i18n="@@notes.title">Personal notes</h1>
+    <p class="page-subtitle" i18n="@@notes.subtitle">Your own markdown notes (daily, tickers, themes). The assistant can search and cite them, always as your notes, never as brokerage research.</p>
+  </div>
+  <button type="button" class="btn btn--primary" [disabled]="syncing()" (click)="sync()">
+    @if (syncing()) {
+      <ng-container i18n="@@notes.syncing">Syncing…</ng-container>
+    } @else {
+      <ng-container i18n="@@notes.sync">Sync notes</ng-container>
+    }
+  </button>
+</section>
+
+@if (result(); as r) {
+  @if (r.rootFound) {
+    <app-alert kind="success" [dismissible]="true" (dismissed)="result.set(null)">
+      <ng-container i18n="@@notes.syncResult">Synced: {{ r.added }} added, {{ r.updated }} updated, {{ r.removed }} removed, {{ r.unchanged }} unchanged.</ng-container>
+      @if (r.invalid || r.skipped) {
+        {{ ' ' }}<ng-container i18n="@@notes.syncIgnored">{{ r.invalid + r.skipped }} file(s) ignored (not a note, not UTF-8 or too large).</ng-container>
+      }
+    </app-alert>
+  } @else {
+    <app-alert kind="error" [dismissible]="true" (dismissed)="result.set(null)" i18n="@@notes.noRoot">The notes folder does not exist. Copy notes in with scripts/import-notes.mjs, then sync again.</app-alert>
+  }
+}
+@if (error(); as message) {
+  <app-alert kind="error" [dismissible]="true" (dismissed)="error.set(null)">{{ message }}</app-alert>
+}
+
+<section class="card">
+  <div class="card__header">
+    <div class="tabs" role="tablist" aria-label="Note kinds" i18n-aria-label="@@notes.kinds">
+      <button type="button" role="tab" class="tabs__tab" [class.tabs__tab--active]="kind() === ''" [attr.aria-selected]="kind() === ''" (click)="selectKind('')">
+        <ng-container i18n="@@notes.kind.all">All</ng-container>
+        @if (overview(); as o) { ({{ o.total }}) }
+      </button>
+      @for (k of kinds; track k) {
+        <button type="button" role="tab" class="tabs__tab" [class.tabs__tab--active]="kind() === k" [attr.aria-selected]="kind() === k" (click)="selectKind(k)">
+          {{ kindLabels[k] }}
+          @if (overview(); as o) { ({{ o.byKind[k] }}) }
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="filters">
+    <label class="field">
+      <span class="field__label" i18n="@@notes.search">Search title or text</span>
+      <input class="input" type="search" placeholder="e.g. FPT" [value]="query()" (input)="onSearch($any($event.target).value)" />
+    </label>
+  </div>
+
+  @if (loading() && !page()) {
+    <p class="muted" i18n="@@notes.loading">Loading notes…</p>
+  } @else if (page()?.totalElements === 0) {
+    @if (query() || kind()) {
+      <app-empty-state title="No matching notes" i18n-title="@@notes.noMatching"><ng-container i18n="@@notes.noMatchingHelp">Try a different search or kind.</ng-container></app-empty-state>
+    } @else {
+      <app-empty-state title="No notes yet" i18n-title="@@notes.empty"><ng-container i18n="@@notes.emptyHelp">Copy your notes into the notes folder with scripts/import-notes.mjs, then press Sync notes.</ng-container></app-empty-state>
+    }
+  } @else if (page(); as p) {
+    <div class="table-wrap" [class.table-wrap--loading]="loading()">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col" i18n="@@notes.col.title">Note</th>
+            <th scope="col" i18n="@@notes.col.kind">Kind</th>
+            <th scope="col" i18n="@@notes.col.date">Latest entry</th>
+            <th scope="col" class="num" i18n="@@notes.col.entries">Entries</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (note of p.content; track note.id) {
+            <tr>
+              <td data-label="Note" i18n-data-label="@@notes.col.title">
+                <a class="filename link-plain" [routerLink]="['/notes', note.id]">{{ note.title }}</a>
+                @if (note.ticker) {
+                  <span class="tag">{{ note.ticker }}</span>
+                }
+              </td>
+              <td data-label="Kind" i18n-data-label="@@notes.col.kind">{{ kindLabels[note.kind] }}</td>
+              <td data-label="Latest entry" i18n-data-label="@@notes.col.date">{{ note.noteDate ? (note.noteDate | date: 'mediumDate') : '—' }}</td>
+              <td data-label="Entries" i18n-data-label="@@notes.col.entries" class="num">{{ note.entryCount }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pager [page]="p.page" [totalPages]="p.totalPages" [disabled]="loading()" (pageChange)="load($event)" />
+  }
+</section>

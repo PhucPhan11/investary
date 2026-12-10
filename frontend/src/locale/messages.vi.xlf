@@ -730,15 +730,6 @@
         <target>Nguồn</target>
       </segment>
     </unit>
-    <unit id="researchAssistant.pdfsEmails">
-      <notes>
-        <note category="location">src/app/features/assistant/research-assistant.html:105,106</note>
-      </notes>
-      <segment>
-        <source>PDFs and emails</source>
-        <target>PDF và email</target>
-      </segment>
-    </unit>
     <unit id="researchAssistant.pdfReports">
       <notes>
         <note category="location">src/app/features/assistant/research-assistant.html:106,107</note>
@@ -11752,15 +11743,6 @@
         <target>Loại</target>
       </segment>
     </unit>
-    <unit id="notebook.picker.anyType">
-      <notes>
-        <note category="location">src/app/features/notebooks/notebook-detail.html:171,172</note>
-      </notes>
-      <segment>
-        <source>Reports and emails</source>
-        <target>Báo cáo và email</target>
-      </segment>
-    </unit>
     <unit id="notebook.picker.reportsOnly">
       <notes>
         <note category="location">src/app/features/notebooks/notebook-detail.html:172,173</note>
@@ -12562,6 +12544,407 @@
       <segment>
         <source>Notebooks</source>
         <target>Sổ tay</target>
+      </segment>
+    </unit>
+    <unit id="title.notes">
+      <notes>
+        <note category="location">src/app/app.routes.ts:32</note>
+      </notes>
+      <segment>
+        <source>Personal notes · Investary</source>
+        <target>Ghi chú cá nhân · Investary</target>
+      </segment>
+    </unit>
+    <unit id="title.note">
+      <notes>
+        <note category="location">src/app/app.routes.ts:37</note>
+      </notes>
+      <segment>
+        <source>Note · Investary</source>
+        <target>Ghi chú · Investary</target>
+      </segment>
+    </unit>
+    <unit id="researchAssistant.allSources">
+      <notes>
+        <note category="location">src/app/features/assistant/research-assistant.html:105,106</note>
+      </notes>
+      <segment>
+        <source>All sources</source>
+        <target>Tất cả nguồn</target>
+      </segment>
+    </unit>
+    <unit id="researchAssistant.notesOnly">
+      <notes>
+        <note category="location">src/app/features/assistant/research-assistant.html:108,110</note>
+      </notes>
+      <segment>
+        <source>Your notes</source>
+        <target>Ghi chú của bạn</target>
+      </segment>
+    </unit>
+    <unit id="researchAssistant.noteDate">
+      <notes>
+        <note category="location">src/app/features/assistant/research-assistant.html:238,239</note>
+        <note category="location">src/app/features/notebooks/notebook-detail.html:42,43</note>
+      </notes>
+      <segment>
+        <source>Note entry <ph id="0" equiv="INTERPOLATION" disp="{{ c.publishedAt | date: &apos;mediumDate&apos; }}"/></source>
+        <target>Ngày ghi chú <ph id="0" equiv="INTERPOLATION" disp="{{ c.publishedAt | date: &apos;mediumDate&apos; }}"/></target>
+      </segment>
+    </unit>
+    <unit id="researchAssistant.filterNotes">
+      <notes>
+        <note category="location">src/app/features/assistant/research-assistant.ts:215</note>
+      </notes>
+      <segment>
+        <source>your notes</source>
+        <target>ghi chú của bạn</target>
+      </segment>
+    </unit>
+    <unit id="notebook.picker.notes">
+      <notes>
+        <note category="location">src/app/features/notebooks/notebook-detail.html:107,108</note>
+      </notes>
+      <segment>
+        <source>Your notes</source>
+        <target>Ghi chú của bạn</target>
+      </segment>
+    </unit>
+    <unit id="notebook.picker.searchNotes">
+      <notes>
+        <note category="location">src/app/features/notebooks/notebook-detail.html:162</note>
+      </notes>
+      <segment>
+        <source>Search your notes</source>
+        <target>Tìm trong ghi chú</target>
+      </segment>
+    </unit>
+    <unit id="notebook.picker.noNotes">
+      <notes>
+        <note category="location">src/app/features/notebooks/notebook-detail.html:180,182</note>
+      </notes>
+      <segment>
+        <source>No personal notes. Sync them on the Notes page.</source>
+        <target>Chưa có ghi chú cá nhân. Hãy đồng bộ ở trang Ghi chú.</target>
+      </segment>
+    </unit>
+    <unit id="notebook.picker.notesOnly">
+      <notes>
+        <note category="location">src/app/features/notebooks/notebook-detail.html:202,204</note>
+      </notes>
+      <segment>
+        <source>Your notes</source>
+        <target>Ghi chú của bạn</target>
+      </segment>
+    </unit>
+    <unit id="notebook.picker.anyType">
+      <notes>
+        <note category="location">src/app/features/notebooks/notebook-detail.html:199,200</note>
+      </notes>
+      <segment>
+        <source>All sources</source>
+        <target>Tất cả nguồn</target>
+      </segment>
+    </unit>
+    <unit id="notes.back">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail.ts:18,19</note>
+      </notes>
+      <segment>
+        <source>← All notes</source>
+        <target>← Tất cả ghi chú</target>
+      </segment>
+    </unit>
+    <unit id="notes.latestEntry">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail.ts:30</note>
+      </notes>
+      <segment>
+        <source>latest entry <ph id="0" equiv="INTERPOLATION" disp="{{ n.noteDate | date: &apos;mediumDate&apos; }}"/></source>
+        <target>mục mới nhất <ph id="0" equiv="INTERPOLATION" disp="{{ n.noteDate | date: &apos;mediumDate&apos; }}"/></target>
+      </segment>
+    </unit>
+    <unit id="notes.updated">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail.ts:31,32</note>
+      </notes>
+      <segment>
+        <source>updated <ph id="0" equiv="INTERPOLATION" disp="{{ n.updatedAt | date: &apos;medium&apos; }}"/></source>
+        <target>cập nhật <ph id="0" equiv="INTERPOLATION" disp="{{ n.updatedAt | date: &apos;medium&apos; }}"/></target>
+      </segment>
+    </unit>
+    <unit id="notes.disclaimer">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail.ts:35,36</note>
+      </notes>
+      <segment>
+        <source>This is your own note. Ratings quoted in it are the brokerage&apos;s statements as you copied them, not Investary recommendations.</source>
+        <target>Đây là ghi chú của chính bạn. Khuyến nghị được trích trong ghi chú là nhận định của công ty chứng khoán như bạn đã chép lại, không phải khuyến nghị của Investary.</target>
+      </segment>
+    </unit>
+    <unit id="notes.noText">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail.ts:44,46</note>
+      </notes>
+      <segment>
+        <source>This note has no text.</source>
+        <target>Ghi chú này không có nội dung.</target>
+      </segment>
+    </unit>
+    <unit id="notes.loadingNote">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail.ts:48,52</note>
+      </notes>
+      <segment>
+        <source>Loading note…</source>
+        <target>Đang tải ghi chú…</target>
+      </segment>
+    </unit>
+    <unit id="notes.error.loadNote">
+      <notes>
+        <note category="location">src/app/features/notes/note-detail.ts:72</note>
+      </notes>
+      <segment>
+        <source>Could not load the note.</source>
+        <target>Không tải được ghi chú.</target>
+      </segment>
+    </unit>
+    <unit id="notes.title">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:3,4</note>
+      </notes>
+      <segment>
+        <source>Personal notes</source>
+        <target>Ghi chú cá nhân</target>
+      </segment>
+    </unit>
+    <unit id="notes.subtitle">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:4,6</note>
+      </notes>
+      <segment>
+        <source>Your own markdown notes (daily, tickers, themes). The assistant can search and cite them, always as your notes, never as brokerage research.</source>
+        <target>Ghi chú markdown của bạn (hằng ngày, mã cổ phiếu, chủ đề). Trợ lý có thể tìm và trích dẫn chúng, luôn với tư cách ghi chú của bạn, không bao giờ như báo cáo của công ty chứng khoán.</target>
+      </segment>
+    </unit>
+    <unit id="notes.syncing">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:8,9</note>
+      </notes>
+      <segment>
+        <source>Syncing…</source>
+        <target>Đang đồng bộ…</target>
+      </segment>
+    </unit>
+    <unit id="notes.sync">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:10,12</note>
+      </notes>
+      <segment>
+        <source>Sync notes</source>
+        <target>Đồng bộ ghi chú</target>
+      </segment>
+    </unit>
+    <unit id="notes.syncResult">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:18,19</note>
+      </notes>
+      <segment>
+        <source>Synced: <ph id="0" equiv="INTERPOLATION" disp="{{ r.added }}"/> added, <ph id="1" equiv="INTERPOLATION_1" disp="{{ r.updated }}"/> updated, <ph id="2" equiv="INTERPOLATION_2" disp="{{ r.removed }}"/> removed, <ph id="3" equiv="INTERPOLATION_3" disp="{{ r.unchanged }}"/> unchanged.</source>
+        <target>Đã đồng bộ: thêm <ph id="0" equiv="INTERPOLATION" disp="{{ r.added }}"/>, cập nhật <ph id="1" equiv="INTERPOLATION_1" disp="{{ r.updated }}"/>, xoá <ph id="2" equiv="INTERPOLATION_2" disp="{{ r.removed }}"/>, không đổi <ph id="3" equiv="INTERPOLATION_3" disp="{{ r.unchanged }}"/>.</target>
+      </segment>
+    </unit>
+    <unit id="notes.syncIgnored">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:20,21</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ r.invalid + r.skipped }}"/> file(s) ignored (not a note, not UTF-8 or too large).</source>
+        <target>Bỏ qua <ph id="0" equiv="INTERPOLATION" disp="{{ r.invalid + r.skipped }}"/> tệp (không phải ghi chú, không phải UTF-8 hoặc quá lớn).</target>
+      </segment>
+    </unit>
+    <unit id="notes.noRoot">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:24,27</note>
+      </notes>
+      <segment>
+        <source>The notes folder does not exist. Copy notes in with scripts/import-notes.mjs, then sync again.</source>
+        <target>Thư mục ghi chú chưa tồn tại. Hãy chép ghi chú vào bằng scripts/import-notes.mjs rồi đồng bộ lại.</target>
+      </segment>
+    </unit>
+    <unit id="notes.kinds">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:33</note>
+      </notes>
+      <segment>
+        <source>Note kinds</source>
+        <target>Loại ghi chú</target>
+      </segment>
+    </unit>
+    <unit id="notes.kind.all">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:35,36</note>
+      </notes>
+      <segment>
+        <source>All</source>
+        <target>Tất cả</target>
+      </segment>
+    </unit>
+    <unit id="notes.search">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:49,50</note>
+      </notes>
+      <segment>
+        <source>Search title or text</source>
+        <target>Tìm theo tiêu đề hoặc nội dung</target>
+      </segment>
+    </unit>
+    <unit id="notes.loading">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:55,56</note>
+      </notes>
+      <segment>
+        <source>Loading notes…</source>
+        <target>Đang tải ghi chú…</target>
+      </segment>
+    </unit>
+    <unit id="notes.noMatching">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:58</note>
+      </notes>
+      <segment>
+        <source>No matching notes</source>
+        <target>Không có ghi chú phù hợp</target>
+      </segment>
+    </unit>
+    <unit id="notes.noMatchingHelp">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:58,59</note>
+      </notes>
+      <segment>
+        <source>Try a different search or kind.</source>
+        <target>Hãy thử từ khoá hoặc loại khác.</target>
+      </segment>
+    </unit>
+    <unit id="notes.empty">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:60</note>
+      </notes>
+      <segment>
+        <source>No notes yet</source>
+        <target>Chưa có ghi chú</target>
+      </segment>
+    </unit>
+    <unit id="notes.emptyHelp">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:60</note>
+      </notes>
+      <segment>
+        <source>Copy your notes into the notes folder with scripts/import-notes.mjs, then press Sync notes.</source>
+        <target>Chép ghi chú vào thư mục ghi chú bằng scripts/import-notes.mjs, rồi bấm Đồng bộ ghi chú.</target>
+      </segment>
+    </unit>
+    <unit id="notes.col.title">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:67,68</note>
+        <note category="location">src/app/features/notes/note-list.html:76</note>
+      </notes>
+      <segment>
+        <source>Note</source>
+        <target>Ghi chú</target>
+      </segment>
+    </unit>
+    <unit id="notes.col.kind">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:68,69</note>
+        <note category="location">src/app/features/notes/note-list.html:82</note>
+      </notes>
+      <segment>
+        <source>Kind</source>
+        <target>Loại</target>
+      </segment>
+    </unit>
+    <unit id="notes.col.date">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:69,70</note>
+        <note category="location">src/app/features/notes/note-list.html:83</note>
+      </notes>
+      <segment>
+        <source>Latest entry</source>
+        <target>Mục mới nhất</target>
+      </segment>
+    </unit>
+    <unit id="notes.col.entries">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.html:70,72</note>
+        <note category="location">src/app/features/notes/note-list.html:84</note>
+      </notes>
+      <segment>
+        <source>Entries</source>
+        <target>Số mục</target>
+      </segment>
+    </unit>
+    <unit id="notes.kind.DAILY">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.ts:17</note>
+      </notes>
+      <segment>
+        <source>Daily</source>
+        <target>Hằng ngày</target>
+      </segment>
+    </unit>
+    <unit id="notes.kind.TICKER">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.ts:18</note>
+      </notes>
+      <segment>
+        <source>Tickers</source>
+        <target>Mã cổ phiếu</target>
+      </segment>
+    </unit>
+    <unit id="notes.kind.THEME">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.ts:19</note>
+      </notes>
+      <segment>
+        <source>Themes</source>
+        <target>Chủ đề</target>
+      </segment>
+    </unit>
+    <unit id="notes.error.load">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.ts:75</note>
+      </notes>
+      <segment>
+        <source>Could not load notes.</source>
+        <target>Không tải được danh sách ghi chú.</target>
+      </segment>
+    </unit>
+    <unit id="notes.error.sync">
+      <notes>
+        <note category="location">src/app/features/notes/note-list.ts:94</note>
+      </notes>
+      <segment>
+        <source>Could not sync the notes folder.</source>
+        <target>Không đồng bộ được thư mục ghi chú.</target>
+      </segment>
+    </unit>
+    <unit id="nav.notes">
+      <notes>
+        <note category="location">src/app/layout/shell.ts:42,43</note>
+      </notes>
+      <segment>
+        <source>Notes</source>
+        <target>Ghi chú</target>
+      </segment>
+    </unit>
+    <unit id="sourceType.note">
+      <notes>
+        <note category="location">src/app/shared/components/source-type-tag.ts:27,31</note>
+      </notes>
+      <segment>
+        <source>Your note</source>
+        <target>Ghi chú của bạn</target>
       </segment>
     </unit>
   </file>

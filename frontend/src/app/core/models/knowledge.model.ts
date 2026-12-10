@@ -1,8 +1,9 @@
-export type KnowledgeSourceType = 'DOCUMENT' | 'EMAIL';
+/** NOTE is the user's own markdown note: never brokerage material. */
+export type KnowledgeSourceType = 'DOCUMENT' | 'EMAIL' | 'NOTE';
 
 export type IndexStatus = 'NOT_INDEXED' | 'PENDING' | 'PROCESSING' | 'INDEXED' | 'FAILED' | 'SKIPPED';
 
-/** Index state of one document or email (also its indexing job). */
+/** Index state of one document, email or personal note (also its indexing job). */
 export interface KnowledgeJob {
   id: string | null;
   sourceType: KnowledgeSourceType;
@@ -65,7 +66,7 @@ export interface Citation {
   title: string;
   publisher: string | null;
   publishedAt: string | null;
-  /** PUBLISHED or EMAIL_SENT */
+  /** PUBLISHED, EMAIL_SENT or NOTE_ENTRY */
   dateBasis: string | null;
   pageStart: number | null;
   pageEnd: number | null;

@@ -46,6 +46,10 @@ Personal, AI-ready investment research assistant.
   with only those sources (follow-up questions keep the conversation as context), and generate cited notes: a
   briefing summary, consensus and disagreement per ticker, a timeline of views and suggested questions.
   See [docs/phase-6-milestone-2.md](docs/phase-6-milestone-2.md).
+- **Phase 6 / Milestone 3:** **personal notes**. Copy your own markdown notes (daily market notes, one file per
+  ticker, one per theme) into `data/notes`, sync them, and the research assistant and notebooks can search and cite
+  them, always labelled as your notes, never as brokerage research. Each dated entry keeps its own date.
+  See [docs/phase-6-milestone-3.md](docs/phase-6-milestone-3.md).
 
 > ⚠️ **Local, single-user only.** There is **no authentication or authorization**. Never expose the
 > backend (port 8080) or the database to a network you do not fully control.
@@ -215,6 +219,8 @@ Backend settings live in `backend/src/main/resources/application.yml` (productio
 | `INVESTARY_DB_PASSWORD` | — (dev profile falls back to `POSTGRES_PASSWORD` from `.env`) | DB password |
 | `INVESTARY_STORAGE_ROOT` | dev: `data/documents` in the project; otherwise `~/.investary/documents` | Original PDFs |
 | `INVESTARY_EMAIL_STORAGE_ROOT` | dev: `data/emails`; otherwise `~/.investary/emails` | Original EML files |
+| `INVESTARY_NOTES_ROOT` | dev: `data/notes`; otherwise `~/.investary/notes` | Personal markdown notes (`daily/`, `tickers/`, `themes/`), copied in by `scripts/import-notes.mjs` |
+| `INVESTARY_NOTES_MAX_FILE_SIZE` | `2MB` | Larger note files are skipped by a sync |
 | `INVESTARY_MAX_UPLOAD_SIZE` / `INVESTARY_MAX_REQUEST_SIZE` | `50MB` / `52MB` | Multipart limits (larger → 413) |
 | `INVESTARY_EMAIL_MAX_SIZE` | `25MB` | Largest accepted `.eml` |
 | `INVESTARY_DOWNLOAD_EXTRA_DOMAINS` | — | Extra domains allowed for report downloads (comma-separated) |
@@ -496,6 +502,34 @@ Nothing is downloaded automatically. A user picks a link, and
 - Sources that are not indexed are listed but not used; use **Index** on the source.
 - Details: [docs/phase-6-milestone-2.md](docs/phase-6-milestone-2.md), [ADR 0016](docs/adr/0016-research-notebooks.md).
 
+## Personal notes (Phase 6 / Milestone 3)
+
+Your own markdown notes, for example ones you keep in an Obsidian-style vault and build from brokerage newsletters:
+
+```
+<notes folder>/daily/YYYY/MM/YYYY-MM-DD.md   one note per trading day, split on "##" sections
+<notes folder>/tickers/<TICKER>.md           one append-only file per ticker, one "###" entry per date
+<notes folder>/themes/<kebab-case>.md        one append-only file per sector or macro theme
+```
+
+1. Copy them into the notes folder (default `data/notes`, git-ignored). The script mirrors the three folders and shows
+   what would change; `--yes` copies. Other files (`reports/index.md`, `data/*.csv`, hidden folders) are not copied.
+
+   ```bash
+   node scripts/import-notes.mjs C:/path/to/vault/invest          # dry run
+   node scripts/import-notes.mjs C:/path/to/vault/invest --yes
+   ```
+2. **Notes → Sync notes** reads the folder: new notes are added, changed ones updated, deleted ones removed (with
+   their index). A missing folder removes nothing. Then the notes are indexed like PDFs and emails.
+3. Ask the research assistant (filter **Your notes**, or all sources), or add notes to a notebook (**Your notes** tab).
+
+- Notes are cited with a **Your note** tag and the date of the entry; the assistant writes "Theo ghi chú của bạn".
+  They are the user's own derived text, not brokerage material: a question naming a brokerage ("TCBS nói gì…")
+  searches that brokerage's reports and emails only.
+- Notes are left out of daily briefs, portfolio research matching, impact assessments and the portfolio assistant.
+- Wikilinks become plain text and empty "Quyết định của mình" placeholders are dropped; filled ones stay.
+- Details: [docs/phase-6-milestone-3.md](docs/phase-6-milestone-3.md), [ADR 0017](docs/adr/0017-personal-notes-source.md).
+
 ## Research assistant (Phase 3)
 
 1. Install [Ollama](https://ollama.com) and pull the models: `ollama pull bge-m3` and `ollama pull qwen3:8b`.
@@ -566,6 +600,7 @@ Your data is the PostgreSQL database (Docker volume `investary_postgres-data`) p
 data/            git-ignored; never commit it
   documents/     library PDFs        (INVESTARY_STORAGE_ROOT, dev default ../data/documents from backend/)
   emails/        original emails     (INVESTARY_EMAIL_STORAGE_ROOT)
+  notes/         personal notes      (INVESTARY_NOTES_ROOT, scripts/import-notes.mjs)
   tmp/           partial downloads   (INVESTARY_DOWNLOAD_TEMP_DIR)
   backups/       backup archives     (scripts/backup-data.mjs)
 ```
@@ -590,9 +625,10 @@ node scripts/restore-data.mjs <archive>        # shows what would be replaced; c
 node scripts/restore-data.mjs <archive> --yes  # restores
 ```
 
-- The restore **replaces** the database and both folders. The backend must be stopped. The current data is saved
+- The restore **replaces** the database and the documents, emails and notes folders (an archive made before notes
+  existed keeps the current notes folder). The backend must be stopped. The current data is saved
   first as `investary-pre-restore-*.tar.gz` (in `data/backups`, or `--safety-out <folder>`).
-- The archive holds `database.dump` (`pg_dump` custom format), `documents/`, `emails/` and `manifest.json`
+- The archive holds `database.dump` (`pg_dump` custom format), `documents/`, `emails/`, `notes/` and `manifest.json`
   (counts, schema version, dump SHA-256). The checksum is verified and the restored counts are compared with it.
 - Restore into code that is the same or newer: Flyway migrates the restored database forward on the next start.
 - A connected Gmail account only works on a device with the same `INVESTARY_GMAIL_TOKEN_KEY`; otherwise reconnect it.
@@ -618,6 +654,7 @@ them on startup. Never edit an applied migration; add a new one.
 | `V9` | `app_settings`, `notifications`, `automation_job_attempts`, `ai_usage_daily`; `briefs.ai_status` allows `SKIPPED_LIMIT` |
 | `V11` | `notebooks`, `notebook_sources`, `notebook_messages`, `notebook_notes`, `notebook_citations`; `NOTEBOOK_NOTE` AI usage purpose |
 | `V10` | `investment_decisions`, `decision_portfolio_snapshots`, `decision_evidence`, `decision_transaction_links`, `decision_revisions`; trigger keeping revisions and snapshots append-only |
+| `V12` | `vault_notes`; `vault_note_id` on `knowledge_sources`, `notebook_sources`, `notebook_citations`; source type `NOTE`, date basis `NOTE_ENTRY` |
 
 V2 is additive: it leaves `document` untouched and only adds foreign keys to it
 (`ON DELETE SET NULL` / `CASCADE` on association rows).
@@ -644,7 +681,8 @@ cd frontend && npm run build
 | Automation Center (Phase 5 / M4) | `NotificationRulesTest` (eligibility, promotional text ignored, keys), `SystemHealthTest`, `RetryPolicyTest`, `SourceRuleWarningsTest`, `AiConcurrencyLimitsTest` (resize), `BriefSettingsTest`, `GmailScheduleTest`, `BriefGeneratorTest` (daily AI limit), `AutomationCenterIntegrationTest` (settings persistence/validation/conflict/reset, resized limits, daily analysis cap and token budget enforced, usage recorded and reported, overview metrics vs records and health without workers, concurrent retries, retry cap and attempt history, job filters, brief job retry, notification creation, deduplication, read/unread) |
 | Decision journal (Phase 6 / M1) | `DecisionSnapshotFactoryTest` (copied figures, missing prices, watchlist, diffs), `DecisionControllerTest`, `DecisionJournalIntegrationTest` (create, draft edit, finalize, snapshot unchanged after new trades and prices, amendments and locked fields, append-only trigger, cancel, invalid transitions, HOLD/OBSERVE without transactions, evidence of every kind, missing and deleted sources, transaction link rules, changed/deleted transactions, stale and concurrent writes, list filters) |
 | Research notebooks (Phase 6 / M2) | `NoteComposerTest` (per-source labels, uncited and trading items, figure checks, stored ratings, ordering), `PromptBuilderTest` (history as context, markers stripped), `NotebookControllerTest`, `NotebookIntegrationTest` (scoped chat without a model call outside the scope, history, filter resolution, version conflict, all note kinds, reuse, retries and manual retry, citation outliving a deleted source) |
-| Frontend | API services, error mapping, file-size pipe, app shell and notification bell, email inbox (search debounce, sender filter), email detail (retry action, download polling), index status, research assistant, briefs (generation status and retry, freshness, citation navigation), Automation Center (overview states, source rule validation and broad-rule acknowledgement, settings forms, job filters and retry, job detail polling, AI usage), notifications, decision journal (list filters, create/amend form, finalize, cancel reason, snapshot, unavailable evidence, link states, history), notebooks (create, citations as buttons, ask, consensus rendering, ticker note polling, source picker) |
+| Personal notes (Phase 6 / M3) | `MarkdownNoteParserTest` (daily/ticker/theme sections, entry dates, wikilinks, decision placeholders, rejected files), `VaultSyncServiceTest` (missing folder removes nothing), `VaultIntegrationTest` (sync add/update/remove and idempotency, no paths in responses, NOTE indexing with entry dates, exclusion from portfolio research and briefs, re-indexing of changed notes, notebook over notes with `personal note` sources and citations that outlive the note) |
+| Frontend | API services, error mapping, file-size pipe, app shell and notification bell, email inbox (search debounce, sender filter), email detail (retry action, download polling), index status, research assistant, briefs (generation status and retry, freshness, citation navigation), Automation Center (overview states, source rule validation and broad-rule acknowledgement, settings forms, job filters and retry, job detail polling, AI usage), notifications, decision journal (list filters, create/amend form, finalize, cancel reason, snapshot, unavailable evidence, link states, history), notebooks (create, citations as buttons, ask, consensus rendering, ticker note polling, source picker incl. notes), personal notes (list, kind filter, sync result, missing folder), source tags |
 
 - Tests that need Docker are **skipped** (not failed) without a Docker daemon; check the surefire summary.
 - No test contacts a real website or a real AI provider (fake embedding and scripted chat models).
@@ -723,10 +761,10 @@ Upload fields: `file` (required), `brokerageCompany` (≤200), `reportType` (`MA
 | Method | Path | Result |
 |--------|------|--------|
 | `GET` | `/api/v1/knowledge/status` | models, index version, counts, stale/untracked sources |
-| `POST` | `/api/v1/knowledge/index/documents/{id}` · `/index/emails/{id}` | `202` job (index, retry or reindex) · `404` |
-| `GET` | `/api/v1/knowledge/documents/{id}` · `/emails/{id}` · `/jobs/{id}` | index state (`NOT_INDEXED` if untracked) |
+| `POST` | `/api/v1/knowledge/index/documents/{id}` · `/index/emails/{id}` · `/index/notes/{id}` | `202` job (index, retry or reindex) · `404` |
+| `GET` | `/api/v1/knowledge/documents/{id}` · `/emails/{id}` · `/notes/{id}` · `/jobs/{id}` | index state (`NOT_INDEXED` if untracked) |
 | `POST` | `/api/v1/knowledge/reindex` with `scope` = `ALL`, `FAILED`, `STALE` or `MISSING` | `202 {queued}` |
-| `POST` | `/api/v1/research/search` | hybrid search: `{query, ticker, brokerage, sourceType, from, to, maxResults}` |
+| `POST` | `/api/v1/research/search` | hybrid search: `{query, ticker, brokerage, sourceType, from, to, maxResults}` (`sourceType` `DOCUMENT`, `EMAIL` or `NOTE`) |
 | `POST` | `/api/v1/research/ask` | `{question, …same filters}` → answer, `evidenceStatus`, citations, gaps, warnings |
 
 ### Investor, portfolios and intelligence (Phase 4)
@@ -790,11 +828,20 @@ Upload fields: `file` (required), `brokerageCompany` (≤200), `reportType` (`MA
 |--------|------|--------|
 | `GET` / `POST` | `/api/v1/notebooks` | list · create `{title, description?}` → `201` |
 | `GET` / `PATCH` / `DELETE` | `/api/v1/notebooks/{id}` | detail with sources, index state and tickers · rename `{title, description?, expectedVersion}` (`409 NOTEBOOK_CONFLICT`) · delete |
-| `POST` / `DELETE` | `/api/v1/notebooks/{id}/sources`, `/sources/{sourceId}` | add `{documentIds?, messageIds?, filter?}` (`422 NOTEBOOK_SOURCE_LIMIT`) · remove |
+| `POST` / `DELETE` | `/api/v1/notebooks/{id}/sources`, `/sources/{sourceId}` | add `{documentIds?, messageIds?, noteIds?, filter?}` (`422 NOTEBOOK_SOURCE_LIMIT`) · remove |
 | `GET` / `DELETE` | `/api/v1/notebooks/{id}/messages` | conversation · clear |
 | `POST` | `/api/v1/notebooks/{id}/ask` | `{question}` → question and answer messages with citations · `422 NOTEBOOK_EMPTY` |
 | `GET` / `POST` | `/api/v1/notebooks/{id}/notes` | list · `{kind, ticker?}`: `202` new, `200` reused · `429 NOTE_LIMIT_REACHED` |
 | `GET` / `POST` | `/api/v1/notebooks/{id}/notes/{noteId}`, `/retry` | note · `202` retry (`409 NOTE_NOT_RETRYABLE`) |
+
+### Personal notes (Phase 6 / M3, local-only)
+
+| Method | Path | Result |
+|--------|------|--------|
+| `GET` | `/api/v1/notes?kind=&ticker=&q=&page=&size=` | page of notes (`DAILY`, `TICKER`, `THEME`), newest entry first; never a file path |
+| `GET` | `/api/v1/notes/overview` | whether the notes folder exists, counts per kind |
+| `GET` | `/api/v1/notes/{id}` | note as plain-text sections with their dates · `404 VAULT_NOTE_NOT_FOUND` |
+| `POST` | `/api/v1/notes/sync` | read the notes folder: `{rootFound, scanned, added, updated, unchanged, removed, skipped, invalid}` |
 
 ### Daily briefs (Phase 5 / M3)
 
@@ -889,6 +936,7 @@ curl -X POST http://localhost:8080/api/v1/intelligence/portfolios/<id>/impact-as
 - **Phase 5 / Milestone 4 — done:** Automation Center, runtime settings, AI usage and limits, in-app notifications.
 - **Phase 6 / Milestone 1 — done:** investment decision journal (snapshots, evidence, transaction links, revisions).
 - **Phase 6 / Milestone 2 — done:** research notebooks (scoped chat with history, cited notes).
+- **Phase 6 / Milestone 3 — done:** personal notes as a labelled, citable knowledge source.
 - **Phase 6 — later milestones:** thesis monitoring and scheduled reviews of decisions, decision-to-goal links.
 - **Later:** live-model evaluation and tuning, OCR, an instrument/ticker master list, corporate actions and cash,
   HNSW index.

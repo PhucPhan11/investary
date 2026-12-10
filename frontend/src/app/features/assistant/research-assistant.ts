@@ -17,6 +17,7 @@ import {
 } from '../../core/models/knowledge.model';
 import { Portfolio } from '../../core/models/portfolio.model';
 import { Alert } from '../../shared/components/alert';
+import { SourceTypeTag, sourceRoute } from '../../shared/components/source-type-tag';
 import { AnswerSegment, answerSegments } from './answer-segments';
 
 export type AssistantMode = 'GENERAL' | 'PORTFOLIO';
@@ -52,7 +53,7 @@ const EVIDENCE: Record<EvidenceStatus, { label: string; tone: string }> = {
  */
 @Component({
   selector: 'app-research-assistant',
-  imports: [DatePipe, FormsModule, RouterLink, Alert],
+  imports: [DatePipe, FormsModule, RouterLink, Alert, SourceTypeTag],
   templateUrl: './research-assistant.html',
 })
 export class ResearchAssistant {
@@ -191,7 +192,7 @@ export class ResearchAssistant {
   }
 
   protected sourceLink(citation: Citation): unknown[] {
-    return [citation.sourceType === 'DOCUMENT' ? '/documents' : '/emails', citation.sourceId];
+    return sourceRoute(citation.sourceType, citation.sourceId);
   }
 
   protected citationAnchor(turnId: number, label: string): string {
@@ -210,7 +211,9 @@ export class ResearchAssistant {
         ? $localize`:@@researchAssistant.filterPdf:PDF reports`
         : filters.sourceType === 'EMAIL'
           ? $localize`:@@researchAssistant.filterEmails:emails`
-          : null,
+          : filters.sourceType === 'NOTE'
+            ? $localize`:@@researchAssistant.filterNotes:your notes`
+            : null,
       filters.from && $localize`:@@researchAssistant.filterFrom:from ${filters.from}:date:`,
       filters.to && $localize`:@@researchAssistant.filterTo:to ${filters.to}:date:`,
     ]

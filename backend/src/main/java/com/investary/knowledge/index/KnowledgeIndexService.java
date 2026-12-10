@@ -17,6 +17,7 @@ import com.investary.knowledge.IndexVersion;
 import com.investary.knowledge.KnowledgeProperties;
 import com.investary.knowledge.KnowledgeSourceType;
 import com.investary.knowledge.embedding.EmbeddingService;
+import com.investary.vault.application.VaultQueryService;
 
 /**
  * Use cases for the knowledge base index: queue sources, reindex, and report status.
@@ -33,13 +34,15 @@ public class KnowledgeIndexService {
     private final IndexVersion version;
     private final KnowledgeProperties properties;
     private final NamedParameterJdbcTemplate jdbc;
+    private final VaultQueryService notes;
 
     public KnowledgeIndexService(KnowledgeIndexQueue queue, DocumentService documents, EmailQueryService emails,
                                  EmbeddingService embeddings, ObjectProvider<ChatModel> chatModels,
                                  ObjectProvider<KnowledgeIndexWorker> worker, IndexVersion version,
-                                 KnowledgeProperties properties, NamedParameterJdbcTemplate jdbc) {
+                                 KnowledgeProperties properties, NamedParameterJdbcTemplate jdbc, VaultQueryService notes) {
         this.queue = queue;
         this.documents = documents;
+        this.notes = notes;
         this.emails = emails;
         this.embeddings = embeddings;
         this.chatModels = chatModels;
@@ -54,6 +57,7 @@ public class KnowledgeIndexService {
      *
      * @throws com.investary.document.application.DocumentNotFoundException       for an unknown document
      * @throws com.investary.email.application.EmailExceptions.EmailNotFoundException for an unknown email
+     * @throws com.investary.vault.application.VaultExceptions.VaultNoteNotFoundException for an unknown note
      */
     public KnowledgeJob request(KnowledgeSourceType type, UUID sourceId) {
         requireSource(type, sourceId);
@@ -95,7 +99,8 @@ public class KnowledgeIndexService {
                 where status in ('INDEXED', 'SKIPPED') and index_version is distinct from :version""", params);
         long untracked = count("""
                 select (select count(*) from document d where not exists (select 1 from knowledge_sources k where k.document_id = d.id))
-                     + (select count(*) from source_messages m where not exists (select 1 from knowledge_sources k where k.source_message_id = m.id))""",
+                     + (select count(*) from source_messages m where not exists (select 1 from knowledge_sources k where k.source_message_id = m.id))
+                     + (select count(*) from vault_notes n where not exists (select 1 from knowledge_sources k where k.vault_note_id = n.id))""",
                 params);
         long chunks = count("""
                 select count(*) from knowledge_chunks c join knowledge_sources s on s.id = c.knowledge_source_id
@@ -119,6 +124,7 @@ public class KnowledgeIndexService {
         switch (type) {
             case DOCUMENT -> documents.get(sourceId);
             case EMAIL -> emails.require(sourceId);
+            case NOTE -> notes.require(sourceId);
         }
     }
 }

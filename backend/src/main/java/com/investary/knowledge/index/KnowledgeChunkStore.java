@@ -91,7 +91,7 @@ public class KnowledgeChunkStore {
                         .addValue("section", truncate(chunk.section(), 500))
                         .addValue("title", truncate(source.title(), 1000))
                         .addValue("brokerage", truncate(source.brokerage(), 200))
-                        .addValue("publishedOn", source.publishedOn() == null ? null : Date.valueOf(source.publishedOn()))
+                        .addValue("publishedOn", source.dateOf(chunk.section()) == null ? null : Date.valueOf(source.dateOf(chunk.section())))
                         .addValue("dateBasis", source.dateBasis() == null ? null : source.dateBasis().name())
                         .addValue("tickers", String.join(",", chunk.tickers()))
                         .addValue("sourceTicker", source.sourceTicker())

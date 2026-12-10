@@ -61,6 +61,17 @@ public class KnowledgeController {
                 .orElseGet(() -> JobResponse.notIndexed(KnowledgeSourceType.EMAIL, id));
     }
 
+    @PostMapping("/index/notes/{id}")
+    public ResponseEntity<JobResponse> indexNote(@PathVariable UUID id) {
+        return ResponseEntity.accepted().body(view(service.request(KnowledgeSourceType.NOTE, id)));
+    }
+
+    @GetMapping("/notes/{id}")
+    public JobResponse noteStatus(@PathVariable UUID id) {
+        return service.forSource(KnowledgeSourceType.NOTE, id).map(this::view)
+                .orElseGet(() -> JobResponse.notIndexed(KnowledgeSourceType.NOTE, id));
+    }
+
     @GetMapping("/jobs/{id}")
     public JobResponse job(@PathVariable UUID id) {
         return view(service.job(id));

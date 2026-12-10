@@ -13,7 +13,7 @@ import {
   DEFAULT_BACKUP_DIR, backup, counts, countFiles, extract, fail, parseArgs, portInUse, replaceFolder, requireContainer,
   restoreDatabase, settings,
 } from './lib/investary-data.mjs';
-import { rmSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 const args = parseArgs(process.argv.slice(2));
@@ -43,7 +43,11 @@ async function restore(dir, manifest) {
   console.log(`Backup from ${manifest.createdAt}: ${manifest.database.emails} emails, ${manifest.database.documents} documents, `
     + `schema V${manifest.database.flywayVersion}, ${manifest.files.documents + manifest.files.emails} files.`);
   console.log(`This replaces database "${cfg.dbName}" in container "${cfg.container}" (now ${current.emails} emails, ${current.documents} documents)`);
-  console.log(`and the folders:\n  ${cfg.documentsRoot}\n  ${cfg.emailsRoot}`);
+  const hasNotes = existsSync(join(dir, 'notes'));
+  console.log(`and the folders:\n  ${cfg.documentsRoot}\n  ${cfg.emailsRoot}${hasNotes ? `\n  ${cfg.notesRoot}` : ''}`);
+  if (!hasNotes) {
+    console.log('The backup has no notes folder (made before personal notes existed); your current notes folder is kept.');
+  }
   if (!args.yes) {
     console.log('Nothing changed. Run again with --yes to restore.');
     return;
@@ -55,13 +59,17 @@ async function restore(dir, manifest) {
   await restoreDatabase(cfg, join(dir, 'database.dump'));
   replaceFolder(join(dir, 'documents'), cfg.documentsRoot);
   replaceFolder(join(dir, 'emails'), cfg.emailsRoot);
+  if (hasNotes) {
+    replaceFolder(join(dir, 'notes'), cfg.notesRoot);
+  }
 
   const restored = counts(cfg);
   const files = { documents: countFiles(cfg.documentsRoot), emails: countFiles(cfg.emailsRoot) };
   console.log(`Restored: ${restored.emails} emails, ${restored.documents} documents, schema V${restored.flywayVersion}, `
     + `${files.documents} library files, ${files.emails} email files.`);
   if (restored.emails !== manifest.database.emails || restored.documents !== manifest.database.documents
-    || files.documents !== manifest.files.documents || files.emails !== manifest.files.emails) {
+    || files.documents !== manifest.files.documents || files.emails !== manifest.files.emails
+    || (hasNotes && manifest.files.notes !== undefined && countFiles(cfg.notesRoot) !== manifest.files.notes)) {
     throw new Error('restored counts differ from the backup manifest; check the output above.');
   }
   console.log('Start the backend as usual. If Gmail was connected, it only works with the same INVESTARY_GMAIL_TOKEN_KEY;');

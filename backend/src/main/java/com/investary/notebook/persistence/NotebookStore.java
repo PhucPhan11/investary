@@ -87,14 +87,15 @@ public class NotebookStore {
 
     public List<SourceRow> sources(UUID notebookId) {
         return jdbc.query("""
-                select document_id, source_message_id, added_at from notebook_sources where notebook_id = :id order by added_at, id""",
+                select document_id, source_message_id, vault_note_id, added_at from notebook_sources
+                where notebook_id = :id order by added_at, id""",
                 new MapSqlParameterSource("id", notebookId),
                 (rs, i) -> new SourceRow(rs.getObject("document_id", UUID.class), rs.getObject("source_message_id", UUID.class),
-                        instant(rs, "added_at")));
+                        rs.getObject("vault_note_id", UUID.class), instant(rs, "added_at")));
     }
 
     /** @return how many of the given sources were new to the notebook */
-    public int addSources(UUID notebookId, Collection<UUID> documentIds, Collection<UUID> messageIds) {
+    public int addSources(UUID notebookId, Collection<UUID> documentIds, Collection<UUID> messageIds, Collection<UUID> noteIds) {
         int added = 0;
         for (UUID documentId : documentIds) {
             added += jdbc.update("""
@@ -110,12 +111,20 @@ public class NotebookStore {
                     on conflict do nothing""",
                     new MapSqlParameterSource("id", UUID.randomUUID()).addValue("notebook", notebookId).addValue("source", messageId));
         }
+        for (UUID noteId : noteIds) {
+            added += jdbc.update("""
+                    insert into notebook_sources (id, notebook_id, vault_note_id)
+                    select :id, :notebook, n.id from vault_notes n where n.id = :source
+                    on conflict do nothing""",
+                    new MapSqlParameterSource("id", UUID.randomUUID()).addValue("notebook", notebookId).addValue("source", noteId));
+        }
         return added;
     }
 
     public boolean removeSource(UUID notebookId, UUID sourceId) {
         return jdbc.update("""
-                delete from notebook_sources where notebook_id = :notebook and (document_id = :source or source_message_id = :source)""",
+                delete from notebook_sources
+                where notebook_id = :notebook and (document_id = :source or source_message_id = :source or vault_note_id = :source)""",
                 new MapSqlParameterSource("notebook", notebookId).addValue("source", sourceId)) > 0;
     }
 
@@ -162,14 +171,16 @@ public class NotebookStore {
     public void insertCitations(UUID messageId, UUID noteId, List<CitationRow> citations) {
         for (CitationRow citation : citations) {
             jdbc.update("""
-                    insert into notebook_citations (id, message_id, note_id, label, source_type, document_id, source_message_id, chunk_id,
-                                                    chunk_sha256, title, publisher, published_on, date_basis, location, excerpt)
-                    values (:id, :message, :note, :label, :type, :document, :email, :chunk, :sha, :title, :publisher, :published,
-                            :dateBasis, :location, :excerpt)""",
+                    insert into notebook_citations (id, message_id, note_id, label, source_type, document_id, source_message_id,
+                                                    vault_note_id, chunk_id, chunk_sha256, title, publisher, published_on, date_basis,
+                                                    location, excerpt)
+                    values (:id, :message, :note, :label, :type, :document, :email, :vaultNote, :chunk, :sha, :title, :publisher,
+                            :published, :dateBasis, :location, :excerpt)""",
                     new MapSqlParameterSource("id", UUID.randomUUID()).addValue("message", messageId).addValue("note", noteId)
                             .addValue("label", citation.label()).addValue("type", citation.sourceType())
                             .addValue("document", "DOCUMENT".equals(citation.sourceType()) ? citation.sourceId() : null)
                             .addValue("email", "EMAIL".equals(citation.sourceType()) ? citation.sourceId() : null)
+                            .addValue("vaultNote", "NOTE".equals(citation.sourceType()) ? citation.sourceId() : null)
                             .addValue("chunk", citation.chunkId()).addValue("sha", citation.chunkSha256())
                             .addValue("title", truncate(citation.title(), 500)).addValue("publisher", truncate(citation.publisher(), 200))
                             .addValue("published", citation.publishedOn() == null ? null : Date.valueOf(citation.publishedOn()))
@@ -193,7 +204,8 @@ public class NotebookStore {
         if (ids.isEmpty()) {
             return result;
         }
-        jdbc.query("select " + owner + " as owner, label, source_type, coalesce(document_id, source_message_id) as source_id, chunk_id,"
+        jdbc.query("select " + owner + " as owner, label, source_type, coalesce(document_id, source_message_id, vault_note_id) as source_id,"
+                        + " chunk_id,"
                         + " chunk_sha256, title, publisher, published_on, date_basis, location, excerpt from notebook_citations"
                         + " where " + owner + " in (:ids) order by " + owner + ", length(label), label",
                 new MapSqlParameterSource("ids", ids),
@@ -221,8 +233,12 @@ public class NotebookStore {
                               int sourceCount, int questionCount, int noteCount) {
     }
 
-    /** Exactly one of {@code documentId} and {@code messageId} is set. */
-    public record SourceRow(UUID documentId, UUID messageId, Instant addedAt) {
+    /** Exactly one of {@code documentId}, {@code messageId} and {@code noteId} is set. */
+    public record SourceRow(UUID documentId, UUID messageId, UUID noteId, Instant addedAt) {
+
+        public UUID sourceId() {
+            return documentId != null ? documentId : messageId != null ? messageId : noteId;
+        }
     }
 
     public record MessageRow(UUID id, UUID notebookId, MessageRole role, String content, String evidenceStatus, String warningsJson,

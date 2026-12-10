@@ -62,6 +62,12 @@ investary:
       root: ${INVESTARY_EMAIL_STORAGE_ROOT:${user.home}/.investary/emails}
     max-size: ${INVESTARY_EMAIL_MAX_SIZE:25MB}
 
+  # Personal markdown notes (daily/, tickers/, themes/), copied in by scripts/import-notes.mjs and read by a sync.
+  # They are the user's own derived notes: searchable and citable, never shown as brokerage material.
+  vault:
+    root: ${INVESTARY_NOTES_ROOT:${user.home}/.investary/notes}
+    max-file-size: ${INVESTARY_NOTES_MAX_FILE_SIZE:2MB}
+
   # Known research providers. Domains identify the sender and form the download allowlist
   # (sub-domains included, e.g. tcbs.com.vn covers static.tcbs.com.vn).
   research:

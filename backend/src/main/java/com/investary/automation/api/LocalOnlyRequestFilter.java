@@ -21,8 +21,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Credential-bearing endpoints (Gmail integration, source rules) are local-only, because Investary has
- * no authentication:
+ * Credential-bearing and personal endpoints (Gmail integration, source rules, personal notes) are local-only, because
+ * Investary has no authentication:
  * <ul>
  *   <li>the client address must be loopback</li>
  *   <li>the {@code Host} must be a loopback name (stops DNS-rebinding pages from reaching the API)</li>
@@ -36,7 +36,7 @@ public class LocalOnlyRequestFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(LocalOnlyRequestFilter.class);
     private static final Set<String> PROTECTED_PREFIXES = Set.of("/api/v1/integrations/", "/api/v1/automation/",
-            "/api/v1/notifications", "/api/v1/briefs/jobs");
+            "/api/v1/notifications", "/api/v1/briefs/jobs", "/api/v1/notes");
     private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS");
     private static final Set<String> LOOPBACK_HOSTS = Set.of("localhost", "127.0.0.1", "::1", "[::1]", "0:0:0:0:0:0:0:1");
 

@@ -102,9 +102,10 @@
         <label class="field">
           <span class="field__label" i18n="@@researchAssistant.source">Source</span>
           <select class="input" name="sourceType" [(ngModel)]="filters.sourceType">
-            <option value="" i18n="@@researchAssistant.pdfsEmails">PDFs and emails</option>
+            <option value="" i18n="@@researchAssistant.allSources">All sources</option>
             <option value="DOCUMENT" i18n="@@researchAssistant.pdfReports">PDF reports</option>
             <option value="EMAIL" i18n="@@researchAssistant.emails">Emails</option>
+            <option value="NOTE" i18n="@@researchAssistant.notesOnly">Your notes</option>
           </select>
         </label>
         <label class="field">
@@ -223,7 +224,7 @@
             <li class="source" [id]="citationAnchor(t.id, c.label)" [class.source--active]="highlighted() === c.label">
               <div class="source__head">
                 <span class="cite cite--static">{{ c.label }}</span>
-                <span class="tag tag--plain">@if (c.sourceType === 'DOCUMENT') {PDF} @else {<ng-container i18n="@@common.email">Email</ng-container>}</span>
+                <app-source-type-tag [type]="c.sourceType" />
                 @if (c.publisher) {
                   <span class="tag">{{ c.publisher }}</span>
                 }
@@ -233,6 +234,8 @@
                 @if (c.publishedAt) {
                   @if (c.dateBasis === 'EMAIL_SENT') {
                     <ng-container i18n="@@researchAssistant.emailDate">Email date {{ c.publishedAt | date: 'mediumDate' }}</ng-container>
+                  } @else if (c.dateBasis === 'NOTE_ENTRY') {
+                    <ng-container i18n="@@researchAssistant.noteDate">Note entry {{ c.publishedAt | date: 'mediumDate' }}</ng-container>
                   } @else {
                     <ng-container i18n="@@researchAssistant.publishedDate">Published {{ c.publishedAt | date: 'mediumDate' }}</ng-container>
                   }

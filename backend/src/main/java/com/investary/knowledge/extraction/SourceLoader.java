@@ -5,6 +5,10 @@ import java.io.InputStream;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -20,6 +24,9 @@ import com.investary.email.application.EmailQueryService;
 import com.investary.email.application.EmailViews.EmailContent;
 import com.investary.knowledge.KnowledgeSourceType;
 import com.investary.knowledge.extraction.SourceText.DateBasis;
+import com.investary.vault.application.VaultQueryService;
+import com.investary.vault.application.VaultQueryService.NoteText;
+import com.investary.vault.parsing.NoteSection;
 
 /**
  * Loads a source's metadata and text through the owning modules' application services.
@@ -34,13 +41,15 @@ public class SourceLoader {
     private final EmailQueryService emails;
     private final PdfTextExtractor pdfExtractor;
     private final EmailTextExtractor emailExtractor;
+    private final VaultQueryService notes;
 
     public SourceLoader(DocumentService documents, EmailQueryService emails, PdfTextExtractor pdfExtractor,
-                        EmailTextExtractor emailExtractor) {
+                        EmailTextExtractor emailExtractor, VaultQueryService notes) {
         this.documents = documents;
         this.emails = emails;
         this.pdfExtractor = pdfExtractor;
         this.emailExtractor = emailExtractor;
+        this.notes = notes;
     }
 
     /**
@@ -48,9 +57,13 @@ public class SourceLoader {
      */
     public Optional<SourceText> load(KnowledgeSourceType type, UUID sourceId) {
         try {
+            if (type == KnowledgeSourceType.NOTE) {
+                return notes.text(sourceId).map(SourceLoader::noteSource);
+            }
             return Optional.of(switch (type) {
                 case DOCUMENT -> loadDocument(sourceId);
                 case EMAIL -> loadEmail(sourceId);
+                case NOTE -> throw new IllegalStateException("handled above");
             });
         } catch (DocumentNotFoundException | EmailNotFoundException e) {
             return Optional.empty();
@@ -91,6 +104,26 @@ public class SourceLoader {
         String title = email.subject() == null || email.subject().isBlank() ? "(no subject)" : email.subject().strip();
         return new SourceText(KnowledgeSourceType.EMAIL, id, title, email.brokerage(), date,
                 date == null ? null : DateBasis.EMAIL_SENT, null, text);
+    }
+
+    /**
+     * A personal note: one segment per block (a list item with its sub-items), labelled with its section, and each dated
+     * entry keeps its own date. No brokerage: the note is the user's, not a publisher's.
+     */
+    static SourceText noteSource(NoteText note) {
+        List<TextSegment> segments = new ArrayList<>();
+        Map<String, LocalDate> dates = new HashMap<>();
+        for (NoteSection section : note.note().sections()) {
+            for (String block : section.blocks()) {
+                segments.add(new TextSegment(block, null, section.label(), "vi"));
+            }
+            if (section.date() != null) {
+                dates.putIfAbsent(section.label(), section.date());
+            }
+        }
+        LocalDate date = note.note().noteDate();
+        return new SourceText(KnowledgeSourceType.NOTE, note.id(), note.title(), null, date, date == null ? null : DateBasis.NOTE_ENTRY,
+                note.ticker(), ExtractedText.of(segments, null, 0), dates);
     }
 
     static LocalDate toLocalDate(Instant instant) {

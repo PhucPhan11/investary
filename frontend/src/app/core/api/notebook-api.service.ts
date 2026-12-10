@@ -38,13 +38,19 @@ export class NotebookApiService {
     return this.http.delete<void>(url(id));
   }
 
-  addSources(id: string, sources: { documentIds?: string[]; messageIds?: string[]; filter?: SourceFilter }): Observable<NotebookDetail> {
+  addSources(
+    id: string,
+    sources: { documentIds?: string[]; messageIds?: string[]; noteIds?: string[]; filter?: SourceFilter },
+  ): Observable<NotebookDetail> {
     const body: Record<string, unknown> = {};
     if (sources.documentIds?.length) {
       body['documentIds'] = sources.documentIds;
     }
     if (sources.messageIds?.length) {
       body['messageIds'] = sources.messageIds;
+    }
+    if (sources.noteIds?.length) {
+      body['noteIds'] = sources.noteIds;
     }
     if (sources.filter) {
       body['filter'] = clean(sources.filter);

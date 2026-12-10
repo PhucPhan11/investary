@@ -85,7 +85,7 @@ public class NotebookController {
 
     @PostMapping("/{id}/sources")
     public NotebookDetail addSources(@PathVariable UUID id, @Valid @RequestBody AddSourcesRequest request) {
-        return notebooks.addSources(id, request.documentIdsOrEmpty(), request.messageIdsOrEmpty(),
+        return notebooks.addSources(id, request.documentIdsOrEmpty(), request.messageIdsOrEmpty(), request.noteIdsOrEmpty(),
                 request.filter() == null ? null : request.filter().filters());
     }
 
@@ -141,7 +141,7 @@ public class NotebookController {
     }
 
     public record AddSourcesRequest(@Size(max = 1000) Set<UUID> documentIds, @Size(max = 1000) Set<UUID> messageIds,
-                                    @Valid SourceFilter filter) {
+                                    @Size(max = 1000) Set<UUID> noteIds, @Valid SourceFilter filter) {
 
         Set<UUID> documentIdsOrEmpty() {
             return documentIds == null ? Set.of() : documentIds;
@@ -151,9 +151,13 @@ public class NotebookController {
             return messageIds == null ? Set.of() : messageIds;
         }
 
-        @AssertTrue(message = "give documentIds, messageIds or a filter")
+        Set<UUID> noteIdsOrEmpty() {
+            return noteIds == null ? Set.of() : noteIds;
+        }
+
+        @AssertTrue(message = "give documentIds, messageIds, noteIds or a filter")
         public boolean isAnySource() {
-            return !documentIdsOrEmpty().isEmpty() || !messageIdsOrEmpty().isEmpty() || filter != null;
+            return !documentIdsOrEmpty().isEmpty() || !messageIdsOrEmpty().isEmpty() || !noteIdsOrEmpty().isEmpty() || filter != null;
         }
     }
 

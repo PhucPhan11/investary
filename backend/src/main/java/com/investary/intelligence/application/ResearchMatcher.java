@@ -91,7 +91,8 @@ public class ResearchMatcher {
         public static final ResearchFilters NONE = new ResearchFilters(null, null, null);
 
         SearchFilters withTicker(String ticker) {
-            return new SearchFilters(ticker, brokerage, null, from, to);
+            // Portfolio research uses brokerage material only, never the user's personal notes.
+            return new SearchFilters(ticker, brokerage, null, from, to).withoutNotes();
         }
     }
 

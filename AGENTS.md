@@ -28,6 +28,9 @@ A personal, local, single-user investment research assistant. It has three parts
   transactions and append-only revisions (`docs/phase-6-milestone-1.md`).
 - **Phase 6 / Milestone 2:** research notebooks: a fixed set of documents and emails, chat over only those sources with
   history (context only), and cited notes (summary, consensus, timeline, FAQ) on a note queue (`docs/phase-6-milestone-2.md`).
+- **Phase 6 / Milestone 3:** personal notes: the user's markdown notes (daily, tickers, themes) copied into the notes
+  folder, synced into `vault_notes` and indexed as knowledge source `NOTE`, labelled as the user's notes
+  (`docs/phase-6-milestone-3.md`).
 - **Planned:** see "Next phases" in `README.md`. Do not add new infrastructure unless asked.
 
 - Backend: Spring Boot 4.1, Java 21, Maven wrapper, PostgreSQL 17 + Flyway, in `backend/`.
@@ -41,6 +44,7 @@ A personal, local, single-user investment research assistant. It has three parts
 
 ```
 knowledge ──▶ email ──▶ research ──▶ document ──▶ common
+knowledge ──▶ vault ──▶ common
 intelligence ──▶ knowledge, portfolio, investor, research (Keywords only)
 portfolio ──▶ common          investor ──▶ common
 automation ──▶ email, research, knowledge, intelligence, document (application services only)
@@ -60,6 +64,7 @@ notebook ──▶ knowledge, research, document, email
 | `com.investary.automation` | Gmail OAuth connection, encrypted tokens, source rules, Gmail sync (runs, cursor, message mapping), local-only filter; research workflows, stages, matches and the automation job queue; Automation Center APIs and in-app notifications |
 | `com.investary.journal` | Investment decisions, lifecycle, snapshots, evidence, transaction links, revisions |
 | `com.investary.notebook` | Research notebooks, their sources, chat messages, generated notes (and their jobs), citation copies |
+| `com.investary.vault` | Personal markdown notes: notes folder sync, parsing into dated plain-text sections, read API |
 | `com.investary.common` | Errors (`ApiException`), `LocalFileStore`, `AfterCommit`, `UrlCodec`, `PageResponse`, CORS, runtime settings (`RuntimeSettings`) |
 
 - `common` imports no feature module. `document` imports neither `email` nor `research`. `research`
@@ -67,6 +72,8 @@ notebook ──▶ knowledge, research, document, email
 - Cross-module calls go to `application` services, never to another module's `persistence`, `storage` or `api`.
 - `intelligence` and `journal` may only use `*QueryService` classes from `portfolio` and `investor`: AI output and
   journal entries must never change portfolio, transaction or profile data. Nothing imports `journal` or `notebook`.
+- `vault` depends only on `common`; only `knowledge` imports it (application services and `parsing` records). It reports
+  changed notes with `NotesChangedEvent` after commit.
 - `document` reacts to nothing; it publishes `DocumentDeletedEvent`, which `research` listens to.
 - Nothing imports `automation`; it imports Gmail mail only through `EmailImportService.importRaw` (no second parser).
   Other modules notify it only through events published after commit (`EmailImportedEvent`,
@@ -79,7 +86,7 @@ notebook ──▶ knowledge, research, document, email
 - Original files are authoritative: PDFs in `investary.storage.root`, EMLs in
   `investary.email.storage.root` (`yyyy/MM/<uuid>.eml`). Database content columns, links and research
   items are **derived**.
-- In development all local data lives in the git-ignored `data/` folder (`documents`, `emails`, `tmp`, `backups`);
+- In development all local data lives in the git-ignored `data/` folder (`documents`, `emails`, `notes`, `tmp`, `backups`);
   the database stays in the Docker volume. Never commit, quote or graphify anything under `data/` (ADR 0015).
 - Never put storage keys or file paths in API responses or error messages.
 - Research data copies values from the source and never invents them. A source rating such as
@@ -134,7 +141,8 @@ Windows note: the default `JAVA_HOME` on this machine is JDK 17. Set JDK 21 firs
 | Frontend tests | `cd frontend && npm test -- --watch=false` |
 | Frontend build | `cd frontend && npm run build` |
 | Harness checks | `node scripts/check-harness.mjs` |
-| Back up data (DB + PDFs + EMLs) | `node scripts/backup-data.mjs` (archive in the git-ignored `data/backups`, never committed) |
+| Back up data (DB + PDFs + EMLs + notes) | `node scripts/backup-data.mjs` (archive in the git-ignored `data/backups`, never committed) |
+| Copy personal notes into data/notes | `node scripts/import-notes.mjs <vault-folder> --yes` (then **Sync notes** in the UI) |
 | Restore data on another device | `node scripts/restore-data.mjs <archive> --yes` (backend stopped; replaces DB and files) |
 
 - Always use `./mvnw`, never `mvn`. The installed Maven mirrors to an unreachable corporate Nexus.
@@ -228,6 +236,16 @@ Windows note: the default `JAVA_HOME` on this machine is JDK 17. Set JDK 21 firs
     (`TradingLanguage`) are dropped into limitations. Dates, publishers and ratings come from stored records.
   - Notes run on `notebook_notes` with the claim-token guard; identical inputs (fingerprint) reuse the DONE note.
     A DONE note is never changed; citations are copies (`ON DELETE SET NULL`).
+- **Personal notes:**
+  - A `NOTE` source is the user's own derived text, never brokerage material: no publisher, cited as "Your note", and the
+    prompt says "Theo ghi chú của bạn". Never present a rating quoted in a note as Investary's or the brokerage's
+    current view without the original source.
+  - Notes never feed daily briefs (`ResearchAvailabilityService.available`), research workflows, research matching,
+    impact assessments or the portfolio assistant (`SearchFilters.withoutNotes()`).
+  - Read notes only from the configured notes folder (inside the root, `.md` only, size cap); never from a path in a
+    request. A missing folder must never delete rows. Never return the folder or file paths.
+  - Render note text as plain text only (`<pre>`), never as HTML. Keep `/api/v1/notes` behind `LocalOnlyRequestFilter`.
+  - `data/notes` is personal data: never commit, quote or graphify it. Test fixtures are synthetic (`backend/src/test/resources/notes`).
 - **Config:** new settings go to `application.yml` with an env override, and are documented in the
   `README.md` configuration table.
 - **Test data:**

@@ -58,7 +58,8 @@ public class ChunkLookupService {
      */
     public Optional<StoredChunk> chunk(UUID chunkId) {
         return jdbc.query("""
-                select c.id, s.source_type, coalesce(s.document_id, s.source_message_id) as source_id, c.source_title, c.brokerage,
+                select c.id, s.source_type, coalesce(s.document_id, s.source_message_id, s.vault_note_id) as source_id, c.source_title,
+                       c.brokerage,
                        c.published_on, c.page_start, c.page_end, c.section, c.content, c.content_sha256
                 from knowledge_chunks c
                 join knowledge_sources s on s.id = c.knowledge_source_id
@@ -85,7 +86,8 @@ public class ChunkLookupService {
                     union all
                     select c.source_ticker) t
                 where s.status = 'INDEXED' and c.index_version = :version and t.ticker is not null
-                  and ((:type = 'DOCUMENT' and s.document_id = :id) or (:type = 'EMAIL' and s.source_message_id = :id))""",
+                  and ((:type = 'DOCUMENT' and s.document_id = :id) or (:type = 'EMAIL' and s.source_message_id = :id)
+                       or (:type = 'NOTE' and s.vault_note_id = :id))""",
                 new MapSqlParameterSource().addValue("type", type.name()).addValue("id", sourceId).addValue("version", version.current()),
                 rs -> {
                     tickers.add(rs.getString(1).strip().toUpperCase(Locale.ROOT));

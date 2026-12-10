@@ -23,7 +23,7 @@
           <li class="source" [id]="anchor(owner, c.label)" [class.source--active]="highlighted() === anchor(owner, c.label)">
             <div class="source__head">
               <span class="cite cite--static">{{ c.label }}</span>
-              <span class="tag tag--plain">@if (c.sourceType === 'DOCUMENT') {PDF} @else {<ng-container i18n="@@common.email">Email</ng-container>}</span>
+              <app-source-type-tag [type]="c.sourceType" />
               @if (c.publisher) {
                 <span class="tag">{{ c.publisher }}</span>
               }
@@ -38,6 +38,8 @@
               @if (c.publishedOn) {
                 @if (c.dateBasis === 'EMAIL_SENT') {
                   <ng-container i18n="@@researchAssistant.emailDate">Email date {{ c.publishedOn | date: 'mediumDate' }}</ng-container>
+                } @else if (c.dateBasis === 'NOTE_ENTRY') {
+                  <ng-container i18n="@@researchAssistant.noteDate">Note entry {{ c.publishedOn | date: 'mediumDate' }}</ng-container>
                 } @else {
                   <ng-container i18n="@@researchAssistant.publishedDate">Published {{ c.publishedOn | date: 'mediumDate' }}</ng-container>
                 }
@@ -102,6 +104,7 @@
           <div class="tabs" role="tablist">
             <button type="button" role="tab" class="tabs__tab" [class.tabs__tab--active]="pickerTab() === 'documents'" [attr.aria-selected]="pickerTab() === 'documents'" (click)="pickerTab.set('documents')" i18n="@@notebook.picker.documents">Reports</button>
             <button type="button" role="tab" class="tabs__tab" [class.tabs__tab--active]="pickerTab() === 'emails'" [attr.aria-selected]="pickerTab() === 'emails'" (click)="pickerTab.set('emails')" i18n="@@notebook.picker.emails">Emails</button>
+            <button type="button" role="tab" class="tabs__tab" [class.tabs__tab--active]="pickerTab() === 'notes'" [attr.aria-selected]="pickerTab() === 'notes'" (click)="pickerTab.set('notes')" i18n="@@notebook.picker.notes">Your notes</button>
             <button type="button" role="tab" class="tabs__tab" [class.tabs__tab--active]="pickerTab() === 'filter'" [attr.aria-selected]="pickerTab() === 'filter'" (click)="pickerTab.set('filter')" i18n="@@notebook.picker.filter">By filter</button>
           </div>
           @if (pickerError(); as message) {
@@ -154,6 +157,31 @@
                 </ul>
               }
             }
+            @case ('notes') {
+              <form class="picker__search" (ngSubmit)="searchNotes()">
+                <input class="input" name="noteQ" placeholder="Search your notes" i18n-placeholder="@@notebook.picker.searchNotes" [(ngModel)]="noteSearch" />
+                <button type="submit" class="btn btn--ghost" i18n="@@notebook.picker.search">Search</button>
+              </form>
+              @if (pickerNotes() === null) {
+                <p class="muted small" i18n="@@notebook.picker.loading">Loading…</p>
+              } @else {
+                <ul class="picker__list">
+                  @for (note of pickerNotes(); track note.id) {
+                    <li>
+                      <label class="picker__item">
+                        <input type="checkbox" [checked]="selected().has(note.id) || present().has(note.id)" [disabled]="present().has(note.id)" (change)="toggle(note.id)" />
+                        <span>
+                          {{ note.title }}
+                          <span class="muted small">{{ note.noteDate | date: 'shortDate' }}</span>
+                        </span>
+                      </label>
+                    </li>
+                  } @empty {
+                    <li class="muted small" i18n="@@notebook.picker.noNotes">No personal notes. Sync them on the Notes page.</li>
+                  }
+                </ul>
+              }
+            }
             @case ('filter') {
               <form class="picker__filter" (ngSubmit)="addByFilter(n)">
                 <p class="muted small" i18n="@@notebook.picker.filterHelp">Adds the indexed sources that match now, newest first. Later research is not added automatically.</p>
@@ -168,9 +196,10 @@
                 <label class="field">
                   <span class="field__label" i18n="@@notebook.picker.type">Type</span>
                   <select class="input" name="sourceType" [(ngModel)]="filter.sourceType">
-                    <option value="" i18n="@@notebook.picker.anyType">Reports and emails</option>
+                    <option value="" i18n="@@notebook.picker.anyType">All sources</option>
                     <option value="DOCUMENT" i18n="@@notebook.picker.reportsOnly">PDF reports</option>
                     <option value="EMAIL" i18n="@@notebook.picker.emailsOnly">Emails</option>
+                    <option value="NOTE" i18n="@@notebook.picker.notesOnly">Your notes</option>
                   </select>
                 </label>
                 <label class="field">
@@ -202,7 +231,7 @@
         @for (s of n.sources; track s.sourceId) {
           <li class="nb-source">
             <div class="nb-source__head">
-              <span class="tag tag--plain">@if (s.sourceType === 'DOCUMENT') {PDF} @else {<ng-container i18n="@@common.email">Email</ng-container>}</span>
+              <app-source-type-tag [type]="s.sourceType" />
               @if (s.brokerage) {
                 <span class="tag">{{ s.brokerage }}</span>
               }

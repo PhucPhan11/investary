@@ -156,3 +156,16 @@ errors are not reported in the same response. This is expected; see `DocumentCon
 - Container test: `notebook/NotebookIntegrationTest.java` loads `SyntheticResearchCorpus` once, scripts the model from the
   prompt's `<source>` elements and `G1: S1` group lines, and drives notes with `NoteQueue.claim` + `NoteJobProcessor.process`.
   The note worker is off in `src/test/resources/application.properties`.
+
+## Personal notes (Phase 6 / Milestone 3)
+
+- Module `vault`: `VaultFiles` (notes folder listing with path checks), `MarkdownNoteParser` (pure; sections and dates),
+  `VaultSyncService` (hash sync, `NotesChangedEvent` after commit, no deletes when the folder is missing),
+  `VaultQueryService`, `VaultNoteStore` (JDBC). `knowledge` loads notes in `SourceLoader.noteSource` and re-queues them in
+  `NoteIndexListener`.
+- Source type `NOTE` references `vault_note_id`; `KnowledgeSourceType.column()` gives the column, so new SQL should use it
+  instead of a DOCUMENT/EMAIL ternary. Any `coalesce(document_id, source_message_id)` must include `vault_note_id`.
+- Research-only callers (briefs, matching, portfolio assistant) must exclude notes: `SearchFilters.withoutNotes()` or a
+  `source_type in ('DOCUMENT', 'EMAIL')` condition.
+- Container test: `vault/VaultIntegrationTest.java` copies `src/test/resources/notes` into a temp notes root
+  (`investary.vault.root`) and indexes with `KnowledgeTestSupport`.

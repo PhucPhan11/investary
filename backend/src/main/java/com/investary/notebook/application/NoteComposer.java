@@ -154,6 +154,9 @@ final class NoteComposer {
     }
 
     private static String label(SourceState source) {
+        if (source.sourceType() == KnowledgeSourceType.NOTE) {
+            return "Ghi chú của bạn";
+        }
         return source.brokerage() != null ? source.brokerage() : "Nguồn";
     }
 

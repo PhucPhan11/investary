@@ -113,13 +113,14 @@ public class PortfolioAssistantService implements DisposableBean {
         List<GoalView> goals = investor.goals();
         String facts = PortfolioContext.facts(snapshot);
 
-        SearchResult general = search.search(question, SearchFilters.NONE, maxSources);
+        // Research only: the user's personal notes are not evidence for portfolio answers.
+        SearchResult general = search.search(question, SearchFilters.RESEARCH_ONLY, maxSources);
         List<InstrumentView> focus = focus(question, general.analysis().tickers(), snapshot);
         Map<UUID, SearchHit> hits = new LinkedHashMap<>();
         general.hits().forEach(hit -> hits.putIfAbsent(hit.chunkId(), hit));
         for (InstrumentView instrument : focus) {
             search.search(question + " " + instrument.symbol() + " " + instrument.name(),
-                            new SearchFilters(instrument.symbol(), null, null, null, null), HOLDING_HITS)
+                            new SearchFilters(instrument.symbol(), null, null, null, null).withoutNotes(), HOLDING_HITS)
                     .hits().forEach(hit -> hits.putIfAbsent(hit.chunkId(), hit));
         }
         List<String> focusSymbols = focus.stream().map(InstrumentView::symbol).toList();
