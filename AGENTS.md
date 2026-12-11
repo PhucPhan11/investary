@@ -135,10 +135,11 @@ Windows note: the default `JAVA_HOME` on this machine is JDK 17. Set JDK 21 firs
 |---|---|
 | Start Postgres | `docker compose -f infrastructure/docker-compose.yml up -d --wait` |
 | Backend run (dev profile) | `cd backend && ./mvnw spring-boot:run` |
-| Backend tests | `cd backend && ./mvnw verify` |
+| Backend tests | `cd backend && ./mvnw verify`  (JaCoCo coverage report in `backend/target/site/jacoco/index.html`) |
 | Frontend run | `cd frontend && npm start` (Vietnamese, 4200); `npm run start:en` (English, 4201) |
 | Frontend i18n extract | `cd frontend && npm run extract-i18n` (then add targets to `frontend/src/locale/messages.vi.xlf`) |
 | Frontend tests | `cd frontend && npm test -- --watch=false` |
+| Frontend coverage | `cd frontend && npm run test:coverage` (report in `frontend/coverage/`) |
 | Frontend build | `cd frontend && npm run build` |
 | Harness checks | `node scripts/check-harness.mjs` |
 | Back up data (DB + PDFs + EMLs + notes) | `node scripts/backup-data.mjs` (archive in the git-ignored `data/backups`, never committed) |

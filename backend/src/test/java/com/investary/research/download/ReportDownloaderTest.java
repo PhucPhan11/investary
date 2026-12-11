@@ -145,6 +145,60 @@ class ReportDownloaderTest {
         server.verify(0, com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor(urlEqualTo("/internal.pdf")));
     }
 
+    @Test
+    void aRedirectNeedsAUsableLocation() {
+        server.stubFor(get(urlEqualTo("/no-location")).willReturn(aResponse().withStatus(302)));
+        server.stubFor(get(urlEqualTo("/blank-location")).willReturn(aResponse().withStatus(307).withHeader("Location", " ")));
+        server.stubFor(get(urlEqualTo("/bad-location")).willReturn(aResponse().withStatus(302).withHeader("Location", "http://bad host/x.pdf")));
+
+        assertFails(localPolicy(), "/no-location", Kind.PERMANENT, "without a Location header");
+        assertFails(localPolicy(), "/blank-location", Kind.PERMANENT, "without a Location header");
+        assertFails(localPolicy(), "/bad-location", Kind.PERMANENT, "invalid URL");
+    }
+
+    @Test
+    void loginWallsArePermanentAndRateLimitsAreTransient() {
+        server.stubFor(get(urlEqualTo("/401.pdf")).willReturn(aResponse().withStatus(401)));
+        server.stubFor(get(urlEqualTo("/403.pdf")).willReturn(aResponse().withStatus(403)));
+        server.stubFor(get(urlEqualTo("/429.pdf")).willReturn(aResponse().withStatus(429)));
+        server.stubFor(get(urlEqualTo("/408.pdf")).willReturn(aResponse().withStatus(408)));
+
+        assertFails(localPolicy(), "/401.pdf", Kind.PERMANENT, "Access denied (HTTP 401)");
+        assertFails(localPolicy(), "/403.pdf", Kind.PERMANENT, "Access denied (HTTP 403)");
+        assertFails(localPolicy(), "/429.pdf", Kind.TRANSIENT, "HTTP 429");
+        assertFails(localPolicy(), "/408.pdf", Kind.TRANSIENT, "HTTP 408");
+    }
+
+    @Test
+    void otherStatusesAndEmptyBodiesAreNotReports() {
+        server.stubFor(get(urlEqualTo("/not-modified.pdf")).willReturn(aResponse().withStatus(304)));
+        server.stubFor(get(urlEqualTo("/accepted.pdf")).willReturn(aResponse().withStatus(202).withBody(TestPdfs.pdf("x"))));
+        server.stubFor(get(urlEqualTo("/empty.pdf")).willReturn(aResponse().withStatus(200).withBody(new byte[0])));
+
+        assertFails(localPolicy(), "/not-modified.pdf", Kind.PERMANENT, "Unexpected HTTP status 304");
+        assertFails(localPolicy(), "/accepted.pdf", Kind.PERMANENT, "Unexpected HTTP status 202");
+        assertFails(localPolicy(), "/empty.pdf", Kind.PERMANENT, "empty");
+    }
+
+    @Test
+    void aDroppedConnectionIsTransient() {
+        server.stubFor(get(urlEqualTo("/reset.pdf")).willReturn(aResponse()
+                .withFault(com.github.tomakehurst.wiremock.http.Fault.CONNECTION_RESET_BY_PEER)));
+
+        assertFails(localPolicy(), "/reset.pdf", Kind.TRANSIENT, "Network error");
+    }
+
+    @Test
+    void anUnusableContentDispositionFallsBackToTheUrlName() {
+        server.stubFor(get(urlEqualTo("/files/B%C3%A1o%20c%C3%A1o.pdf")).willReturn(aResponse()
+                .withHeader("Content-Disposition", "attachment; filename=\"\"").withBody(TestPdfs.pdf("named"))));
+        server.stubFor(get(urlEqualTo("/files/")).willReturn(aResponse()
+                .withHeader("Content-Disposition", "attachment").withBody(TestPdfs.pdf("unnamed"))));
+
+        assertThat(download(localPolicy(), "/files/B%C3%A1o%20c%C3%A1o.pdf").fileName()).isEqualTo("Báo cáo.pdf");
+        assertThat(download(localPolicy(), "/files/").fileName()).isNull();
+    }
+
     private ReportDownloader.DownloadedFile download(DownloadProperties properties, String path) {
         var file = downloader(properties).download(url(path));
         downloaded.add(file);

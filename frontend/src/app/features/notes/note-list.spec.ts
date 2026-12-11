@@ -104,4 +104,69 @@ describe('NoteList', () => {
 
     expect(fixture.nativeElement.textContent).toContain('The notes folder does not exist');
   });
+  it('debounces the search, pages and shows notes without a ticker or date', () => {
+    vi.useFakeTimers();
+    try {
+      const fixture = start();
+      expect(fixture.nativeElement.textContent).toContain('Loading notes');
+      http.expectOne((r) => r.url === '/api/v1/notes').flush({ ...page([{ ...NOTE, ticker: null, noteDate: null }]), totalElements: 60, totalPages: 2 });
+      http.expectOne('/api/v1/notes/overview').flush({}, { status: 500, statusText: 'Error' });
+      fixture.detectChanges();
+      const row = fixture.nativeElement.querySelector('tbody tr') as HTMLElement;
+      expect(row.querySelector('.tag')).toBeNull();
+      expect(row.textContent).toContain('—');
+      expect(fixture.nativeElement.querySelector('[role="tab"]')?.textContent?.trim()).toBe('All');
+
+      const search = fixture.nativeElement.querySelector('input[type="search"]') as HTMLInputElement;
+      for (const value of ['Q', 'QQ', 'QQX']) {
+        search.value = value;
+        search.dispatchEvent(new Event('input'));
+      }
+      vi.advanceTimersByTime(300);
+      const searched = http.match((r) => r.url === '/api/v1/notes');
+      expect(searched.length).toBe(1);
+      expect(searched[0].request.params.get('q')).toBe('QQX');
+      searched[0].flush({ ...page([NOTE]), totalElements: 60, totalPages: 2 });
+      fixture.detectChanges();
+
+      ([...fixture.nativeElement.querySelectorAll('app-pager button')].find((b: HTMLButtonElement) => b.textContent?.includes('Next')) as HTMLButtonElement).click();
+      const next = http.expectOne((r) => r.url === '/api/v1/notes');
+      expect(next.request.params.get('page')).toBe('1');
+      next.flush({}, { status: 500, statusText: 'Error' });
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.alert--error')?.textContent).toContain('load notes');
+      (fixture.nativeElement.querySelector('.alert--error .alert__close') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.alert--error')).toBeNull();
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('reports a failed sync and dismisses the sync result', () => {
+    const fixture = start();
+    http.expectOne((r) => r.url === '/api/v1/notes').flush(page([]));
+    http.expectOne('/api/v1/notes/overview').flush({ rootFound: true, total: 0, byKind: { DAILY: 0, TICKER: 0, THEME: 0 } });
+    fixture.detectChanges();
+    const sync = fixture.nativeElement.querySelector('.page-header button') as HTMLButtonElement;
+
+    sync.click();
+    fixture.detectChanges();
+    expect(sync.textContent).toContain('Syncing');
+    http.expectOne('/api/v1/notes/sync').flush({}, { status: 500, statusText: 'Error' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.alert--error')?.textContent).toContain('sync the notes folder');
+    expect(sync.disabled).toBe(false);
+
+    sync.click();
+    http.expectOne('/api/v1/notes/sync').flush({ rootFound: true, scanned: 1, added: 0, updated: 1, unchanged: 0, removed: 0, skipped: 0, invalid: 0 });
+    http.expectOne((r) => r.url === '/api/v1/notes').flush(page([NOTE]));
+    http.expectOne('/api/v1/notes/overview').flush({ rootFound: true, total: 1, byKind: { DAILY: 0, TICKER: 1, THEME: 0 } });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toContain('ignored');
+    (fixture.nativeElement.querySelector('.alert--success .alert__close') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.alert--success')).toBeNull();
+  });
 });

@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import com.investary.intelligence.application.BriefEvidenceCollector.Entry;
 import com.investary.intelligence.application.BriefValidator.Review;
+import com.investary.intelligence.application.BriefViews.BriefItem;
 import com.investary.intelligence.domain.BriefItemKind;
 import com.investary.intelligence.domain.Relevance;
 import com.investary.knowledge.KnowledgeSourceType;
@@ -127,5 +128,63 @@ class BriefValidatorTest {
                 brokerage, source.publishedOn(), "PUBLISHED", 1, 1, null, 0, text, List.of(ticker), ticker, null, null, null, null, 0,
                 EnumSet.noneOf(MatchType.class));
         return new Entry(source, Relevance.DIRECT, List.of(ticker), List.of(), List.of(new LabeledHit(label, hit)), List.of(), false, false);
+    }
+
+    @Test
+    void marketOverviewMayOnlyCiteMarketSources() {
+        Review review = review("""
+                {"marketOverview": "Thanh khoản giảm, nhà đầu tư thận trọng [S3]."}""");
+
+        assertThat(review.market().citations()).containsExactly("S3");
+        assertThat(review("""
+                {"marketOverview": "Lợi nhuận FPT tăng 25% [S1]."}""").market()).isNull();
+    }
+
+    @Test
+    void atMostTwoFindingsPerSymbolAndUnnamedSymbolsAreReported() {
+        Review review = review("""
+                {"portfolioFindings": [
+                  {"symbol": " fpt ", "finding": "Lợi nhuận FPT tăng 25% [S1]."},
+                  {"symbol": "FPT", "finding": "Mảng công nghệ dẫn dắt [S1]."},
+                  {"symbol": "FPT", "finding": "Khuyến nghị MUA của nguồn [S1]."},
+                  {"finding": "Không rõ mã [S1]."}
+                ]}""");
+
+        assertThat(review.findings().get("FPT")).hasSize(2).allSatisfy(item -> assertThat(item.symbol()).isEqualTo("FPT"));
+        assertThat(review.warnings()).anyMatch(w -> w.contains("(trống)"));
+    }
+
+    @Test
+    void risksAcceptTextOrObjectsAndAreCapped() {
+        StringBuilder risks = new StringBuilder("[\"Thanh khoản giảm [S3].\"");
+        for (int i = 0; i < 6; i++) {
+            risks.append(", {\"finding\": \"Sản lượng thép HPG tăng 10% [S2].\"}");
+        }
+        Review review = review("{\"risks\": " + risks + "]}");
+
+        assertThat(review.risks()).hasSize(5);
+        assertThat(review.risks().getFirst().citations()).containsExactly("S3");
+        assertThat(review.risks().get(1).citations()).containsExactly("S2");
+    }
+
+    @Test
+    void followUpsAreUncitedCappedAndNeverTradingInstructions() {
+        Review review = review("""
+                {"followUps": ["", "Theo dõi KQKD quý 4 [S1, S2].", "Nên mua FPT", "Đọc báo cáo HPG", "Xem thanh khoản",
+                               "Kiểm tra tỷ giá", "So sánh định giá", "Mục thứ sáu"]}""");
+
+        assertThat(review.followUps()).extracting(BriefItem::text).containsExactly("Theo dõi KQKD quý 4 .",
+                "Đọc báo cáo HPG", "Xem thanh khoản", "Kiểm tra tỷ giá", "So sánh định giá");
+        assertThat(review.followUps()).allSatisfy(item -> assertThat(item.citations()).isEmpty());
+        assertThat(review.warnings()).anyMatch(w -> w.contains("lệnh giao dịch"));
+    }
+
+    @Test
+    void aLabelWithoutSourceTextCannotBeCited() {
+        List<String> warnings = new java.util.ArrayList<>();
+
+        assertThat(BriefValidator.text("Lợi nhuận tăng [S7].", List.of("S7"), SOURCES, "", "FPT", warnings)).isNull();
+        assertThat(BriefValidator.text(null, List.of("S1"), SOURCES, "", "FPT", warnings)).isNull();
+        assertThat(warnings).anyMatch(w -> w.startsWith("FPT: ") && w.contains("không có trích dẫn hợp lệ"));
     }
 }

@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import { Brief } from '../../core/models/brief.model';
 import { BriefDetail } from './brief-detail';
@@ -238,6 +238,117 @@ describe('BriefDetail', () => {
       fixture.detectChanges();
 
       expect(fixture.nativeElement.textContent).toContain('no new revision was created');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it('shows a load error', () => {
+    const fixture = TestBed.createComponent(BriefDetail);
+    fixture.componentRef.setInput('id', 'b404');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Loading brief');
+    http.expectOne('/api/v1/briefs/b404').flush({}, { status: 404, statusText: 'Not Found' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.alert--error')?.textContent).toBeTruthy();
+    expect(fixture.nativeElement.textContent).not.toContain('Loading brief');
+  });
+
+  it('shows a general partial brief without sources, a missing AI part, tokens and other revisions', async () => {
+    const fixture = await render(brief({
+      portfolioId: null, portfolioName: null, partialPeriod: true, researchState: null, sections: [], citations: [], pendingSources: [],
+      omittedSources: [
+        { role: 'OMITTED', sourceType: 'EMAIL', sourceId: null, title: null, brokerage: null, publishedOn: null, dateBasis: null, sentAt: null,
+          importedAt: '2026-10-31T06:00:00Z', indexedAt: null, state: null } as never,
+      ],
+      limitations: [], errorCode: 'AI_TIMEOUT', errorSummary: 'The AI model did not answer in time', model: null, inputTokens: 1200, outputTokens: null,
+      revision: 2,
+      revisions: [
+        { id: 'b0', revision: 1, triggerType: 'SCHEDULED', status: 'COMPLETED', generatedAt: '2026-11-01T01:00:05Z' },
+        { id: 'b1', revision: 2, triggerType: 'REGENERATION', status: 'PARTIAL', generatedAt: '2026-11-01T02:00:05Z' },
+      ],
+    }));
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('General brief');
+    expect(el.textContent).toContain('partial period');
+    expect(el.textContent).toContain('The AI part is missing (AI_TIMEOUT): The AI model did not answer in time');
+    expect(el.querySelector('[data-testid=freshness]')?.textContent).toContain('No dated sources');
+    expect(el.querySelector('[data-testid=limitations]')).toBeNull();
+    expect(el.textContent).toContain('This brief has no content.');
+    expect(el.textContent).toContain('(deleted source)');
+    expect(el.textContent).toContain('left out by the source or length limits');
+    expect(el.textContent).toContain('tokens reported by the provider: 1200 in / — out');
+    expect(el.querySelector('a[href="/briefs/b0"]')?.textContent).toContain('Revision 1');
+    expect(el.querySelector('.brief-items strong')?.textContent).toContain('Revision 2');
+    expect(el.textContent).toContain('No new sources in this period.');
+  });
+
+  it('marks late, undated and deleted citations and links assessments to the portfolio', async () => {
+    const base = brief();
+    const fixture = await render(brief({
+      sections: [{ ...base.sections[0], note: 'Chỉ nguồn mới', evidenceStatus: null, items: [{ ...base.sections[0].items[0], kind: 'PORTFOLIO_FACT', assessmentId: 'a1', text: 'FPT chiếm 40% [S3]' }] }],
+      citations: [
+        { ...base.citations[0], label: 'S3', sourceId: null, title: null, publishedOn: null, lateArrival: true, brokerage: null, location: null, sentAt: '2026-10-31T01:00:00Z' },
+      ],
+      pendingSources: [{ ...base.pendingSources[0], sourceType: 'EMAIL', sourceId: 'e5', title: null, state: 'MYSTERY' }],
+    }));
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Chỉ nguồn mới');
+    expect(el.textContent).toContain('Investary data');
+    expect(el.querySelector('.brief-item a[href="/portfolios/p1"]')).not.toBeNull();
+    const freshness = el.querySelector('[data-testid=freshness]')?.textContent ?? '';
+    expect(freshness).toContain('1 late arrival(s)');
+    expect(freshness).toContain('1 without a publication date');
+    expect(el.textContent).toContain('Late arrival');
+    expect(el.textContent).toContain('No publication date');
+    expect(el.querySelector('.source .source__title')?.textContent).toContain('(deleted source)');
+    expect(el.querySelector('a[href="/emails/e5"]')?.textContent).toContain('(no title)');
+    expect(el.textContent).toContain('MYSTERY');
+
+    (el.querySelector('.source__head button.cite') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('.source--active')?.textContent).toContain('Sent');
+  });
+
+  it('follows a regeneration to its new revision and reports failures', async () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const fixture = await render(brief());
+    vi.useFakeTimers();
+    try {
+      const regenerate = fixture.nativeElement.querySelector('.page-header button') as HTMLButtonElement;
+      regenerate.click();
+      http.expectOne('/api/v1/briefs/b1/regenerate').flush({ code: 'BRIEF_DISABLED' }, { status: 409, statusText: 'Conflict' });
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.alert--error')?.textContent).toBeTruthy();
+      expect(regenerate.disabled).toBe(false);
+
+      regenerate.click();
+      fixture.detectChanges();
+      expect(regenerate.textContent).toContain('Regenerating');
+      http.expectOne('/api/v1/briefs/b1/regenerate').flush({ id: 'j2', status: 'PENDING', attempts: 0, maxAttempts: 3 });
+      vi.advanceTimersByTime(2000);
+      http.expectOne('/api/v1/briefs/jobs/j2').flush({ id: 'j2', status: 'RUNNING', attempts: 1, maxAttempts: 3 });
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).toContain('Regenerating · attempt 1/3');
+      vi.advanceTimersByTime(2000);
+      http.expectOne('/api/v1/briefs/jobs/j2').flush({ id: 'j2', status: 'SUCCEEDED', outcome: 'CREATED', briefId: 'b2' });
+      expect(navigate).toHaveBeenCalledWith(['/briefs', 'b2']);
+      fixture.detectChanges();
+
+      regenerate.click();
+      http.expectOne('/api/v1/briefs/b1/regenerate').flush({ id: 'j3', status: 'PENDING', attempts: 0, maxAttempts: 3 });
+      vi.advanceTimersByTime(2000);
+      http.expectOne('/api/v1/briefs/jobs/j3').flush({ id: 'j3', status: 'FAILED', errorSummary: null, briefId: 'b1' });
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).toContain('Regeneration failed.');
+      expect(navigate).toHaveBeenCalledTimes(1);
+
+      regenerate.click();
+      http.expectOne('/api/v1/briefs/b1/regenerate').flush({ id: 'j4', status: 'PENDING', attempts: 0, maxAttempts: 3 });
+      vi.advanceTimersByTime(2000);
+      http.expectOne('/api/v1/briefs/jobs/j4').flush({}, { status: 500, statusText: 'Error' });
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).toContain('read the regeneration status');
+      fixture.destroy();
     } finally {
       vi.useRealTimers();
     }

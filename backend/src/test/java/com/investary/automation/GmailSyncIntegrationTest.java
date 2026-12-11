@@ -269,6 +269,45 @@ class GmailSyncIntegrationTest {
     }
 
     @Test
+    void messagesThatVanishOrSitInSpamAreSkippedWithoutBreakingTheRun() throws Exception {
+        createRule("{\"name\":\"TCBS\",\"senderDomains\":[\"tcbs.com.vn\"]}");
+        connect("investor@example.com", "1000");
+        stubProfile("4000");
+        stubList("from:(tcbs.com.vn)", null, List.of("gone", "spam", "deleted-later", "ok"), null);
+        google.stubFor(WireMock.get(urlPathEqualTo(API + "/messages/gone")).willReturn(aResponse().withStatus(404)));
+        google.stubFor(WireMock.get(urlPathEqualTo(API + "/messages/spam")).withQueryParam("format", equalTo("metadata"))
+                .willReturn(okJson(metadataJson("spam", "research@tcbs.com.vn", "Ưu đãi", null, 100).replace("\"INBOX\"", "\"SPAM\""))));
+        google.stubFor(WireMock.get(urlPathEqualTo(API + "/messages/deleted-later")).withQueryParam("format", equalTo("metadata"))
+                .willReturn(okJson(metadataJson("deleted-later", "research@tcbs.com.vn", "Bản tin", null, 100))));
+        google.stubFor(WireMock.get(urlPathEqualTo(API + "/messages/deleted-later")).withQueryParam("format", equalTo("raw"))
+                .willReturn(aResponse().withStatus(404)));
+        stubMessage("ok", email("research@tcbs.com.vn", "Bản tin sáng"), "research@tcbs.com.vn", null);
+
+        JsonNode run = syncAndWait();
+
+        assertThat(run.path("status").asString()).isEqualTo("SUCCEEDED");
+        assertThat(run.path("listed").asInt()).isEqualTo(4);
+        assertThat(run.path("skipped").asInt()).isEqualTo(3);
+        assertThat(run.path("imported").asInt()).isEqualTo(1);
+        assertThat(outcomes()).containsOnlyKeys("ok");
+        google.verify(0, getRequestedFor(urlPathEqualTo(API + "/messages/spam")).withQueryParam("format", equalTo("raw")));
+    }
+
+    @Test
+    void withoutAnEnabledRuleNothingIsListedAndTheInitialSyncStaysPending() throws Exception {
+        createRule("{\"name\":\"TCBS\",\"senderDomains\":[\"tcbs.com.vn\"],\"enabled\":false}");
+        connect("investor@example.com", "1000");
+        stubProfile("5000");
+
+        JsonNode run = syncAndWait();
+
+        assertThat(run.path("status").asString()).isEqualTo("SUCCEEDED");
+        assertThat(run.path("warning").asString()).contains("No enabled source rules");
+        google.verify(0, getRequestedFor(urlPathEqualTo(API + "/messages")));
+        mvc.perform(get("/api/v1/integrations/gmail/status")).andExpect(jsonPath("$.account.initialSyncCompleted").value(false));
+    }
+
+    @Test
     void oversizedAndInvalidMessagesAreRejectedWithoutBreakingTheRun() throws Exception {
         createRule("{\"name\":\"TCBS\",\"senderDomains\":[\"tcbs.com.vn\"]}");
         connect("investor@example.com", "1000");

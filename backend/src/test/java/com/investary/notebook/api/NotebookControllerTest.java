@@ -4,7 +4,9 @@ import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -12,6 +14,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Set;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,6 +26,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.investary.knowledge.KnowledgeSourceType;
+import com.investary.knowledge.search.SearchFilters;
 import com.investary.notebook.application.NoteService;
 import com.investary.notebook.application.NotebookChatService;
 import com.investary.notebook.application.NotebookExceptions.NoteLimitReachedException;
@@ -75,6 +81,40 @@ class NotebookControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors", hasKey("expectedVersion")));
         verifyNoInteractions(notebooks, chat, notes);
+    }
+
+    @Test
+    void addsSourcesByIdsOrByAResolvedFilter() throws Exception {
+        UUID document = new UUID(5, 5);
+        mvc.perform(post("/api/v1/notebooks/{id}/sources", NOTEBOOK).contentType(MediaType.APPLICATION_JSON).content("""
+                        {"documentIds": ["%s"]}""".formatted(document)))
+                .andExpect(status().isOk());
+        verify(notebooks).addSources(NOTEBOOK, Set.of(document), Set.of(), Set.of(), null);
+
+        mvc.perform(post("/api/v1/notebooks/{id}/sources", NOTEBOOK).contentType(MediaType.APPLICATION_JSON).content("""
+                        {"filter": {"ticker": "imp", "brokerage": " TCBS ", "from": "2026-10-01"}}"""))
+                .andExpect(status().isOk());
+        verify(notebooks).addSources(NOTEBOOK, Set.of(), Set.of(), Set.of(),
+                new SearchFilters("IMP", "TCBS", null, LocalDate.of(2026, 10, 1), null));
+    }
+
+    @Test
+    void filterCriteriaAndDateRangeAreValidated() throws Exception {
+        mvc.perform(post("/api/v1/notebooks/{id}/sources", NOTEBOOK).contentType(MediaType.APPLICATION_JSON).content("""
+                        {"filter": {"from": "2026-10-02", "to": "2026-10-01"}}"""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors", hasKey("filter.dateRangeValid")));
+        mvc.perform(post("/api/v1/notebooks/{id}/sources", NOTEBOOK).contentType(MediaType.APPLICATION_JSON).content("""
+                        {"filter": {"brokerage": "  "}}"""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors", hasKey("filter.anyCriterion")));
+        verifyNoInteractions(notebooks);
+
+        assertThat(new NotebookController.SourceFilter(null, null, KnowledgeSourceType.EMAIL, null, null).isAnyCriterion()).isTrue();
+        assertThat(new NotebookController.SourceFilter(null, null, null, null, LocalDate.of(2026, 1, 1)).isAnyCriterion()).isTrue();
+        assertThat(new NotebookController.SourceFilter("  ", null, null, null, null).isAnyCriterion()).isFalse();
+        assertThat(new NotebookController.SourceFilter(null, null, null, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 1))
+                .isDateRangeValid()).isTrue();
     }
 
     @Test

@@ -102,7 +102,11 @@
           }
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "coverageInclude": ["src/app/**/*.ts", "src/app/**/*.html"],
+            "coverageExclude": ["src/app/**/*.spec.ts", "src/app/testing/**"]
+          }
         },
         "extract-i18n": {
           "builder": "@angular/build:extract-i18n",

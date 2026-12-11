@@ -86,4 +86,48 @@ describe('AllocationPage', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.alert--error')).not.toBeNull();
   });
+  it('shows a rising week, omits missing figures and reports a failed rescan', () => {
+    const fixture = start();
+    const overview = allocationOverview();
+    http.expectOne((r) => r.url === '/api/v1/allocations').flush({
+      ...overview,
+      latest: { ...overview.latest!, stance: null, summary: null, vnindexWeekPct: 0.8, rsi14: null },
+    });
+    fixture.detectChanges();
+    const latest = fixture.nativeElement.querySelector('[data-testid="allocation-latest"]') as HTMLElement;
+    expect(latest.textContent?.replace(/\s+/g, ' ')).toContain('(+0.80% week)');
+    expect(latest.textContent).not.toContain('RSI');
+    expect(latest.querySelector('.allocation-latest__stance')).toBeNull();
+    expect(latest.querySelector('.allocation-latest__summary')).toBeNull();
+
+    const button = fixture.nativeElement.querySelector('.page-header button') as HTMLButtonElement;
+    button.click();
+    fixture.detectChanges();
+    expect(button.textContent).toContain('Scanning');
+    http.expectOne({ method: 'POST', url: '/api/v1/allocations/rescan' }).flush({ code: 'LOCAL_ONLY' }, { status: 403, statusText: 'Forbidden' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.alert--error')?.textContent).toContain('only be changed from this computer');
+    (fixture.nativeElement.querySelector('.alert--error .alert__close') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.alert--error')).toBeNull();
+  });
+
+  it('hides the index line without a close and dismisses a clean rescan result', () => {
+    const fixture = start();
+    const overview = allocationOverview();
+    http.expectOne((r) => r.url === '/api/v1/allocations').flush({ ...overview, latest: { ...overview.latest!, vnindexClose: null } });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.allocation-latest__index')).toBeNull();
+
+    (fixture.nativeElement.querySelector('.page-header button') as HTMLButtonElement).click();
+    http.expectOne({ method: 'POST', url: '/api/v1/allocations/rescan' }).flush({ scanned: 3, found: 2, unparsed: 0 });
+    http.expectOne((r) => r.url === '/api/v1/allocations').flush(overview);
+    fixture.detectChanges();
+    const success = fixture.nativeElement.querySelector('.alert--success') as HTMLElement;
+    expect(success.textContent).toContain('Scanned 3 document(s): 2 allocation report(s) found.');
+    expect(success.textContent).not.toContain('could not be read');
+    (success.querySelector('.alert__close') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.alert--success')).toBeNull();
+  });
 });

@@ -21,6 +21,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.retry.NonTransientAiException;
+import org.springframework.ai.retry.TransientAiException;
 
 import com.investary.intelligence.IntelligenceTestData;
 import com.investary.intelligence.application.BriefEvidenceCollector.BriefEvidence;
@@ -36,6 +37,8 @@ import com.investary.intelligence.persistence.BriefStore;
 import com.investary.intelligence.persistence.BriefStore.BriefRow;
 import com.investary.investor.application.ProfileView;
 import com.investary.knowledge.AiConcurrencyLimits;
+import com.investary.knowledge.KnowledgeSourceType;
+import com.investary.knowledge.search.ResearchAvailabilityService.PendingSource;
 import com.investary.knowledge.IndexVersion;
 import com.investary.knowledge.ScriptedChatModel;
 import com.investary.knowledge.TestKnowledgeProperties;
@@ -203,5 +206,94 @@ class BriefGeneratorTest {
         assertThat(draft.aiStatus()).isEqualTo(BriefAiStatus.SKIPPED_LIMIT);
         assertThat(draft.limitationsJson()).contains("AI_DAILY_LIMIT");
         assertThat(draft.contentJson()).doesNotContain("AI_INTERPRETATION");
+    }
+
+    @Test
+    void aPartialPeriodListsOmittedAndPendingSourcesWithoutAModelCall() {
+        Entry fpt = fptEntry().getFirst();
+        Entry omitted = new Entry(fpt.source(), fpt.relevance(), List.of(), List.of("HPG"), List.of(), List.of(), true, true);
+        PendingSource pending = new PendingSource(KnowledgeSourceType.EMAIL, UUID.randomUUID(), "Bản tin chưa xử lý", "SSI", START, START,
+                "PENDING");
+        evidenceIs(new BriefEvidence(IntelligenceTestData.PORTFOLIO, IntelligenceTestData.snapshot(), IntelligenceTestData.snapshot().holdings(),
+                List.of(), List.of(omitted), List.of(pending), Map.of(), NO_PROFILE, List.of(), Map.of(), ResearchState.NEW_RESEARCH));
+        ClaimedJob partial = new ClaimedJob(UUID.randomUUID(), BriefTrigger.MANUAL, IntelligenceTestData.PORTFOLIO, START, END,
+                "Asia/Ho_Chi_Minh", LocalDate.parse("2026-11-01"), true, null, "b-test", 1, 3, UUID.randomUUID());
+
+        Draft draft = generator(BriefProperties.NoResearchMode.MINIMAL, chatModel, Duration.ofSeconds(5)).generate(partial);
+
+        assertThat(draft.aiStatus()).isEqualTo(BriefAiStatus.SKIPPED_NO_EVIDENCE);
+        assertThat(draft.limitationsJson()).contains("PARTIAL_PERIOD");
+        assertThat(draft.sources()).extracting(s -> s.role()).containsExactly(BriefSourceRole.OMITTED, BriefSourceRole.PENDING);
+        assertThat(draft.sources().getFirst().symbols()).containsExactly("HPG");
+        assertThat(draft.sources().get(1).indexState()).isEqualTo("PENDING");
+        assertThat(chatModel.prompts()).isEmpty();
+    }
+
+    @Test
+    void aGeneralBriefHasNoPortfolioSnapshot() {
+        when(collector.collect(eq(null), eq(START), eq(END), any(), any())).thenReturn(new BriefEvidence(null, null, List.of(), List.of(),
+                List.of(), List.of(), Map.of(), NO_PROFILE, List.of(), Map.of(), ResearchState.NO_MATERIAL_RESEARCH));
+        when(store.head(any(), any(), any())).thenReturn(Optional.empty());
+        ClaimedJob general = new ClaimedJob(UUID.randomUUID(), BriefTrigger.SCHEDULED, null, START, END, "Asia/Ho_Chi_Minh",
+                LocalDate.parse("2026-11-01"), false, null, "b-test", 1, 3, UUID.randomUUID());
+
+        Draft draft = generator(BriefProperties.NoResearchMode.MINIMAL, chatModel, Duration.ofSeconds(5)).generate(general);
+
+        assertThat(draft.portfolioSnapshotJson()).isNull();
+        assertThat(draft.snapshotHash()).isNull();
+        assertThat(draft.status()).isEqualTo(BriefStatus.COMPLETED);
+    }
+
+    @Test
+    void aTransientProviderErrorIsRetriedWhileAttemptsRemain() {
+        evidenceIs(evidence(ResearchState.NEW_RESEARCH, fptEntry()));
+        chatModel.reply(prompt -> {
+            throw new TransientAiException("overloaded");
+        });
+        BriefGenerator generator = generator(BriefProperties.NoResearchMode.MINIMAL, chatModel, Duration.ofSeconds(5));
+
+        assertThatThrownBy(() -> generator.generate(job(1))).isInstanceOfSatisfying(BriefGenerator.RetryLater.class,
+                e -> assertThat(e.getMessage()).doesNotContain("overloaded"));
+        assertThat(generator.generate(job(3)).errorCode()).isEqualTo("AI_PROVIDER_ERROR");
+    }
+
+    @Test
+    void onlyCompleteOrDeterministicRevisionsAreReused() {
+        evidenceIs(evidence(ResearchState.NEW_RESEARCH, fptEntry()));
+        BriefGenerator generator = generator(BriefProperties.NoResearchMode.MINIMAL, null, Duration.ofSeconds(5));
+        Draft first = generator.generate(job(1));
+        BriefRow head = mock(BriefRow.class);
+        when(head.id()).thenReturn(UUID.randomUUID());
+        when(head.inputFingerprint()).thenReturn(first.inputFingerprint());
+        when(store.head(any(), any(), any())).thenReturn(Optional.of(head));
+
+        when(head.status()).thenReturn(BriefStatus.PARTIAL);
+        when(head.aiStatus()).thenReturn(BriefAiStatus.NOT_CONFIGURED);
+        assertThat(generator.generate(job(1)).unchanged()).as("nothing better is possible without a model").isTrue();
+
+        when(head.aiStatus()).thenReturn(BriefAiStatus.FAILED);
+        assertThat(generator.generate(job(1)).unchanged()).as("a failed model part is tried again").isFalse();
+
+        when(head.status()).thenReturn(BriefStatus.SKIPPED);
+        assertThat(generator.generate(job(1)).unchanged()).isTrue();
+
+        when(head.inputFingerprint()).thenReturn("different");
+        when(head.status()).thenReturn(BriefStatus.COMPLETED);
+        assertThat(generator.generate(job(1)).unchanged()).isFalse();
+    }
+
+    @Test
+    void aRegenerationComparesWithTheHeadOfItsChain() {
+        evidenceIs(evidence(ResearchState.NEW_RESEARCH, fptEntry()));
+        UUID previous = UUID.randomUUID();
+        when(store.headOfChain(previous)).thenReturn(Optional.empty());
+        ClaimedJob regenerate = new ClaimedJob(UUID.randomUUID(), BriefTrigger.REGENERATION, IntelligenceTestData.PORTFOLIO, START, END,
+                "Asia/Ho_Chi_Minh", LocalDate.parse("2026-11-01"), false, previous, "b-test", 1, 3, UUID.randomUUID());
+
+        Draft draft = generator(BriefProperties.NoResearchMode.MINIMAL, null, Duration.ofSeconds(5)).generate(regenerate);
+
+        assertThat(draft.unchanged()).isFalse();
+        org.mockito.Mockito.verify(store).headOfChain(previous);
+        org.mockito.Mockito.verify(store, org.mockito.Mockito.never()).head(any(), any(), any());
     }
 }

@@ -48,4 +48,42 @@ describe('NotebookList', () => {
     request.flush(NOTEBOOK);
     expect(navigate).toHaveBeenCalledWith(['/notebooks', 'nb1']);
   });
+  it('shows descriptions, a load error, ignores a blank name and reports a failed create', async () => {
+    const fixture = TestBed.createComponent(NotebookList);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Loading notebooks');
+    http.expectOne('/api/v1/notebooks').flush({}, { status: 500, statusText: 'Error' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('.alert--error')?.textContent).toContain('load notebooks');
+    expect(fixture.nativeElement.textContent).not.toContain('Loading notebooks');
+
+    const form = fixture.nativeElement.querySelector('form.notebook-create') as HTMLFormElement;
+    form.dispatchEvent(new Event('submit'));
+    http.expectNone({ method: 'POST' });
+
+    const set = (name: string, value: string) => {
+      const input = fixture.nativeElement.querySelector(`input[name="${name}"]`) as HTMLInputElement;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    };
+    set('title', 'SCS');
+    set('description', ' Theo dõi SCS ');
+    fixture.detectChanges();
+    form.dispatchEvent(new Event('submit'));
+    const request = http.expectOne({ method: 'POST', url: '/api/v1/notebooks' });
+    expect(request.request.body).toEqual({ title: 'SCS', description: 'Theo dõi SCS' });
+    request.flush({}, { status: 500, statusText: 'Error' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.alert--error')?.textContent).toContain('create the notebook');
+    expect((fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('shows a notebook description under its name', () => {
+    const fixture = TestBed.createComponent(NotebookList);
+    fixture.detectChanges();
+    http.expectOne('/api/v1/notebooks').flush([{ ...NOTEBOOK, description: 'Theo dõi SCS', sourceCount: 0, questionCount: 0, noteCount: 0 }]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-notebook="nb1"] .muted')?.textContent).toContain('Theo dõi SCS');
+  });
 });

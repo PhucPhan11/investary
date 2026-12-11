@@ -108,4 +108,52 @@ class ResearchMatcherTest {
         assertThat(ResearchMatcher.mentions(hit("Báo cáo", "Mã ABC tăng.", List.of(), null, TODAY, "PUBLISHED"), "ABC", List.of()))
                 .isTrue();
     }
+
+    @Test
+    void aFundCodeThatIsNotATickerIsOnlySearchedByName() {
+        InstrumentView fund = new InstrumentView(new java.util.UUID(1, 9), "VFM.VF1", "Quỹ đầu tư VF1",
+                com.investary.portfolio.domain.InstrumentType.FUND, com.investary.portfolio.domain.Exchange.OTHER, "VND", List.of());
+        SearchHit fundReport = hit("Báo cáo quỹ", "Giá trị tài sản ròng tăng.", List.of(), "vfm.vf1", TODAY.minusDays(4), "PUBLISHED");
+        when(search.search(anyString(), argThat(f -> f != null && f.ticker() == null), any())).thenReturn(result(List.of(fundReport)));
+
+        HoldingResearch research = matcher.match(List.of(fund), ResearchFilters.NONE, TODAY).holdings().getFirst();
+
+        assertThat(research.direct()).extracting(e -> e.hit().sourceTicker()).containsExactly("vfm.vf1");
+        org.mockito.Mockito.verify(search, org.mockito.Mockito.never())
+                .search(anyString(), argThat(f -> f != null && f.ticker() != null), any());
+    }
+
+    @Test
+    void withoutHoldingsOnlyUntaggedMarketResearchIsContext() {
+        SearchHit market = hit("Nhận định thị trường", "Thanh khoản thấp.", List.of(), null, TODAY.minusDays(1), "EMAIL_SENT");
+        SearchHit stock = hit("HPG cập nhật", "Sản lượng thép tăng.", List.of(), "HPG", TODAY.minusDays(1), "PUBLISHED");
+        when(search.search(eq(ResearchMatcher.MARKET_QUERY), any(), any())).thenReturn(
+                new com.investary.knowledge.search.SearchResult(List.of(market, stock), com.investary.knowledge.search.SearchResult.Mode.LEXICAL_ONLY,
+                        new com.investary.knowledge.search.QueryAnalysis(List.of(), List.of(), List.of()), List.of()));
+
+        PortfolioResearch research = matcher.match(List.of(), ResearchFilters.NONE, TODAY);
+
+        assertThat(research.holdings()).isEmpty();
+        assertThat(research.marketContext()).extracting(e -> e.hit().title()).containsExactly("Nhận định thị trường");
+        assertThat(research.mode()).isEqualTo(com.investary.knowledge.search.SearchResult.Mode.LEXICAL_ONLY);
+    }
+
+    @Test
+    void aSingleTaggedTickerMakesUntitledResearchDirect() {
+        SearchHit untitled = hit(null, "Doanh thu tăng.", List.of("fpt"), null, TODAY, "PUBLISHED");
+        SearchHit shared = hit(null, "Doanh thu tăng.", List.of("FPT", "VNM"), null, TODAY, "PUBLISHED");
+
+        assertThat(ResearchMatcher.classify(untitled, "FPT", List.of())).isEqualTo(MatchKind.DIRECT);
+        assertThat(ResearchMatcher.classify(shared, "FPT", List.of())).isEqualTo(MatchKind.MENTION);
+        assertThat(ResearchMatcher.mentions(hit(null, null, List.of(), null, TODAY, null), "FPT", List.of("Công ty FPT"))).isFalse();
+    }
+
+    @Test
+    void shortBlankAndRepeatedNamesAreNotUsedForMatching() {
+        InstrumentView instrument = new InstrumentView(IntelligenceTestData.FPT, "FPT", " FPT Corp ",
+                com.investary.portfolio.domain.InstrumentType.STOCK, com.investary.portfolio.domain.Exchange.HOSE, "VND",
+                java.util.Arrays.asList(null, "FPT", "   ", "FPT Corp", "Tập đoàn FPT"));
+
+        assertThat(ResearchMatcher.names(instrument)).containsExactly("FPT Corp", "Tập đoàn FPT");
+    }
 }

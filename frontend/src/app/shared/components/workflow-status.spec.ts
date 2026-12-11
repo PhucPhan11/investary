@@ -131,4 +131,66 @@ describe('WorkflowStatusPanel', () => {
     vi.advanceTimersByTime(3000);
     http.expectOne('/api/v1/automation/workflows/e1').flush(workflow());
   });
+  it('waits for a new source to start, hides not-applicable stages and shows unknown names as sent', () => {
+    const fixture = render();
+    http.expectOne('/api/v1/automation/workflows/e1').flush(workflow({ status: 'NOT_STARTED', stages: [], matches: [] }));
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Processing will start shortly.');
+    expect(el.querySelector('button')?.textContent?.trim()).toBe('Process now');
+
+    vi.advanceTimersByTime(3000);
+    http.expectOne('/api/v1/automation/workflows/e1').flush(workflow({
+      status: 'RUNNING',
+      completedAt: null,
+      stages: [
+        stage('DOCUMENTS_PROCESSED', 'SKIPPED', 'NOT_APPLICABLE'),
+        stage('FUTURE_STAGE' as WorkflowStageView['stage'], 'RUNNING', 'SOMETHING_NEW'),
+      ],
+      matches: [{ portfolioId: 'p1', instrumentId: 'i1', symbol: null, matchKind: 'MENTION', publishedOn: null, matchedAt: '' }] as never,
+      jobs: [{ ...failedJob(), attempts: 1, errorSummary: null }],
+    }));
+    fixture.detectChanges();
+    const stages = el.querySelectorAll('.workflow-stages li');
+    expect(stages.length).toBe(1);
+    expect(stages[0].textContent).toContain('FUTURE_STAGE');
+    expect(stages[0].textContent).not.toContain('SOMETHING_NEW');
+    expect(el.textContent).not.toContain('Relevant holdings');
+    expect(el.textContent).toContain('INDEX failed after 1 attempt');
+
+    vi.advanceTimersByTime(3000);
+    http.expectOne('/api/v1/automation/workflows/e1').flush(workflow({ status: 'PENDING', jobs: [] }));
+    fixture.detectChanges();
+    expect(el.querySelector('button')).toBeNull();
+    vi.advanceTimersByTime(3000);
+    http.expectOne('/api/v1/automation/workflows/e1').flush(workflow({ completedAt: '2026-11-01T02:00:00Z' }));
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Finished');
+  });
+
+  it('reports load and start errors', () => {
+    const fixture = render();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Loading processing status');
+    http.expectOne('/api/v1/automation/workflows/e1').flush({}, { status: 500, statusText: 'Error' });
+    fixture.detectChanges();
+    expect(el.querySelector('.link-error')?.textContent).toContain('load the processing status');
+    expect(el.textContent).not.toContain('Loading processing status');
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ imports: [WorkflowStatusPanel], providers: [provideHttpClient(), provideHttpClientTesting()] });
+    http = TestBed.inject(HttpTestingController);
+    const second = render();
+    http.expectOne('/api/v1/automation/workflows/e1').flush(workflow());
+    second.detectChanges();
+    const button = second.nativeElement.querySelector('button') as HTMLButtonElement;
+    button.click();
+    second.detectChanges();
+    expect(button.disabled).toBe(true);
+    http.expectOne({ method: 'POST', url: '/api/v1/automation/workflows/e1/process' }).flush({ code: 'WORKFLOW_RUNNING' }, { status: 409, statusText: 'Conflict' });
+    second.detectChanges();
+    expect(second.nativeElement.querySelector('.link-error')).not.toBeNull();
+    expect(button.disabled).toBe(false);
+    second.destroy();
+  });
 });

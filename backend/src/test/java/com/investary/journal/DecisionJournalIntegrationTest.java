@@ -379,6 +379,94 @@ class DecisionJournalIntegrationTest {
     }
 
     @Test
+    void editsKeepCopiedNamesAndAnUnchangedSaveWritesNoRevision() throws Exception {
+        JsonNode draft = send(post("/api/v1/decisions"), body(decision("BUY", fpt, portfolio, null)), 201);
+        int version = draft.path("version").asInt();
+
+        JsonNode same = send(put("/api/v1/decisions/" + id(draft)), body(decision("BUY", fpt, portfolio, version)), 200);
+        assertThat(same.path("version").asInt()).as("nothing changed").isEqualTo(version);
+        assertThat(send(get("/api/v1/decisions/" + id(draft) + "/history"), null, 200).size()).isEqualTo(1);
+        error(put("/api/v1/decisions/" + id(draft)), body(decision("BUY", fpt, portfolio, null)), 400, "VALIDATION_FAILED");
+
+        JsonNode moved = send(put("/api/v1/decisions/" + id(draft)), body(withDate(decision("BUY", vnm, other, version), today.minusDays(3))),
+                200);
+        assertThat(moved.path("symbol").asString()).isEqualTo("VNM");
+        assertThat(moved.path("portfolioName").asString()).isEqualTo("Danh mục khác");
+
+        // The portfolio is deleted: the decision keeps its copied name, may be saved without it, and records why no holdings exist.
+        portfolioService.delete(other);
+        JsonNode orphan = send(get("/api/v1/decisions/" + id(draft)), null, 200);
+        assertThat(orphan.path("portfolioName").asString()).isEqualTo("Danh mục khác");
+        Map<String, Object> withoutPortfolio = withTitle(decision("BUY", vnm, null, orphan.path("version").asInt()), "Mua VNM");
+        withoutPortfolio.remove("decisionDate");
+        JsonNode kept = send(put("/api/v1/decisions/" + id(draft)), body(withoutPortfolio), 200);
+        assertThat(kept.path("portfolioName").asString()).isEqualTo("Danh mục khác");
+        assertThat(kept.path("decisionDate").asString()).as("an omitted date keeps the stored one").isEqualTo(today.minusDays(3).toString());
+        JsonNode finalized = send(post("/api/v1/decisions/" + id(draft) + "/finalize"), transition(kept, null), 200);
+        assertThat(finalized.toString()).contains("was deleted before the decision was finalized");
+        error(post("/api/v1/decisions/" + id(draft) + "/transactions"), link(finalized, trade(portfolio, vnm, TransactionType.BUY, "1", "60000")),
+                422, "TRANSACTION_LINK_INVALID");
+    }
+
+    @Test
+    void aDeletedInstrumentOrRebalancePortfolioKeepsItsCopiedName() throws Exception {
+        UUID msn = instrument("MSN");
+        JsonNode observe = send(post("/api/v1/decisions"), body(withTitle(decision("OBSERVE", msn, null, null), "Theo dõi MSN")), 201);
+        instrumentService.delete(msn);
+
+        JsonNode orphan = send(get("/api/v1/decisions/" + id(observe)), null, 200);
+        assertThat(orphan.path("symbol").asString()).isEqualTo("MSN");
+        JsonNode saved = send(put("/api/v1/decisions/" + id(observe)),
+                body(withTitle(decision("OBSERVE", null, null, orphan.path("version").asInt()), "Vẫn theo dõi MSN")), 200);
+        assertThat(saved.path("symbol").asString()).as("the copied symbol stays without the instrument").isEqualTo("MSN");
+
+        JsonNode moved = send(put("/api/v1/decisions/" + id(observe)), body(decision("OBSERVE", hpg, null, saved.path("version").asInt())),
+                200);
+        assertThat(moved.path("symbol").asString()).isEqualTo("HPG");
+        error(put("/api/v1/decisions/" + id(observe)), body(decision("OBSERVE", null, null, moved.path("version").asInt())), 400,
+                "VALIDATION_FAILED");
+
+        UUID temporary = portfolioService.create(new PortfolioCommand("Danh mục tạm", null, null)).id();
+        JsonNode rebalance = send(post("/api/v1/decisions"), body(decision("REBALANCE", null, temporary, null)), 201);
+        portfolioService.delete(temporary);
+        JsonNode kept = send(put("/api/v1/decisions/" + id(rebalance)),
+                body(withTitle(decision("REBALANCE", null, null, rebalance.path("version").asInt()), "Cơ cấu lại")), 200);
+        assertThat(kept.path("portfolioName").asString()).isEqualTo("Danh mục tạm");
+        JsonNode reassigned = send(put("/api/v1/decisions/" + id(rebalance)),
+                body(decision("REBALANCE", null, portfolio, kept.path("version").asInt())), 200);
+        assertThat(reassigned.path("portfolioName").asString()).isEqualTo("Danh mục nhật ký");
+        error(put("/api/v1/decisions/" + id(rebalance)), body(decision("REBALANCE", null, null, reassigned.path("version").asInt())), 400,
+                "VALIDATION_FAILED");
+    }
+
+    @Test
+    void sellDecisionsLinkOnlySellsAndUnknownEvidenceOrLinksAreNotFound() throws Exception {
+        UUID buy = trade(portfolio, fpt, TransactionType.BUY, "10", "101000");
+        UUID sell = trade(portfolio, fpt, TransactionType.SELL, "5", "112000");
+        JsonNode decision = send(post("/api/v1/decisions"), body(decision("SELL", fpt, portfolio, null)), 201);
+        String id = id(decision);
+
+        error(post("/api/v1/decisions/" + id + "/transactions"), link(decision, buy), 422, "TRANSACTION_LINK_INVALID");
+        decision = send(post("/api/v1/decisions/" + id + "/transactions"), link(decision, sell), 201);
+        String linkId = decision.path("transactions").get(0).path("id").asString();
+
+        error(delete("/api/v1/decisions/" + id + "/transactions/" + linkId).param("expectedVersion", version(decision)).param("reason", " "),
+                null, 400, "VALIDATION_FAILED");
+        error(delete("/api/v1/decisions/" + id + "/transactions/" + UUID.randomUUID()).param("expectedVersion", version(decision))
+                .param("reason", "Nhầm"), null, 404, "TRANSACTION_LINK_NOT_FOUND");
+        error(delete("/api/v1/decisions/" + id + "/evidence/" + UUID.randomUUID()).param("expectedVersion", version(decision))
+                .param("reason", "Nhầm"), null, 404, "EVIDENCE_NOT_FOUND");
+        decision = send(delete("/api/v1/decisions/" + id + "/transactions/" + linkId).param("expectedVersion", version(decision))
+                .param("reason", "Nhầm giao dịch"), null, 200);
+        error(delete("/api/v1/decisions/" + id + "/transactions/" + linkId).param("expectedVersion", version(decision))
+                .param("reason", "Lần nữa"), null, 404, "TRANSACTION_LINK_NOT_FOUND");
+
+        JsonNode hold = send(post("/api/v1/decisions"), body(decision("HOLD", fpt, portfolio, null)), 201);
+        hold = send(post("/api/v1/decisions/" + id(hold) + "/transactions"), link(hold, buy), 201);
+        assertThat(hold.path("transactions").size()).as("HOLD and OBSERVE may link any trade of the instrument").isEqualTo(1);
+    }
+
+    @Test
     void transactionLinksAreValidatedAuditedAndTrackChanges() throws Exception {
         UUID buy = trade(portfolio, fpt, TransactionType.BUY, "10", "101000");
         UUID sell = trade(portfolio, fpt, TransactionType.SELL, "5", "112000");

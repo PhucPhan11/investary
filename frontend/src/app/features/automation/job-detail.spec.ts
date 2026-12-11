@@ -97,4 +97,49 @@ describe('JobDetailPage', () => {
     expect(el.textContent).toContain('The source was deleted; a retry cannot succeed.');
     expect(Array.from(el.querySelectorAll('button')).some((b) => b.textContent?.includes('Retry'))).toBe(false);
   });
+  it('shows a document job without a workflow, tokens, manual retries and other attempt triggers', () => {
+    const value: JobDetail = {
+      ...detail({ sourceType: 'DOCUMENT', sourceId: 'd1', sourceTitle: 'fpt.pdf', inputTokens: 1200, outputTokens: null, manualRetries: 1, startedAt: null,
+        completedAt: null, errorCode: null, status: 'SUCCEEDED', retryable: false }),
+      workflow: null,
+      attempts: [
+        { attempt: 3, trigger: 'MANUAL_RETRY', startedAt: '2026-11-01T02:00:00Z', finishedAt: null, result: 'RUNNING', errorCode: null, errorSummary: null },
+        { attempt: 4, trigger: 'LEASE_RECOVERY', startedAt: '2026-11-01T03:00:00Z', finishedAt: '2026-11-01T03:01:00Z', result: 'SUCCEEDED', errorCode: null, errorSummary: null },
+      ],
+    } as JobDetail;
+    const fixture = render(value);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('a[href="/documents/d1"]')).not.toBeNull();
+    expect(el.textContent).toContain('(library document)');
+    expect(el.textContent).toContain('1200 in · 0 out');
+    expect(el.textContent).toContain('1 manual retry');
+    expect(el.querySelector('.workflow-stages')).toBeNull();
+    const rows = el.querySelectorAll('tbody tr');
+    expect(rows[0].children[0].textContent?.trim()).toBe('—');
+    expect(rows[0].textContent).toContain('Manual retry');
+    expect(rows[1].textContent).toContain('Lease recovery');
+    expect(el.querySelector('.alert--error')).toBeNull();
+  });
+
+  it('says when no attempts were recorded and shows an unknown block reason as is', () => {
+    const fixture = render({ ...detail({ retryable: false, retryBlockedReason: 'SOMETHING_NEW' }), attempts: [] });
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('No attempts recorded');
+    expect(el.textContent).toContain('SOMETHING_NEW');
+  });
+
+  it('reports a refused retry and a load failure', () => {
+    const fixture = render(detail());
+    const el = fixture.nativeElement as HTMLElement;
+    (Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Retry')) as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Retrying');
+    http.expectOne({ method: 'POST', url: '/api/v1/automation/jobs/j1-0000-0000/retry' }).flush({ code: 'JOB_NOT_RETRYABLE' }, { status: 409, statusText: 'Conflict' });
+    http.expectOne('/api/v1/automation/jobs/j1-0000-0000').flush({}, { status: 500, statusText: 'Error' });
+    fixture.detectChanges();
+    expect(el.querySelector('.alert--error')?.textContent).toContain('load the job');
+    (el.querySelector('.alert__close') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('.alert__close')).toBeNull();
+  });
 });

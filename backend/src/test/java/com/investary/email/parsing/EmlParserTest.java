@@ -133,6 +133,125 @@ class EmlParserTest {
                 .isInstanceOf(MalformedEmailException.class);
     }
 
+    @Test
+    void aSenderWithoutDateSubjectOrMessageIdIsNotAnEmail() {
+        String raw = "From: a@example.com\nX-Other: 1\n\nbody\n";
+
+        assertThatThrownBy(() -> parse(raw.getBytes(StandardCharsets.US_ASCII))).isInstanceOf(MalformedEmailException.class);
+    }
+
+    @Test
+    void partsWithoutACharsetAreUtf8OrFallBackToLatin1() throws Exception {
+        byte[] head = """
+                From: a@example.com
+                Message-ID: <x@example.com>
+                Content-Type: text/plain
+
+                """.getBytes(StandardCharsets.US_ASCII);
+        byte[] latin1 = "Grüße".getBytes(StandardCharsets.ISO_8859_1);
+        byte[] utf8 = "Tăng trưởng".getBytes(StandardCharsets.UTF_8);
+
+        assertThat(parse(concat(head, latin1)).textBody()).isEqualTo("Grüße");
+        assertThat(parse(concat(head, utf8)).textBody()).isEqualTo("Tăng trưởng");
+    }
+
+    @Test
+    void aMissingOrMalformedContentTypeStillYieldsABody() throws Exception {
+        String noType = "From: a@example.com\nSubject: Plain\n\nhello\n";
+        String broken = "From: a@example.com\nSubject: Broken type\nContent-Type: text/html; charset=\"utf-8; x=\n\n<p>hi</p>\n";
+
+        assertThat(parse(noType.getBytes(StandardCharsets.US_ASCII)).textBody()).isEqualTo("hello\n");
+        ParsedEmail email = parse(broken.getBytes(StandardCharsets.US_ASCII));
+        assertThat(email.htmlBody()).contains("<p>hi</p>");
+    }
+
+    @Test
+    void extraBodiesAndInlineImagesBecomeAttachmentsInOrder() throws Exception {
+        String raw = """
+                From: "Research" <Research@Example.COM>
+                To: one@example.com, "Hai" <two@example.com>
+                Cc: three@example.com
+                Subject: Many parts
+                Content-Type: multipart/related; boundary="b1"
+
+                --b1
+                Content-Type: text/html; charset=utf-8
+
+                <p>first</p>
+                --b1
+                Content-Type: text/html; charset=utf-8
+
+                <p>second</p>
+                --b1
+                Content-Type: image/png
+                Content-ID: <logo@x>
+                Content-Transfer-Encoding: base64
+
+                iVBORw0KGgo=
+                --b1
+                Content-Type: text/plain
+                Content-Disposition: inline; filename="=?UTF-8?B?QsOhbyBjw6Fv?=.txt"
+
+                note
+                --b1--
+                """;
+
+        ParsedEmail email = parse(raw.getBytes(StandardCharsets.US_ASCII));
+
+        assertThat(email.senderAddress()).isEqualTo("research@example.com");
+        assertThat(email.senderName()).isEqualTo("Research");
+        assertThat(email.recipients()).containsExactly("one@example.com", "Hai <two@example.com>", "three@example.com");
+        assertThat(email.htmlBody()).contains("first");
+        assertThat(email.textBody()).as("a named part is an attachment, not the body").isNull();
+        assertThat(email.attachments()).extracting(ParsedAttachment::position).containsExactly(0, 1, 2);
+        assertThat(email.attachments().get(0).contentType()).isEqualTo("text/html");
+        assertThat(email.attachments().get(1).inline()).as("content id without disposition").isTrue();
+        assertThat(email.attachments().get(1).contentId()).isEqualTo("<logo@x>");
+        assertThat(email.attachments().get(2).filename()).isEqualTo("Báo cáo.txt");
+        assertThat(email.attachments().get(2).inline()).isTrue();
+    }
+
+    @Test
+    void deeplyNestedMultipartsAreCutOffWithAProblem() throws Exception {
+        StringBuilder raw = new StringBuilder("From: a@example.com\nSubject: Deep\nContent-Type: multipart/mixed; boundary=\"b0\"\n\n");
+        for (int i = 1; i <= 12; i++) {
+            raw.append("--b").append(i - 1).append("\nContent-Type: multipart/mixed; boundary=\"b").append(i).append("\"\n\n");
+        }
+        raw.append("--b12\nContent-Type: text/plain\n\ndeep body\n--b12--\n");
+
+        ParsedEmail email = parse(raw.toString().getBytes(StandardCharsets.US_ASCII));
+
+        assertThat(email.textBody()).isNull();
+        assertThat(email.problems()).anyMatch(p -> p.startsWith("MIME nesting deeper than 10 levels"));
+    }
+
+    /** Addresses are parsed leniently: odd headers are kept as given instead of failing the import. */
+    @Test
+    void oddAddressAndDateHeadersAreKeptLeniently() throws Exception {
+        String raw = """
+                From: Research Desk
+                To: also <<broken
+                Subject: Addresses
+                Date: not a date
+
+                body
+                """;
+
+        ParsedEmail email = parse(raw.getBytes(StandardCharsets.US_ASCII));
+
+        assertThat(email.senderAddress()).isEqualTo("research desk");
+        assertThat(email.senderName()).isNull();
+        assertThat(email.recipients()).containsExactly("<also <<broken>");
+        assertThat(email.sentAt()).isNull();
+        assertThat(email.textBody()).isEqualTo("body\n");
+    }
+
+    private static byte[] concat(byte[] a, byte[] b) {
+        byte[] result = java.util.Arrays.copyOf(a, a.length + b.length);
+        System.arraycopy(b, 0, result, a.length, b.length);
+        return result;
+    }
+
     private ParsedEmail parse(byte[] raw) throws MalformedEmailException {
         return parser.parse(new ByteArrayInputStream(raw));
     }

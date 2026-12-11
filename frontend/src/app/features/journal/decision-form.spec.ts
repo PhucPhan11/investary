@@ -98,4 +98,71 @@ describe('DecisionForm', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('changed elsewhere');
   });
+  it('sends every typed field, trimming text and turning blanks into nulls', async () => {
+    const fixture = await create();
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    type(fixture, 'select[name="decisionType"]', 'SELL', 'change');
+    type(fixture, 'input[name="decisionDate"]', '2026-11-02');
+    type(fixture, 'input[name="title"]', '  Bán bớt FPT  ');
+    type(fixture, 'textarea[name="rationale"]', '   ');
+    type(fixture, 'textarea[name="expectedOutcome"]', ' Giảm tỷ trọng ');
+    type(fixture, 'input[name="timeHorizon"]', '3 tháng');
+    type(fixture, 'input[name="reviewDate"]', '2027-02-01');
+    type(fixture, 'textarea[name="mainAssumptions"]', 'Định giá cao');
+    type(fixture, 'textarea[name="risks"]', 'Bỏ lỡ đà tăng');
+    type(fixture, 'textarea[name="invalidationConditions"]', 'Lợi nhuận vượt kỳ vọng');
+    type(fixture, 'input[name="intendedAllocationPct"]', '15');
+    type(fixture, 'input[name="intendedPrice"]', '120000');
+    type(fixture, 'textarea[name="notes"]', 'Ghi chú');
+    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+
+    const request = http.expectOne({ method: 'POST', url: '/api/v1/decisions' });
+    expect(request.request.body).toEqual({
+      portfolioId: null, instrumentId: null, decisionType: 'SELL', decisionDate: '2026-11-02', title: 'Bán bớt FPT', rationale: null,
+      expectedOutcome: 'Giảm tỷ trọng', timeHorizon: '3 tháng', mainAssumptions: 'Định giá cao', risks: 'Bỏ lỡ đà tăng',
+      invalidationConditions: 'Lợi nhuận vượt kỳ vọng', reviewDate: '2027-02-01', notes: 'Ghi chú', intendedQuantity: null,
+      intendedAllocationPct: 15, intendedPrice: 120000, expectedVersion: null, amendmentReason: null,
+    });
+    request.flush({}, { status: 400, statusText: 'Bad Request' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.alert--error')?.textContent).toBeTruthy();
+  });
+
+  it('requires a title and tolerates failed option lists', async () => {
+    const fixture = TestBed.createComponent(DecisionForm);
+    fixture.detectChanges();
+    http.expectOne('/api/v1/portfolios').flush({}, { status: 500, statusText: 'Error' });
+    http.expectOne('/api/v1/instruments').flush({}, { status: 500, statusText: 'Error' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelectorAll('select[name="portfolioId"] option').length).toBe(1);
+    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Give the decision a title.');
+    http.expectNone({ method: 'POST' });
+  });
+
+  it('loads a draft with empty optional fields and reports a load failure', async () => {
+    const fixture = await create('d1');
+    http.expectOne('/api/v1/decisions/d1').flush(decision({
+      portfolioId: null, instrumentId: null, decisionDate: null as never, rationale: null, risks: null, timeHorizon: null, reviewDate: null,
+    }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect((fixture.nativeElement.querySelector('input[name="title"]') as HTMLInputElement).value).toBe('Mua thêm FPT');
+    expect((fixture.nativeElement.querySelector('textarea[name="rationale"]') as HTMLTextAreaElement).value).toBe('');
+    expect(fixture.nativeElement.querySelector('input[name="amendmentReason"]')).toBeNull();
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
+    http = TestBed.inject(HttpTestingController);
+    const failed = await create('d404');
+    http.expectOne('/api/v1/decisions/d404').flush({}, { status: 404, statusText: 'Not Found' });
+    failed.detectChanges();
+    expect(failed.nativeElement.querySelector('.alert--error')?.textContent).toBeTruthy();
+  });
 });

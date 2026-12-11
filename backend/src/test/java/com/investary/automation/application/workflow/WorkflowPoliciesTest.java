@@ -8,6 +8,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.retry.NonTransientAiException;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.QueryTimeoutException;
 
 import com.investary.automation.domain.StageStatus;
@@ -15,7 +16,11 @@ import com.investary.automation.domain.WorkflowSourceType;
 import com.investary.automation.domain.WorkflowStage;
 import com.investary.automation.persistence.WorkflowStore.StageRow;
 import com.investary.document.application.DocumentNotFoundException;
+import com.investary.automation.application.AutomationExceptions.GmailNotConfiguredException;
+import com.investary.knowledge.AiExceptions.AiNotConfiguredException;
 import com.investary.knowledge.AiExceptions.AiProviderException;
+import com.investary.knowledge.embedding.EmbeddingUnavailableException;
+import com.investary.notebook.application.NotebookExceptions.NoteLimitReachedException;
 import com.investary.knowledge.AiExceptions.AiTimeoutException;
 import com.investary.knowledge.embedding.EmbeddingException;
 import com.investary.research.application.DownloadNotAllowedException;
@@ -60,6 +65,34 @@ class WorkflowPoliciesTest {
         assertThat(deleted.retryable()).isFalse();
         StageResult.Failed blocked = FailureClassifier.classify(new DownloadNotAllowedException("blocked"));
         assertThat(blocked.retryable()).isFalse();
+    }
+
+    @Test
+    void missingModelsArePermanentButServerSideApiErrorsAndRateLimitsAreRetried() {
+        StageResult.Failed noModel = FailureClassifier.classify(new AiNotConfiguredException("chat"));
+        assertThat(noModel.code()).isEqualTo("AI_NOT_CONFIGURED");
+        assertThat(noModel.retryable()).isFalse();
+        assertThat(FailureClassifier.classify(new EmbeddingUnavailableException()).code()).isEqualTo("AI_NOT_CONFIGURED");
+
+        StageResult.Failed unavailable = FailureClassifier.classify(new GmailNotConfiguredException());
+        assertThat(unavailable.code()).isEqualTo("GMAIL_NOT_CONFIGURED");
+        assertThat(unavailable.retryable()).isTrue();
+        StageResult.Failed limited = FailureClassifier.classify(new NoteLimitReachedException(5));
+        assertThat(limited.code()).isEqualTo("NOTE_LIMIT_REACHED");
+        assertThat(limited.retryable()).isTrue();
+    }
+
+    @Test
+    void databaseOutagesAndUnknownErrorsAreRetriedWithoutLeakingTheirMessage() {
+        StageResult.Failed database = FailureClassifier.classify(new DataAccessResourceFailureException("jdbc:postgresql://db/secret"));
+        assertThat(database.code()).isEqualTo("DATABASE_UNAVAILABLE");
+        assertThat(database.summary()).doesNotContain("secret");
+        assertThat(database.retryable()).isTrue();
+
+        StageResult.Failed unknown = FailureClassifier.classify(new IllegalStateException("/data/documents/a.pdf"));
+        assertThat(unknown.code()).isEqualTo("INTERNAL_ERROR");
+        assertThat(unknown.summary()).isEqualTo("Unexpected error (IllegalStateException)");
+        assertThat(unknown.retryable()).isTrue();
     }
 
     @Test

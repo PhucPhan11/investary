@@ -90,4 +90,49 @@ class LinkClassifierTest {
         assertThat(result.category()).isEqualTo(LinkCategory.OTHER);
         assertThat(result.initialStatus()).isEqualTo(LinkStatus.DISCOVERED);
     }
+
+    @ParameterizedTest(name = "{0} | {2} -> {4}")
+    @CsvSource(delimiter = '|', nullValues = "-", textBlock = """
+            https://mail.broker.vn/unsubscribe?id=1        | mail.broker.vn     | Click here         | -            | NAVIGATION      | navigation.subscription
+            https://m.facebook.com/broker                  | m.facebook.com     | Theo dõi chúng tôi | -            | NAVIGATION      | navigation.social
+            https://notfacebook.com/broker                 | notfacebook.com    | Trang khác         | -            | OTHER           | default
+            mailto:support@broker.vn                       | -                  | Liên hệ            | -            | OTHER           | default
+            https://broker.vn/app/launch?next=/            | broker.vn          | Mở ứng dụng        | -            | NAVIGATION      | navigation.account
+            https://broker.vn/news/fpt                     | broker.vn          | FPT                | Ưu đãi tháng | PROMOTION       | promotion.section
+            https://broker.vn/campaign/2026                | broker.vn          | Tìm hiểu           | -            | PROMOTION       | promotion.keywords
+            https://broker.vn/news                         | broker.vn          | Nhận voucher       | -            | PROMOTION       | promotion.keywords
+            https://broker.vn/analyst-reports              | broker.vn          | Research           | -            | NAVIGATION      | navigation.report-listing
+            https://broker.vn/research/hpg                 | broker.vn          | HPG - Research note| -            | RESEARCH_REPORT | research.keywords
+            https://broker.vn/files/vi%20mo%20thang10.pdf  | broker.vn          | Tháng 10           | -            | MARKET_REPORT   | market.keywords
+            ht tp://broken url                             | -                  | Báo cáo            | -            | RESEARCH_REPORT | research.keywords
+            """)
+    void appliesRulesInOrder(String url, String host, String text, String section, LinkCategory category, String rule) {
+        Classification result = classifier.classify(url, host, text, section);
+
+        assertThat(result.category()).isEqualTo(category);
+        assertThat(result.rule()).isEqualTo(rule);
+    }
+
+    @Test
+    void nonPdfResearchKeepsTheTickerFromTheText() {
+        assertThat(classifier.classify("https://broker.vn/research/hpg", "broker.vn", "HPG - Research note", null).tickerHint())
+                .isEqualTo("HPG");
+        assertThat(classifier.classify("https://broker.vn/research/x", "broker.vn", "Research note", null).tickerHint()).isNull();
+    }
+
+    @Test
+    void aNonTickerWordAtTheTextStartFallsBackToTheFileName() {
+        assertThat(LinkClassifier.ticker("CPI - tháng 10", "2026_10_HPG.pdf")).contains("HPG");
+        assertThat(LinkClassifier.ticker(null, "NAV_ETF.PDF")).isEmpty();
+        assertThat(LinkClassifier.ticker(null, null)).isEmpty();
+        assertThat(LinkClassifier.ticker("  ", "report.pdf")).isEmpty();
+    }
+
+    @Test
+    void aPdfWithoutAFileNameUsesTheTextOnly() {
+        Classification result = classifier.classify("https://broker.vn/.pdf", "broker.vn", "Báo cáo", null);
+
+        assertThat(result.category()).isEqualTo(LinkCategory.RESEARCH_REPORT);
+        assertThat(result.tickerHint()).isNull();
+    }
 }

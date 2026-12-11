@@ -682,6 +682,10 @@ cd frontend && npm test -- --watch=false
 cd frontend && npm run build
 ```
 
+Coverage: `./mvnw verify` also writes a JaCoCo report to `backend/target/site/jacoco/` (`index.html`, `jacoco.csv`);
+`npm run test:coverage` writes the Vitest (v8) report to `frontend/coverage/` (HTML, lcov, summary). Both folders are
+git-ignored. Run them one after the other: the frontend coverage workers can be killed when memory is short.
+
 | Area | Suites |
 |------|--------|
 | Phase 1 documents | `PdfSignatureValidatorTest`, `LocalFileSystemDocumentStorageTest`, `DocumentServiceTest`, `DocumentControllerTest`, `DocumentIntegrationTest` |

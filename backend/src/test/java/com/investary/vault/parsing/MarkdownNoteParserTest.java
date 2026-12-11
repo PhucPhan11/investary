@@ -112,4 +112,72 @@ class MarkdownNoteParserTest {
             throw new IllegalStateException(e);
         }
     }
+
+    @Test
+    void anUnclosedFrontMatterIsKeptAsText() {
+        ParsedNote note = MarkdownNoteParser.parse("daily/2026-11-04.md", "---\ndate: 2026-01-01\n- Lãi suất giảm.\n");
+
+        assertThat(note.noteDate()).isEqualTo(LocalDate.parse("2026-11-04"));
+        assertThat(note.sections()).singleElement().satisfies(section -> assertThat(section.blocks()).last().isEqualTo("- Lãi suất giảm."));
+    }
+
+    @Test
+    void aNoteWithOnlyFrontMatterHasNoSections() {
+        ParsedNote note = MarkdownNoteParser.parse("daily/notes.md", "---\ndate: 2026-11-04\n---");
+
+        assertThat(note.sections()).isEmpty();
+        assertThat(note.noteDate()).isEqualTo(LocalDate.parse("2026-11-04"));
+        assertThat(note.title()).isEqualTo("notes");
+    }
+
+    @Test
+    void headingsThatDoNotSplitBecomeText() {
+        String markdown = """
+                # Ngày 4
+                # Tiêu đề thứ hai
+                ## Vĩ mô
+                #### Chi tiết
+                - Tỷ giá ổn định.
+                ## ##
+                """;
+        ParsedNote note = MarkdownNoteParser.parse("daily/2026-11-04.md", markdown);
+
+        assertThat(note.title()).isEqualTo("Ngày 4");
+        assertThat(note.sections()).extracting(NoteSection::label).containsExactly(MarkdownNoteParser.INTRO_LABEL, "Vĩ mô");
+        assertThat(note.sections().get(0).blocks()).containsExactly("Tiêu đề thứ hai");
+        assertThat(note.sections().get(1).blocks()).containsExactly("Chi tiết", "- Tỷ giá ổn định.");
+    }
+
+    @Test
+    void indentedLinesAndWrappedTextContinueTheirListItem() {
+        String markdown = "## Ý chính\n- Điểm một\n  chi tiết thụt lề\ntiếp tục dòng\n- Điểm hai\n- \n";
+        ParsedNote note = MarkdownNoteParser.parse("daily/2026-11-04.md", markdown);
+
+        assertThat(note.sections()).singleElement().satisfies(section -> assertThat(section.blocks())
+                .containsExactly("- Điểm một\n  chi tiết thụt lề\ntiếp tục dòng", "- Điểm hai"));
+    }
+
+    @Test
+    void aTickerNoteWithoutTitleIsNamedByItsTickerAndSkipsInvalidDates() {
+        ParsedNote note = MarkdownNoteParser.parse("tickers/fpt.md", "### 2026-02-30 then 2026-03-01: Cập nhật\n- Lợi nhuận tăng.\n");
+
+        assertThat(note.title()).isEqualTo("FPT");
+        assertThat(note.ticker()).isEqualTo("FPT");
+        assertThat(note.sections()).singleElement().satisfies(section -> assertThat(section.date()).isEqualTo(LocalDate.parse("2026-03-01")));
+        assertThat(note.noteDate()).isEqualTo(LocalDate.parse("2026-03-01"));
+    }
+
+    @Test
+    void aThemeNoteWithoutDatedEntriesTakesTheFrontMatterDate() {
+        ParsedNote note = MarkdownNoteParser.parse("themes/ngan-hang", "---\ndate: '2026-05-06'\n---\n#   \n### Tổng quan\n- Tín dụng tăng.\n");
+
+        assertThat(note.title()).isEqualTo("ngan-hang");
+        assertThat(note.noteDate()).isEqualTo(LocalDate.parse("2026-05-06"));
+        assertThat(note.sections()).extracting(NoteSection::date).containsOnlyNulls();
+    }
+
+    @Test
+    void aWikilinkWithABlankAliasShowsItsLastPathSegment() {
+        assertThat(MarkdownNoteParser.clean("[[invest/themes/ngan-hang| ]]")).isEqualTo("ngan-hang");
+    }
 }

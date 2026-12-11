@@ -117,6 +117,71 @@ class NotificationRulesTest {
                 .isEqualTo(NotificationEntity.BRIEF_JOB);
     }
 
+    @Test
+    void portfolioResearchNeedsBothIdsAndFallsBackForMissingNames() {
+        assertThat(NotificationRules.portfolioResearch(NotificationEntity.EMAIL, null, "IMP", PORTFOLIO, "Main", List.of("IMP"))).isEmpty();
+        assertThat(NotificationRules.portfolioResearch(NotificationEntity.EMAIL, SOURCE, "IMP", null, "Main", List.of("IMP"))).isEmpty();
+        NewRow row = NotificationRules.portfolioResearch(NotificationEntity.DOCUMENT, SOURCE, "  ", PORTFOLIO, " ", List.of("IMP"))
+                .orElseThrow();
+        assertThat(row.message()).isEqualTo("\"(untitled source)\" mentions IMP, held in a portfolio.");
+    }
+
+    @Test
+    void oneImportedEmailIsSingular() {
+        assertThat(NotificationRules.newResearch(null, 2)).isEmpty();
+        NewRow row = NotificationRules.newResearch(UUID.randomUUID(), 1).orElseThrow();
+        assertThat(row.title()).isEqualTo("1 new research email");
+        assertThat(row.message()).startsWith("Gmail sync imported 1 email from");
+    }
+
+    @Test
+    void aRiskWithoutAnInstrumentIsNotNotified() {
+        List<ImpactAssessmentCreatedEvent.Item> items = List.of(
+                item(null, "VN30", ImpactCategory.DIRECT_HOLDING, ImpactCategory.POTENTIAL_RISK, EvidenceStatus.SUPPORTED));
+        assertThat(NotificationRules.risks(new ImpactAssessmentCreatedEvent(UUID.randomUUID(), PORTFOLIO, "EMAIL", SOURCE, items), null, null))
+                .isEmpty();
+    }
+
+    @Test
+    void conflictsNeedAPortfolioAndAGeneratedBrief() {
+        UUID a = UUID.randomUUID();
+        UUID b = UUID.randomUUID();
+        List<BriefGeneratedEvent.Conflict> conflicts = List.of(new BriefGeneratedEvent.Conflict("IMP", true, List.of(a, b), List.of("SSI", "VND")));
+        assertThat(NotificationRules.conflicts(brief(BriefTrigger.SCHEDULED, BriefStatus.FAILED, conflicts), "Main")).isEmpty();
+        BriefGeneratedEvent general = new BriefGeneratedEvent(a, a, 1, null, BriefTrigger.SCHEDULED, BriefStatus.COMPLETED,
+                ResearchState.NEW_RESEARCH, Instant.parse("2026-11-01T01:00:00Z"), LocalDate.of(2026, 11, 1), conflicts);
+        assertThat(NotificationRules.conflicts(general, "Main")).isEmpty();
+        assertThat(NotificationRules.conflicts(brief(BriefTrigger.SCHEDULED, BriefStatus.COMPLETED, conflicts), null).getFirst().message())
+                .isEqualTo("SSI, VND rate IMP differently (held in a portfolio). Compare both reports in the daily brief.");
+    }
+
+    @Test
+    void aGeneralBriefWithNothingNewIsLowPriority() {
+        UUID id = UUID.randomUUID();
+        BriefGeneratedEvent quiet = new BriefGeneratedEvent(id, id, 1, null, BriefTrigger.MANUAL, BriefStatus.COMPLETED,
+                ResearchState.NO_MATERIAL_RESEARCH, Instant.parse("2026-11-01T01:00:00Z"), LocalDate.of(2026, 11, 1), List.of());
+        NewRow row = NotificationRules.briefReady(quiet, null).orElseThrow();
+        assertThat(row.priority()).isEqualTo(NotificationPriority.LOW);
+        assertThat(row.message()).isEqualTo("General brief: no material new research in this period.");
+        assertThat(row.dedupKey()).isEqualTo("brief-ready:general:2026-11-01T01:00:00Z");
+        assertThat(NotificationRules.briefReady(brief(BriefTrigger.SCHEDULED, BriefStatus.COMPLETED, List.of()), "Main").orElseThrow().message())
+                .isEqualTo("Brief for Main.");
+    }
+
+    @Test
+    void failureTextsOmitAMissingErrorCode() {
+        UUID account = UUID.randomUUID();
+        assertThat(NotificationRules.syncFailed(account, List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()), false, null)
+                .orElseThrow().message()).isEqualTo("The last 3 Gmail syncs failed. New research is not being imported.");
+        NewRow workflow = NotificationRules.workflowFailed(UUID.randomUUID(), UUID.randomUUID(), "DOWNLOAD", null, "IMP Q3").orElseThrow();
+        assertThat(workflow.title()).isEqualTo("Processing failed: IMP Q3");
+        assertThat(workflow.message()).isEqualTo("The DOWNLOAD step failed. Open the job to see the details and retry.");
+        assertThat(NotificationRules.workflowFailed(null, UUID.randomUUID(), "INDEX", null, null)).isEmpty();
+        assertThat(NotificationRules.workflowFailed(UUID.randomUUID(), null, "INDEX", null, null)).isEmpty();
+        assertThat(NotificationRules.briefJobFailed(UUID.randomUUID(), null, "2026-11-01", null).orElseThrow().message())
+                .isEqualTo("Brief generation failed. Retry it from the Automation Center.");
+    }
+
     private static ImpactAssessmentCreatedEvent.Item item(UUID instrument, String symbol, ImpactCategory deterministic, ImpactCategory category,
                                                           EvidenceStatus status) {
         return new ImpactAssessmentCreatedEvent.Item(instrument, symbol, deterministic, category, status);

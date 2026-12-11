@@ -223,4 +223,59 @@ class GoogleClientsTest {
         google.verify(getRequestedFor(urlPathEqualTo("/gmail/v1/users/me/messages/m9"))
                 .withQueryParam("metadataHeaders", equalTo("Authentication-Results")));
     }
+
+    @Test
+    void missingOrUndecodableRawMessagesAreInvalidResponses() {
+        google.stubFor(get(urlPathEqualTo("/gmail/v1/users/me/messages/empty")).willReturn(okJson("{\"id\":\"empty\"}")));
+        google.stubFor(get(urlPathEqualTo("/gmail/v1/users/me/messages/bad")).willReturn(okJson("{\"id\":\"bad\",\"raw\":\"%%%\"}")));
+        google.stubFor(get(urlPathEqualTo("/gmail/v1/users/me/messages/gone")).willReturn(aResponse().withStatus(404)));
+
+        assertThatThrownBy(() -> gmail.raw(tokens, "empty"))
+                .isInstanceOfSatisfying(GoogleApiException.class, e -> assertThat(e.code()).isEqualTo("INVALID_RESPONSE"));
+        assertThatThrownBy(() -> gmail.raw(tokens, "bad")).hasMessage("Gmail returned an undecodable raw message");
+        assertThatThrownBy(() -> gmail.raw(tokens, "gone")).isInstanceOf(GoogleExceptions.MessageNotFoundException.class);
+    }
+
+    @Test
+    void permanentErrorsAreClassifiedWithoutEchoingGoogleText() {
+        google.stubFor(get("/gmail/v1/users/me/profile").willReturn(aResponse().withStatus(401)));
+        assertThatThrownBy(() -> gmail.profile(tokens))
+                .isInstanceOfSatisfying(GoogleApiException.class, e -> assertThat(e.code()).isEqualTo("UNAUTHORIZED"));
+        assertThat(tokenRequests).as("one forced refresh, then give up").containsExactly(false, true);
+
+        google.stubFor(get(urlPathEqualTo("/gmail/v1/users/me/messages/denied")).willReturn(aResponse().withStatus(403)
+                .withHeader("Content-Type", "application/json").withBody("{\"error\":{\"errors\":[{\"reason\":\"insufficientPermissions\"}]}}")));
+        assertThatThrownBy(() -> gmail.raw(tokens, "denied")).hasMessage("Gmail denied access (status 403, insufficientPermissions)");
+
+        google.stubFor(get(urlPathEqualTo("/gmail/v1/users/me/messages/odd")).willReturn(aResponse().withStatus(403)
+                .withHeader("Content-Type", "application/json").withBody("{\"error\":\"<script>alert(1)</script>\"}")));
+        assertThatThrownBy(() -> gmail.raw(tokens, "odd")).hasMessage("Gmail denied access (status 403)");
+
+        google.stubFor(get(urlPathEqualTo("/gmail/v1/users/me/messages/teapot")).willReturn(aResponse().withStatus(418)));
+        assertThatThrownBy(() -> gmail.raw(tokens, "teapot"))
+                .isInstanceOfSatisfying(GoogleApiException.class, e -> assertThat(e.code()).isEqualTo("GMAIL_ERROR"));
+    }
+
+    @Test
+    void persistentRateLimitsGiveUpAsTransient() {
+        google.stubFor(get(urlPathEqualTo("/gmail/v1/users/me/messages/busy")).willReturn(aResponse().withStatus(429)));
+
+        assertThatThrownBy(() -> gmail.raw(tokens, "busy"))
+                .isInstanceOfSatisfying(GoogleTransientException.class, e -> assertThat(e.code()).isEqualTo("RATE_LIMITED"));
+        google.verify(3, getRequestedFor(urlPathEqualTo("/gmail/v1/users/me/messages/busy")));
+    }
+
+    @Test
+    void metadataWithoutOptionalFieldsHasNulls() {
+        google.stubFor(get(urlPathEqualTo("/gmail/v1/users/me/messages/bare")).willReturn(okJson("""
+                {"id":"bare","historyId":"not-a-number","threadId":null}""")));
+
+        var metadata = gmail.metadata(tokens, "bare");
+
+        assertThat(metadata.threadId()).isNull();
+        assertThat(metadata.historyId()).isNull();
+        assertThat(metadata.internalDate()).isNull();
+        assertThat(metadata.headers()).isEmpty();
+        assertThat(metadata.hasLabel("INBOX")).isFalse();
+    }
 }

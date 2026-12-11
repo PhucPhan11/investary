@@ -193,4 +193,151 @@ describe('ResearchAssistant', () => {
 
     expect(el.querySelector('.turn [role="alert"]')!.textContent).toContain('No chat model is configured.');
   });
+  function renderWith(s: KnowledgeStatus | null, portfolios: Portfolio[] | null) {
+    const fixture = TestBed.createComponent(ResearchAssistant);
+    fixture.detectChanges();
+    const statusRequest = http.expectOne('/api/v1/knowledge/status');
+    if (s) statusRequest.flush(s);
+    else statusRequest.flush({}, { status: 500, statusText: 'Error' });
+    const portfolioRequest = http.expectOne('/api/v1/portfolios');
+    if (portfolios) portfolioRequest.flush(portfolios);
+    else portfolioRequest.flush({}, { status: 500, statusText: 'Error' });
+    fixture.detectChanges();
+    return { fixture, el: fixture.nativeElement as HTMLElement };
+  }
+
+  async function setField(fixture: { nativeElement: HTMLElement; detectChanges(): void; whenStable(): Promise<unknown> }, name: string, value: string) {
+    await fixture.whenStable();
+    const input = fixture.nativeElement.querySelector(`[name="${name}"]`) as HTMLInputElement;
+    input.value = value;
+    input.dispatchEvent(new Event(input.tagName === 'SELECT' ? 'change' : 'input'));
+    fixture.detectChanges();
+  }
+
+  it('summarises every knowledge base state and which provider is missing', () => {
+    const { el } = renderWith(
+      { ...status, embedding: { ...status.embedding, available: false }, sources: { PENDING: 0, PROCESSING: 0, INDEXED: 1, FAILED: 2, SKIPPED: 3 }, staleSources: 4, untrackedSources: 5, searchableSources: 1 },
+      [],
+    );
+    const text = el.textContent ?? '';
+    expect(text).toContain('not configured (embeddings and chat)');
+    expect(text).toContain('1 searchable source (');
+    expect(text).toContain('2 failed');
+    expect(text).toContain('3 skipped');
+    expect(text).toContain('4 need reindexing');
+    expect(text).toContain('5 not tracked yet');
+    expect(text).not.toContain('waiting to be indexed');
+  });
+
+  it('names only the missing provider and hides the notice when both are configured', () => {
+    expect(renderWith({ ...status, embedding: { ...status.embedding, available: false }, chat: { ...status.chat, available: true } }, []).el.textContent)
+      .toContain('not configured (embeddings).');
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ imports: [ResearchAssistant], providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
+    http = TestBed.inject(HttpTestingController);
+    expect(renderWith({ ...status, chat: { ...status.chat, available: true } }, []).el.textContent).not.toContain('not configured');
+  });
+
+  it('shows status and portfolio load errors, and asks for a portfolio when none exists', async () => {
+    const { fixture, el } = renderWith(null, null);
+    expect(el.querySelector('.alert--error')?.textContent).toContain('knowledge base status');
+    switchToPortfolioMode(el);
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Could not load portfolios');
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ imports: [ResearchAssistant], providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
+    http = TestBed.inject(HttpTestingController);
+    const empty = renderWith(status, []);
+    switchToPortfolioMode(empty.el);
+    empty.fixture.detectChanges();
+    expect(empty.el.querySelector('a[href="/portfolios"]')).not.toBeNull();
+  });
+
+  it('sends the chosen filters, describes them on the turn and clears them', async () => {
+    const { fixture, el } = renderWith(status, []);
+    await setField(fixture, 'question', 'ab');
+    expect(el.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
+
+    await setField(fixture, 'question', 'Rủi ro của SCS?');
+    await setField(fixture, 'ticker', 'SCS');
+    await setField(fixture, 'brokerage', 'TCBS');
+    await setField(fixture, 'sourceType', 'NOTE');
+    await setField(fixture, 'from', '2026-01-01');
+    await setField(fixture, 'to', '2026-10-31');
+    el.querySelector('form')!.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+    expect(el.querySelector<HTMLButtonElement>('button[type="submit"]')!.textContent).toContain('Asking');
+    const request = http.expectOne('/api/v1/research/ask');
+    expect(request.request.body).toEqual({ question: 'Rủi ro của SCS?', ticker: 'SCS', brokerage: 'TCBS', sourceType: 'NOTE', from: '2026-01-01', to: '2026-10-31' });
+    expect(el.querySelector('.turn__question')!.textContent).toContain('ticker SCS · TCBS · your notes · from 2026-01-01 · to 2026-10-31');
+    request.flush({ ...answer, citations: [], coverageGaps: [], warnings: [], newestEvidenceDate: null });
+    fixture.detectChanges();
+    expect(el.textContent).toContain('This answer cites no sources');
+    expect(el.textContent).not.toContain('Newest evidence');
+
+    [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Clear filters')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect((el.querySelector('[name="ticker"]') as HTMLInputElement).value).toBe('');
+
+    for (const [type, text] of [['DOCUMENT', 'PDF reports'], ['EMAIL', 'emails']]) {
+      await setField(fixture, 'sourceType', type);
+      await setField(fixture, 'question', `Câu hỏi ${type}`);
+      (el.querySelector('textarea') as HTMLTextAreaElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true }));
+      http.expectOne('/api/v1/research/ask').flush(answer);
+      fixture.detectChanges();
+      expect([...el.querySelectorAll('.turn__question')].at(-1)!.textContent).toContain(text);
+    }
+  });
+
+  it('shows the date basis of PDF and note citations and switches the source panel between turns', async () => {
+    const { fixture, el } = renderWith(status, []);
+    const pdf = { ...answer.citations[0], label: 'S1', sourceType: 'DOCUMENT' as const, sourceId: 'd1', dateBasis: 'PUBLISHED', location: 'trang 3' };
+    const note = { ...answer.citations[0], label: 'S2', sourceType: 'NOTE' as const, sourceId: 'n1', dateBasis: 'NOTE_ENTRY', location: null, publisher: null };
+    const links = () => [...el.querySelectorAll('.link-button')] as HTMLButtonElement[];
+    links()[0].click();
+    http.expectOne('/api/v1/research/ask').flush({ ...answer, answer: 'Một [S1] hai [S2].', citations: [pdf, note] });
+    fixture.detectChanges();
+    const meta = [...el.querySelectorAll('.source__meta')].map((m) => m.textContent ?? '');
+    expect(meta[0]).toContain('Published');
+    expect(meta[0]).toContain('trang 3');
+    expect(meta[1]).toContain('Note entry');
+    expect(el.querySelector('.source__title[href="/notes/n1"]')).not.toBeNull();
+
+    await setField(fixture, 'question', 'Câu hỏi thứ hai');
+    el.querySelector('form')!.dispatchEvent(new Event('submit'));
+    http.expectOne('/api/v1/research/ask').flush(answer);
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.source').length).toBe(1);
+
+    (el.querySelectorAll('.turn')[0].querySelector('button.cite') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.source').length).toBe(2);
+    expect(el.querySelector('.turn--selected .turn__question')!.textContent).toContain('What is TCBS recommending');
+  });
+
+  it('labels a portfolio answer with the chosen portfolio name when the backend omits it and reports errors', async () => {
+    const { fixture, el } = renderWith(status, [portfolio('p1', 'Dài hạn'), portfolio('p2', 'Lướt sóng')]);
+    switchToPortfolioMode(el);
+    fixture.detectChanges();
+    await setField(fixture, 'portfolioId', 'p2');
+    await setField(fixture, 'question', 'Danh mục có rủi ro gì?');
+    el.querySelector('form')!.dispatchEvent(new Event('submit'));
+    const failed = http.expectOne('/api/v1/intelligence/ask');
+    expect(failed.request.body.portfolioId).toBe('p2');
+    failed.flush({ detail: 'Portfolio not found' }, { status: 404, statusText: 'Not Found' });
+    fixture.detectChanges();
+    expect(el.querySelector('.turn [role="alert"]')).not.toBeNull();
+
+    await setField(fixture, 'question', 'Lần nữa?');
+    el.querySelector('form')!.dispatchEvent(new Event('submit'));
+    http.expectOne('/api/v1/intelligence/ask').flush({
+      portfolioId: 'p2', portfolioName: '', portfolioFacts: 'Danh mục: Lướt sóng', focusSymbols: [], answer: 'Không đủ dữ liệu.', evidenceStatus: 'INSUFFICIENT',
+      citations: [], retrievedSourceIds: [], warnings: [], newestEvidenceDate: null, model: null, disclaimer: 'Không phải lời khuyên.',
+    });
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Portfolio: Lướt sóng');
+    expect(el.textContent).toContain('Insufficient evidence');
+  });
 });

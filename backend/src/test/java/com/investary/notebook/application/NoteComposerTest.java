@@ -129,6 +129,99 @@ class NoteComposerTest {
         assertThat(NotePrompts.groups(evidence.groups())).isEqualTo("G1: S1 (TCBS, 2026-10-20)\nG2: S2 (SSI, 2026-10-25)\n");
     }
 
+    @Test
+    void anEmptyNoteHasNoContentAndIsInsufficient() {
+        for (NoteKind kind : NoteKind.values()) {
+            Composition result = NoteComposer.empty(kind, "SCS", evidence);
+            assertThat(result.status()).isEqualTo(EvidenceStatus.INSUFFICIENT);
+            assertThat(result.limitations()).containsExactly("Chỉ dùng 2 trong 3 nguồn phù hợp.");
+            assertThat(result.citedLabels()).isEmpty();
+        }
+        assertThat(NoteComposer.empty(NoteKind.SUMMARY, null, evidence).content()).isEqualTo(new SummaryContent(List.of()));
+        assertThat(NoteComposer.empty(NoteKind.FAQ, null, evidence).content()).isEqualTo(new FaqContent(List.of()));
+        assertThat(NoteComposer.empty(NoteKind.TIMELINE, "SCS", evidence).content())
+                .isEqualTo(new ViewsContent("SCS", List.of(), List.of(), List.of()));
+    }
+
+    @Test
+    void summariesAndFaqsAreCapped() {
+        StringBuilder points = new StringBuilder("{\"points\": [\"\", ");
+        StringBuilder faq = new StringBuilder("{\"items\": [{\"question\": \" [S1] \", \"answer\": \"x [S1]\"}, ");
+        for (int i = 0; i < 10; i++) {
+            points.append(i == 0 ? "" : ", ").append("\"TCBS khuyến nghị Mua [S1].\"");
+            faq.append(i == 0 ? "" : ", ").append("{\"question\": \"Câu ").append(i).append("?\", \"answer\": \"TCBS khuyến nghị Mua [S1].\"}");
+        }
+
+        Composition summary = NoteComposer.compose(NoteKind.SUMMARY, null, node(points.append("]}").toString()), evidence, Map.of());
+        Composition questions = NoteComposer.compose(NoteKind.FAQ, null, node(faq.append("]}").toString()), evidence, Map.of());
+
+        assertThat(((SummaryContent) summary.content()).points()).hasSize(NoteComposer.MAX_POINTS);
+        assertThat(summary.status()).isEqualTo(EvidenceStatus.SUPPORTED);
+        assertThat(((FaqContent) questions.content()).items()).hasSize(NoteComposer.MAX_FAQ)
+                .allSatisfy(item -> assertThat(item.question()).startsWith("Câu "));
+    }
+
+    @Test
+    void faqQuestionsPhrasedAsTradingInstructionsAreDropped() {
+        Composition result = NoteComposer.compose(NoteKind.FAQ, null, node("""
+                {"items": [{"question": "Có nên mua thêm SCS không?", "answer": "TCBS khuyến nghị Mua [S1]."}]}"""), evidence, Map.of());
+
+        assertThat(((FaqContent) result.content()).items()).isEmpty();
+        assertThat(result.limitations()).anyMatch(l -> l.startsWith("Câu hỏi gợi ý: đã bỏ một câu hỏi"));
+        assertThat(result.status()).isEqualTo(EvidenceStatus.INSUFFICIENT);
+    }
+
+    @Test
+    void consensusShowsStoredRatingsWithoutAViewSortedByBrokerageThenNewest() {
+        SourceState note = new SourceState(KnowledgeSourceType.NOTE, UUID.randomUUID(), UUID.randomUUID(), "SCS", null, null, null, null,
+                Instant.parse("2026-10-26T00:00:00Z"), "SCS", List.of("SCS"), "INDEXED", "sha-note");
+        SourceState undatedEmail = new SourceState(KnowledgeSourceType.EMAIL, UUID.randomUUID(), UUID.randomUUID(), "Bản tin", "SSI", null,
+                null, Instant.parse("2026-10-22T02:00:00Z"), Instant.parse("2026-10-26T00:00:00Z"), "SCS", List.of("SCS"), "INDEXED", "sha-x");
+        NoteEvidence three = new NoteEvidence(
+                List.of(labeled("S1", tcbs, "TCBS khuyến nghị Mua."), labeled("S2", ssi, "SSI khuyến nghị Bán."),
+                        labeled("S3", note, "Ghi chú: theo dõi SCS."), labeled("S4", undatedEmail, "Bản tin cũ.")),
+                List.of(new SourceGroup("G1", tcbs, List.of("S1")), new SourceGroup("G2", ssi, List.of("S2")),
+                        new SourceGroup("G3", note, List.of("S3")), new SourceGroup("G4", undatedEmail, List.of("S4"))),
+                List.of());
+        StringBuilder agreements = new StringBuilder();
+        for (int i = 0; i < 6; i++) {
+            agreements.append(i == 0 ? "" : ", ").append("{\"text\": \"Hai nguồn cùng theo dõi SCS [S1, S2].\"}");
+        }
+
+        Composition result = NoteComposer.compose(NoteKind.CONSENSUS, "SCS", node("""
+                {"views": [{"group": "G3", "view": "Bạn ghi chú theo dõi SCS [S3]."},
+                           {"group": "G1", "view": "TCBS khuyến nghị Mua [S1]."}],
+                 "agreements": [%s],
+                 "disagreements": ["Nên bán SCS [S1]."]}""".formatted(agreements)),
+                three, Map.of(ssi.sourceId(), new Rating("Bán", "Bảng khuyến nghị"), undatedEmail.sourceId(), new Rating("Nắm giữ", "Mục 2")));
+
+        ViewsContent content = (ViewsContent) result.content();
+        // G2 and G4 have no view but a stored rating; SSI's newer email comes first; the note (no brokerage) sorts last.
+        assertThat(content.sources()).extracting(NoteComposer.SourceEntry::group).containsExactly("G2", "G4", "G1", "G3");
+        assertThat(content.sources().get(0).view()).isNull();
+        assertThat(content.sources().get(1).dateBasis()).isEqualTo("EMAIL_SENT");
+        assertThat(content.sources().get(3).view().labels()).containsExactly("S3");
+        assertThat(content.agreements()).hasSize(NoteComposer.MAX_COMPARISONS);
+        assertThat(content.disagreements()).as("a trading instruction is dropped").isEmpty();
+        assertThat(result.status()).isEqualTo(EvidenceStatus.PARTIAL);
+    }
+
+    @Test
+    void timelineHasNoComparisonsAndTheDateBasisFallsBackToTheImport() {
+        SourceState imported = new SourceState(KnowledgeSourceType.DOCUMENT, UUID.randomUUID(), UUID.randomUUID(), "Không ngày", null, null,
+                "PUBLISHED", null, Instant.parse("2026-10-26T00:00:00Z"), "SCS", List.of("SCS"), "INDEXED", "sha-i");
+        NoteEvidence one = new NoteEvidence(List.of(labeled("S1", imported, "SCS báo cáo.")),
+                List.of(new SourceGroup("G1", imported, List.of("S1"))), List.of());
+
+        Composition result = NoteComposer.compose(NoteKind.TIMELINE, "SCS", node("""
+                {"views": [{"group": "G1", "view": "Nguồn nói về SCS [S1]."}], "agreements": ["x [S1]"]}"""), one, Map.of());
+
+        ViewsContent content = (ViewsContent) result.content();
+        assertThat(content.agreements()).isEmpty();
+        assertThat(content.sources().getFirst().dateBasis()).isEqualTo("IMPORTED");
+        assertThat(NoteComposer.dateBasis(tcbs)).isEqualTo("PUBLISHED");
+    }
+
     private JsonNode node(String value) {
         return json.readTree(value);
     }

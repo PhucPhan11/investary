@@ -102,6 +102,70 @@ class ContentAnalyzerTest {
         assertThat(plain.blocks()).anyMatch(b -> "VN-Index:".equals(b.lead()));
     }
 
+    @Test
+    void htmlHeadingLevelsDependOnTagNumberingAndBoldness() {
+        String longBold = "<p><b>" + "Rất dài ".repeat(20) + "</b></p>";
+        AnalyzedContent html = analyzer.analyzeHtml("""
+                <h3>Cổ phiếu ngân hàng</h3>
+                <h4>2. Doanh nghiệp</h4>
+                <p><a href="https://example.com/x"><b>Chỉ là liên kết đậm</b></a></p>
+                <p><strong>Một tiêu đề đậm</strong></p>
+                %s
+                <p><b>Nhãn quá dài cho phần dẫn đầu của đoạn văn bản này, vượt sáu mươi ký tự</b> nội dung</p>
+                """.formatted(longBold));
+
+        assertThat(html.blocks()).extracting(ContentBlock::headingLevel).containsExactly(2, 1, 0, 2, 0, 0);
+        assertThat(html.blocks().get(0).section()).as("a sub heading without a top heading").isEqualTo("Cổ phiếu ngân hàng");
+        assertThat(html.blocks().get(2).section()).isEqualTo("2. Doanh nghiệp");
+        assertThat(html.blocks().get(5).lead()).as("a lead longer than 60 characters is not a lead").isNull();
+    }
+
+    @Test
+    void containerTextOutsideNestedBlocksIsKept() {
+        AnalyzedContent html = analyzer.analyzeHtml("<div>Lời chào đầu thư<p>Đoạn bên trong</p></div>");
+
+        assertThat(html.blocks()).extracting(ContentBlock::text).containsExactly("Lời chào đầu thư", "Đoạn bên trong");
+    }
+
+    @Test
+    void linksWithoutAHostAreDroppedAndLongLabelsAreTruncated() {
+        String label = "Báo cáo ".repeat(60);
+        AnalyzedContent html = analyzer.analyzeHtml("""
+                <p><a href="https:///no-host">Không có máy chủ</a></p>
+                <p><a href="https://exa mple.com/bad">URI lỗi</a></p>
+                <p><a href=" https://Research.Example.com/a.pdf ">%s</a></p>
+                <p><a href="https://Research.Example.com/a.pdf">Nhãn sau thì bỏ qua</a></p>
+                """.formatted(label));
+
+        assertThat(html.links()).hasSize(1);
+        ExtractedLink link = html.links().getFirst();
+        assertThat(link.host()).isEqualTo("research.example.com");
+        assertThat(link.displayText()).hasSize(300);
+    }
+
+    @Test
+    void plainTextHeadingsLeadsAndUrlPunctuation() {
+        AnalyzedContent plain = analyzer.analyzePlainText("""
+                THỊ TRƯỜNG HÔM NAY
+
+                ĐÂY LÀ MỘT DÒNG IN HOA RẤT DÀI VƯỢT QUÁ TÁM MƯƀI KÝ TỰ NÊN KHÔNG ĐƯỢC COI LÀ TIÊU ĐỀ CỦA BẢN TIN NÀY ĐÂU NHÉ
+
+                Dòng một
+                Dòng hai: https://example.com/a.pdf?x=1;!
+
+                12345
+
+
+                II) Kết luận
+                """);
+
+        assertThat(plain.blocks()).extracting(ContentBlock::headingLevel).containsExactly(2, 0, 0, 0, 1);
+        assertThat(plain.blocks().get(2).lead()).as("only a first-line label is a lead").isNull();
+        assertThat(plain.links()).extracting(ExtractedLink::targetUrl).containsExactly("https://example.com/a.pdf?x=1");
+        assertThat(plain.links().getFirst().displayText()).isEqualTo("Dòng hai");
+        assertThat(plain.blocks().get(4).section()).isEqualTo("II) Kết luận");
+    }
+
     private ExtractedLink link(String text) {
         return content.links().stream().filter(l -> text.equals(l.displayText())).findFirst().orElseThrow();
     }
