@@ -119,9 +119,15 @@ read the code.
     cited file before you edit or claim anything. Code, this file and `ArchitectureTest` win over the graph.
   - INFERRED and AMBIGUOUS edges are hints, not facts. Never cite them as a dependency or as a rule.
   - The corpus is the repository only. Never point graphify at library PDFs, EML storage or `infrastructure/.env`.
-- **Refresh** after structural changes (a new module, package or phase, or a large refactor):
-  - Run `/graphify . --update` in Claude Code. It re-extracts only changed files; docs need a model.
-  - Or run `graphify update .`, which covers code only and needs no model.
+- **Refresh:**
+  - Code refreshes automatically in Claude Code: the Stop hook in `.claude/settings.json` runs
+    `scripts/refresh-code-map.mjs`, which starts `graphify update .` in the background when HEAD, the uncommitted diff
+    or the untracked files under `backend/src`, `frontend/src` or `scripts` changed since its last run (log:
+    `.graphify_hook.log` in `graphify-out/`). Commit the refreshed map with the code.
+  - By hand: `node scripts/refresh-code-map.mjs --wait` (or `graphify update .`), code only, no model.
+  - Doc concepts need a model: after doc or phase changes run `/graphify . --update` in Claude Code.
+  - New communities get hub names; `graphify label . --missing-only` names them with a model (optional).
+  - `node scripts/check-harness.mjs` warns (never fails) when `graph.json` is older than the code.
   - Commit only the report, `graph.json`, `graph.html` and `.graphify_labels.json`. The cache, manifest,
     cost log and the interpreter and root paths are machine-local and git-ignored.
 
@@ -142,6 +148,7 @@ Windows note: the default `JAVA_HOME` on this machine is JDK 17. Set JDK 21 firs
 | Frontend coverage | `cd frontend && npm run test:coverage` (report in `frontend/coverage/`) |
 | Frontend build | `cd frontend && npm run build` |
 | Harness checks | `node scripts/check-harness.mjs` |
+| Refresh the code map (code only) | `node scripts/refresh-code-map.mjs --wait` |
 | Back up data (DB + PDFs + EMLs + notes) | `node scripts/backup-data.mjs` (archive in the git-ignored `data/backups`, never committed) |
 | Copy personal notes into data/notes | `node scripts/import-notes.mjs <vault-folder> --yes` (then **Sync notes** in the UI) |
 | Restore data on another device | `node scripts/restore-data.mjs <archive> --yes` (backend stopped; replaces DB and files) |

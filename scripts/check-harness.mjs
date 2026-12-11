@@ -10,6 +10,7 @@
 //   3. docs drift        paths and npm scripts named in agent docs exist; IntelliJ run configs point at real paths
 //   4. failure memory    every docs/failures/*.md has "## Prevention" and "## Detection" sections
 //   5. ignored sources   no file under backend/src or frontend/src is ignored by git
+//   6. code map          warns (never fails) when graphify-out/graph.json is older than the code
 
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -26,7 +27,9 @@ const AGENT_DOCS = ['AGENTS.md', 'CLAUDE.md', 'backend/CLAUDE.md', 'frontend/CLA
 const SOURCE_ROOTS = ['backend/src/main/java/com/investary', 'backend/src/test/java/com/investary', 'frontend/src/app'];
 
 const problems = [];
+const warnings = [];
 const fail = (check, message) => problems.push(`[${check}] ${message}`);
+const warn = (check, message) => warnings.push(`[${check}] ${message}`);
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 
 function checkSensitiveFiles() {
@@ -184,12 +187,36 @@ function checkIgnoredSources() {
   }
 }
 
+/** Warning only: AGENTS.md asks for a refresh after structural changes, and the Stop hook refreshes code in Claude Code. */
+function checkCodeMap() {
+  const refresh = 'refresh with "node scripts/refresh-code-map.mjs --wait" (code) or "/graphify . --update" (code and docs)';
+  if (!existsSync(join(ROOT, 'graphify-out/graph.json'))) {
+    warn('code-map', `graphify-out/graph.json is missing; ${refresh}`);
+    return;
+  }
+  const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
+  const lastCommit = (...paths) => Number(git('log', '-1', '--format=%ct', '--', ...paths) || 0);
+  const codeCommitted = lastCommit('backend/src', 'frontend/src');
+  const mapCommitted = lastCommit('graphify-out/graph.json');
+  const mapUncommitted = git('status', '--porcelain', '--', 'graphify-out/graph.json') !== '';
+  if (codeCommitted > mapCommitted && !mapUncommitted) {
+    const commits = git('rev-list', '--count', `${git('log', '-1', '--format=%H', '--', 'graphify-out/graph.json') || 'HEAD'}..HEAD`,
+      '--', 'backend/src', 'frontend/src');
+    warn('code-map', `graphify-out/graph.json is older than the code (${commits} code commit(s) since its last refresh); ${refresh}`);
+  }
+}
+
 const update = process.argv.includes('--update-migrations');
 checkSensitiveFiles();
 checkMigrations(update);
 checkDocsDrift();
 checkFailureMemory();
 checkIgnoredSources();
+checkCodeMap();
+
+for (const warning of warnings) {
+  console.warn(`Warning: ${warning}`);
+}
 
 if (problems.length > 0) {
   console.error(`Harness check failed (${problems.length} problem${problems.length === 1 ? '' : 's'}):`);
@@ -198,4 +225,4 @@ if (problems.length > 0) {
   }
   process.exit(1);
 }
-console.log('Harness check passed: sensitive files, migrations, docs drift, failure memory, ignored sources.');
+console.log('Harness check passed: sensitive files, migrations, docs drift, failure memory, ignored sources, code map.');

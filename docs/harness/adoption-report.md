@@ -81,3 +81,17 @@ framework pitfalls found during Phase 1–2 existed only in session transcripts.
   `ArchitectureTest`. INFERRED edges are hints. The corpus is the repository only, never library PDFs or emails.
 - **How agents learn it:** "Code map (graphify)" section in `AGENTS.md`, one line in `CLAUDE.md`, a bullet in
   the README "Working with AI coding agents" section.
+
+## Addendum 2026-12-11: automatic code map refresh
+
+- **What:** a Claude Code Stop hook (`.claude/settings.json`) runs `scripts/refresh-code-map.mjs` at the end of each
+  turn. It fingerprints HEAD, the uncommitted diff and the untracked files under `backend/src`, `frontend/src` and
+  `scripts`; when that changed since the last successful refresh, it starts `graphify update .` (code only, no model)
+  in the background and returns at once. A lock file stops overlapping runs; state, lock and log are git-ignored
+  `graphify-out/.graphify_*` files. The script always exits 0, so it can never fail a turn.
+- **Why:** the map went stale between explicit refreshes (87 files changed after the 2026-12-10 refresh). A rebuild
+  takes about a minute even with nothing to do, so the hook must not block.
+- **Detection:** `check-harness.mjs` check 6 warns, without failing, when the last commit to `backend/src` or
+  `frontend/src` is newer than the last commit to `graphify-out/graph.json`.
+- **Not covered:** doc concepts (still `/graphify . --update`, which needs a model), commits made outside Claude
+  Code, and community names for new communities (hub names until `graphify label`).

@@ -726,11 +726,13 @@ instead of rediscovering them:
 - **`docs/failures/`:** failure memory. Real problems from earlier phases, each with Prevention and Detection.
 - **`graphify-out/`:** a committed code map (knowledge graph) of the repository. Agents read
   `GRAPH_REPORT.md` or run `graphify query "<question>"` to navigate, then verify in the source. Usage, the
-  staleness rules and the refresh steps are in the "Code map (graphify)" section of `AGENTS.md`.
+  staleness rules and the refresh steps are in the "Code map (graphify)" section of `AGENTS.md`. In Claude Code a
+  Stop hook refreshes the code part in the background after code changes (`scripts/refresh-code-map.mjs`).
 - **Checks:**
   - `ArchitectureTest` (part of `./mvnw verify`) enforces the module dependency direction.
   - `node scripts/check-harness.mjs` blocks committed real emails/PDFs/`.env`, edits to applied Flyway
-    migrations, stale paths or npm scripts in the agent docs, and incomplete failure notes.
+    migrations, stale paths or npm scripts in the agent docs, and incomplete failure notes. It warns (without
+    failing) when the graphify code map is older than the code.
   - After adding a migration, record it with `node scripts/check-harness.mjs --update-migrations`.
 
 Details: `docs/harness/adoption-report.md`.

@@ -47,5 +47,7 @@ graphify-out/cost.json
 graphify-out/.graphify_*
 !graphify-out/.graphify_labels.json
 graphify-out/*-graph.json
+# Dated backups graphify writes before replacing the curated graph.
+graphify-out/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/
 **/graphify-out/
 !/graphify-out/
