@@ -183,6 +183,10 @@ function checkIgnoredSources() {
   const ignored = execFileSync('git', ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--', 'backend/src', 'frontend/src'],
     { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean);
   for (const file of ignored) {
+    if (file.endsWith('.stackdump')) {
+      fail('ignored-sources', `${file}: Git Bash crash dump; remove with "node scripts/clean-stackdumps.mjs"`);
+      continue;
+    }
     fail('ignored-sources', `${file}: source file is ignored by .gitignore and would never be committed`);
   }
 }

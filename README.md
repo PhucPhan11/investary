@@ -727,7 +727,9 @@ instead of rediscovering them:
 - **`graphify-out/`:** a committed code map (knowledge graph) of the repository. Agents read
   `GRAPH_REPORT.md` or run `graphify query "<question>"` to navigate, then verify in the source. Usage, the
   staleness rules and the refresh steps are in the "Code map (graphify)" section of `AGENTS.md`. In Claude Code a
-  Stop hook refreshes the code part in the background after code changes (`scripts/refresh-code-map.mjs`).
+  Stop hook refreshes the code part in the background after code changes (`scripts/refresh-code-map.mjs`); the
+  doc update and community labels run in the `graphify-updater` subagent on Haiku (`.claude/agents/`). The same
+  hook removes Git Bash crash dumps (`*.stackdump`) with `scripts/clean-stackdumps.mjs`.
 - **Checks:**
   - `ArchitectureTest` (part of `./mvnw verify`) enforces the module dependency direction.
   - `node scripts/check-harness.mjs` blocks committed real emails/PDFs/`.env`, edits to applied Flyway

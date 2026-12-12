@@ -7,6 +7,11 @@
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/scripts/refresh-code-map.mjs\"",
             "timeout": 60
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/clean-stackdumps.mjs\"",
+            "timeout": 30
           }
         ]
       }

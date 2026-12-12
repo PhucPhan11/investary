@@ -125,7 +125,9 @@ read the code.
     or the untracked files under `backend/src`, `frontend/src` or `scripts` changed since its last run (log:
     `.graphify_hook.log` in `graphify-out/`). Commit the refreshed map with the code.
   - By hand: `node scripts/refresh-code-map.mjs --wait` (or `graphify update .`), code only, no model.
-  - Doc concepts need a model: after doc or phase changes run `/graphify . --update` in Claude Code.
+  - Doc concepts need a model: after doc or phase changes run `/graphify . --update` in Claude Code. There, hand it
+    to the `graphify-updater` subagent (`.claude/agents/graphify-updater.md`, Haiku) to keep the main model's
+    tokens for planning.
   - New communities get hub names; `graphify label . --missing-only` names them with a model (optional).
   - `node scripts/check-harness.mjs` warns (never fails) when `graph.json` is older than the code.
   - Commit only the report, `graph.json`, `graph.html` and `.graphify_labels.json`. The cache, manifest,
@@ -152,6 +154,7 @@ Windows note: the default `JAVA_HOME` on this machine is JDK 17. Set JDK 21 firs
 | Back up data (DB + PDFs + EMLs + notes) | `node scripts/backup-data.mjs` (archive in the git-ignored `data/backups`, never committed) |
 | Copy personal notes into data/notes | `node scripts/import-notes.mjs <vault-folder> --yes` (then **Sync notes** in the UI) |
 | Restore data on another device | `node scripts/restore-data.mjs <archive> --yes` (backend stopped; replaces DB and files) |
+| Remove Git Bash crash dumps (`*.stackdump`) | `node scripts/clean-stackdumps.mjs` (`--dry-run` to list; also run by the Stop hook) |
 
 - Always use `./mvnw`, never `mvn`. The installed Maven mirrors to an unreachable corporate Nexus.
 - Do not use `npx`; NVM blocks it here. Use `npm run …` or `node node_modules/.bin/…`.
@@ -295,3 +298,4 @@ Windows note: the default `JAVA_HOME` on this machine is JDK 17. Set JDK 21 firs
 - Shell heredocs dropping Java regex escapes → `docs/failures/0011-shell-heredoc-drops-java-escapes.md`
 - Angular specs that mutate plain objects do not re-render → `docs/failures/0012-angular-spec-plain-object-mutation.md`
 - Translated `ng-container` messages losing the space between them → `docs/failures/0013-angular-i18n-lost-space.md`
+- Git Bash crash dumps (`bash.exe.stackdump`) failing the harness → `docs/failures/0014-git-bash-stackdump.md`
