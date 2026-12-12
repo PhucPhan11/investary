@@ -63,6 +63,22 @@ class LocalOnlyRequestFilterTest {
     }
 
     @Test
+    void protectsTheReindexMaintenanceEndpoint() throws Exception {
+        MockHttpServletRequest crossSite = request("POST", "/api/v1/knowledge/reindex");
+        crossSite.addHeader("Origin", "https://evil.example");
+        assertThat(run(crossSite).getStatus()).isEqualTo(403);
+
+        MockHttpServletRequest sameOrigin = request("POST", "/api/v1/knowledge/reindex");
+        sameOrigin.addHeader("Origin", "http://localhost:4200");
+        assertThat(run(sameOrigin).getStatus()).isEqualTo(200);
+
+        // Reading the index status stays public (not under /reindex).
+        MockHttpServletRequest status = request("GET", "/api/v1/knowledge/status");
+        status.setRemoteAddr("192.168.1.20");
+        assertThat(run(status).getStatus()).isEqualTo(200);
+    }
+
+    @Test
     void leavesOtherEndpointsAlone() throws Exception {
         MockHttpServletRequest other = request("GET", "/api/v1/emails");
         other.setRemoteAddr("192.168.1.20");

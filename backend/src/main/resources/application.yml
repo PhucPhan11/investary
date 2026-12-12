@@ -49,6 +49,9 @@ spring:
           keep-alive: ${INVESTARY_OLLAMA_KEEP_ALIVE:30m}
 
 server:
+  # The app has no authentication: listen on loopback only, so the API is not reachable from the local network.
+  # Set 0.0.0.0 to reach it from another device — only if you understand there is no auth (see README).
+  address: ${INVESTARY_SERVER_ADDRESS:127.0.0.1}
   tomcat:
     # Let Tomcat read oversized uploads fully so the client receives a clean 413 response.
     max-swallow-size: ${INVESTARY_MAX_REQUEST_SIZE:52MB}
@@ -263,9 +266,18 @@ investary:
 
 management:
   endpoints:
+    # Only the health endpoint, and no /actuator discovery index.
+    access:
+      default: none
     web:
+      discovery:
+        enabled: false
       exposure:
         include: health
+  endpoint:
+    health:
+      access: read-only
+      show-details: never
 
 logging:
   structured:

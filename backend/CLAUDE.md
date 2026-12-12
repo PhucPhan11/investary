@@ -72,6 +72,17 @@ Older examples on the web will not compile here. Use:
 - Intelligence tests: `IntelligenceTestData` for unit tests; `IntelligenceIntegrationTest` indexes the
   synthetic corpus and scripts the model from the prompt's `<holding>` / `<source>` elements.
 
+## Security defaults
+
+- No authentication (single-user, local). The server binds to loopback by default
+  (`server.address`, `INVESTARY_SERVER_ADDRESS`); never change that default to all-interfaces.
+- Credential, personal and expensive-maintenance endpoints are local-only via `LocalOnlyRequestFilter.PROTECTED_PREFIXES`
+  (Gmail integrations, automation, notifications, brief jobs, notes, allocations rescan, knowledge reindex). Add any
+  new credential-bearing or costly state-changing endpoint to that set.
+- `common.config.SecurityHeadersFilter` adds nosniff / anti-framing / referrer headers to every `/api/**` response; the
+  email HTML preview is excluded from anti-framing because it renders in a sandboxed iframe with its own CSP.
+- Actuator exposes only `/health` (no discovery index, no details). Keep it that way.
+
 ## List views
 
 - Build list pages with batched lookups (one query per lookup per page), never a per-row service call. In particular

@@ -296,7 +296,7 @@ DocumentUploadedEvent (any origin) -> research AllocationService.extract(documen
   -> AllocationReportParser (pure): title -> date, split (labels and/or headline, must agree and add up to 100%),
      stance and summary verbatim, VN-Index line, chart ranges matched to week labels by x-centre
   -> Parsed: AllocationStore.replace (one row per document + history points) · Unparsed / not a report: row removed
-POST /api/v1/allocations/rescan (local-only)   every library document again
+POST /api/v1/allocations/rescan (local-only)   every library document again (like POST /knowledge/reindex)
 GET  /api/v1/allocations?brokerage=            latest report + weeks: REPORT (own report) wins over CHART (newest
                                                report whose chart covers the week); chartDiffers when they disagree
 Angular /allocation, Dashboard card            labelled as the brokerage's opinion, each week linked to its PDF
@@ -427,7 +427,11 @@ src/app/
 ## Security posture
 
 - Single-user and local only. There is no authentication, so the backend must not be reachable from
-  untrusted networks. Docker publishes PostgreSQL on `127.0.0.1` only.
+  untrusted networks. It binds to loopback (`server.address`, default `127.0.0.1`, env `INVESTARY_SERVER_ADDRESS`)
+  so it is not on the local network by default; Docker publishes PostgreSQL on `127.0.0.1` only. Every `/api/**`
+  response carries `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and anti-framing headers
+  (`SecurityHeadersFilter`), except the email HTML preview, which frames itself. Actuator exposes only `/health`
+  (no discovery index, no details).
 - **Files:** uploaded files are stored under server-generated names outside the source tree. Storage
   keys are validated against strict patterns, must resolve inside the root, and are never exposed.
 - **Email HTML** is untrusted: it is sanitized server-side, served with a strict CSP, rendered only in a

@@ -51,8 +51,10 @@ Personal, AI-ready investment research assistant.
   them, always labelled as your notes, never as brokerage research. Each dated entry keeps its own date.
   See [docs/phase-6-milestone-3.md](docs/phase-6-milestone-3.md).
 
-> ⚠️ **Local, single-user only.** There is **no authentication or authorization**. Never expose the
-> backend (port 8080) or the database to a network you do not fully control.
+> ⚠️ **Local, single-user only.** There is **no authentication or authorization**. The backend binds to
+> loopback (`127.0.0.1`) by default, so it is reachable only from this machine; credential and personal
+> endpoints add a further local-only check. Never expose the backend (port 8080) or the database to a network
+> you do not fully control — set `INVESTARY_SERVER_ADDRESS=0.0.0.0` only if you understand there is no auth.
 
 ---
 
@@ -214,6 +216,7 @@ Backend settings live in `backend/src/main/resources/application.yml` (productio
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
+| `INVESTARY_SERVER_ADDRESS` | `127.0.0.1` | Network interface the backend listens on; loopback only by default (there is no auth). Set `0.0.0.0` to reach it from another device |
 | `INVESTARY_DB_URL` | `jdbc:postgresql://localhost:5432/investary` | JDBC URL |
 | `INVESTARY_DB_USERNAME` | `investary` | DB user |
 | `INVESTARY_DB_PASSWORD` | — (dev profile falls back to `POSTGRES_PASSWORD` from `.env`) | DB password |
@@ -804,7 +807,7 @@ Upload fields: `file` (required), `brokerageCompany` (≤200), `reportType` (`MA
 | `GET` | `/api/v1/knowledge/status` | models, index version, counts, stale/untracked sources |
 | `POST` | `/api/v1/knowledge/index/documents/{id}` · `/index/emails/{id}` · `/index/notes/{id}` | `202` job (index, retry or reindex) · `404` |
 | `GET` | `/api/v1/knowledge/documents/{id}` · `/emails/{id}` · `/notes/{id}` · `/jobs/{id}` | index state (`NOT_INDEXED` if untracked) |
-| `POST` | `/api/v1/knowledge/reindex` with `scope` = `ALL`, `FAILED`, `STALE` or `MISSING` | `202 {queued}` |
+| `POST` | `/api/v1/knowledge/reindex` with `scope` = `ALL`, `FAILED`, `STALE` or `MISSING` | `202 {queued}` (local-only) |
 | `POST` | `/api/v1/research/search` | hybrid search: `{query, ticker, brokerage, sourceType, from, to, maxResults}` (`sourceType` `DOCUMENT`, `EMAIL` or `NOTE`); when the embedding model is missing or failing it answers keyword-only with `mode: LEXICAL_ONLY` instead of an error |
 | `POST` | `/api/v1/research/ask` | `{question, …same filters}` → answer, `evidenceStatus`, citations, gaps, warnings |
 

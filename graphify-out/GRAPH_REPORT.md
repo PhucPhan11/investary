@@ -1,26 +1,26 @@
 # Graph Report - investary  (2026-12-12)
 
 ## Corpus Check
-- 741 files · ~321,387 words
+- 744 files · ~322,485 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 26 file(s) not represented in the graph (top: .xml 11, (none) 6, .properties 3)
 
 ## Summary
-- 7703 nodes · 26647 edges · 268 communities (196 shown, 72 thin omitted)
-- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 2785 edges (avg confidence: 0.85)
+- 7737 nodes · 26716 edges · 247 communities (186 shown, 61 thin omitted)
+- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 2788 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4756810d`
+- Built from commit: `14e69d99`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- org.springframework.test.web.servlet.MockMvc
-- JobType
+- AutomationControllersTest.java
+- EvidenceResolver.java
 - Portfolio & Instrument API Client
 - list
-- errorMessage
+- notebook-detail.ts
 - DecisionService.java
 - GmailAccountStore
 - DecisionJournalIntegrationTest.java
@@ -28,29 +28,29 @@
 - @angular/core
 - Source Rules Backend
 - org.junit.jupiter.api.Test
-- EmlParser.java
+- inputstream
 - Journal Frontend & API Client
-- .addSources
+- org.springframework.web.bind.annotation.ResponseStatus
 - Intelligence & Knowledge API Client
-- org.springframework.web.bind.annotation.GetMapping
+- .complete
 - BriefJobProcessorTest.java
-- org.springframework.web.bind.annotation.PostMapping
+- org.springframework.web.bind.annotation.GetMapping
 - ErrorCode Catalogue
-- intelligence.model.ts
+- portfolio-dashboard.spec.ts
 - tools.jackson.databind.JsonNode
 - assertthat
 - investary-data.mjs
-- tools.jackson.databind.json.JsonMapper
-- .value
+- DocumentService
+- GmailSyncService
 - ResearchMatcher
 - .parse
 - Brief Frontend & API Client
 - WorkflowStore
 - .snapshot
-- NotebookService
-- .complete
+- NotebookDetail
+- GmailConnectionService
 - Decision Evidence
-- DecisionController.java
+- org.springframework.boot.context.properties.ConfigurationProperties
 - EmailApiService
 - NotificationTriggers.java
 - ApiException
@@ -58,7 +58,7 @@
 - BriefJobView
 - AllocationService
 - Decision Transaction Links
-- org.springframework.stereotype.Component
+- AutomationSettings
 - DecisionService
 - .parse
 - NoteComposerTest.java
@@ -70,24 +70,25 @@
 - Frontend Package Manifest
 - RestrictedAddressDnsResolver
 - SourceLink
-- Source Message Queries
-- InvestaryApplication.java
+- EmailQueryService
+- FakeAiConfiguration
 - Decision Revisions & Status
-- .search
+- ChatGatewayTest.java
+- uuid
 - Local File Store
 - EmlParser
 - GmailAccountStore
 - Gmail Sync Integration Test
 - GmailSyncRunStore
-- PortfolioService
+- org.junit.jupiter.api.BeforeEach
 - BriefIntegrationTest
 - ImpactAssessmentServiceTest
 - .normalize
-- dashboard.spec.ts
-- AiSettings
-- notification-api.service.ts
+- DownloadJob
+- AiUsageService
+- NotificationBell
 - GoogleOAuthClient
-- .build
+- ResearchWorkflowIntegrationTest
 - Email Content Analyzer
 - HoldingCalculator Replay
 - RuntimeSettings
@@ -101,15 +102,14 @@
 - .generate
 - .neutralise
 - KnowledgeBaseIntegrationTest
-- InstrumentServiceTest.java
+- RestrictedAddressDnsResolverTest
 - OAuthStateStore
-- org.springframework.web.bind.annotation.ResponseStatus
+- InstrumentView
 - ResearchAvailabilityService
-- AutomationCenterIntegrationTest
 - VaultNoteKind
-- .validate
+- ContentAnalyzerTest
 - NotificationType
-- ResearchWorkflowIntegrationTest
+- GoogleApiException
 - check-harness.mjs
 - NoteQueue
 - Architecture ADRs 0001-0008
@@ -118,7 +118,7 @@
 - DecisionAction
 - Gmail OAuth Design (ADR 0009)
 - .snapshot
-- BriefJobQueue
+- BriefStore
 - DecisionQueryService
 - Report Downloader Errors
 - Application Config A
@@ -129,25 +129,25 @@
 - EmailControllerTest
 - org.springframework.web.bind.annotation.PostMapping
 - KnowledgeProperties
-- ResearchAssistantServiceTest
-- EmailQueryService
+- .search
+- ResearchAvailabilityService
 - Application Config B
-- SourceLoader
+- SourceText
 - AllocationViews
 - InvestorQueryService
 - WorkflowJobProcessorTest
 - WorkflowStore
-- DecisionType
+- DecisionService
 - Phase 2-4 Design Docs
-- ChatGateway
-- PageResponse
+- AiPurpose
+- PortfolioQueryService
 - BriefPeriods
 - Application Config C
 - Application Config D
-- RuntimeSettingsTest
+- health
 - Docker Compose Postgres
 - AutomationJobQueue
-- .upload
+- Document
 - note-list.ts
 - AllocationReportParserTest
 - FakeEmbeddingModel
@@ -161,7 +161,7 @@
 - KnowledgeSourceStatus
 - .ask
 - SourceState
-- Instrument
+- ReindexScope
 - Research Workflow Design (ADR 0010)
 - refresh-code-map.mjs
 - Source Attachments
@@ -172,14 +172,13 @@
 - Application Config F
 - Library & Accounting ADRs
 - Settings & Notifications Design (ADR 0012)
-- PortfolioSnapshot
-- InstrumentPrice
+- .extract
 - .isAvailable
-- Document
+- LinkCategory
 - ADR 0016 Research notebooks as a read-only notebook module
-- RecommendationService
+- portfolio-list.spec.ts
+- VaultSyncServiceTest.java
 - .generate
-- Portfolio
 - Application Config G
 - map
 - research
@@ -193,15 +192,12 @@
 - Failure Memory & Change Rules
 - Application Config J
 - Flyway Upgrade Test
-- recommendation-page.spec.ts
+- recommendation-page.ts
 - DocumentUploadedEvent
-- DocumentService
 - KnowledgeController
 - import-notes.mjs
-- SystemHealthTest.java
-- EmlParser.java
+- ResearchWorkflowIntegrationTest.java
 - Notebook Configuration
-- org.springframework.test.context.DynamicPropertyRegistry
 - AllocationIntegrationTest
 - ImpactCategory
 - 2026-10-24 (Thứ Sáu)
@@ -217,28 +213,20 @@
 - not-a-ticker.md
 - AiConcurrencyLimits
 - HybridSearchService
-- org.springframework.transaction.annotation.Transactional
+- NoteKind
 - .process
-- DocumentControllerTest
-- JobDetailPage
+- errorMessage
 - Angular Workspace Config (4)
-- PortfolioTransaction
-- EmailInbox
 - org.junit.jupiter.params.ParameterizedTest
 - WorkflowPoliciesTest
 - Angular Workspace Config (5)
 - Angular Workspace Config (6)
-- AiSettings
-- EmlParserTest
 - LocalOnlyRequestFilterTest
-- PortfolioIntegrationTest
 - ResearchItem
 - test
-- .importEml
 - Import & Gmail Flow Docs
 - AI Usage UI
 - Email Import Panel UI
-- NotificationEntity
 - graphify-updater.md
 - Application Config L
 - Toolchain Failure Notes
@@ -246,15 +234,9 @@
 - Angular i18n Locales
 - .detect
 - KnowledgeChunkStore
-- .isPdf
-- ResearchController
 - 0014 — Git Bash crash dumps (`bash.exe.stackdump`) in source folders
-- PdfTextExtractor.java
+- PDFTextStripper
 - .review
-- .best
-- scripts
-- Phase 6 / Milestone 3 — Personal notes
-- Research Assistant Template
 - Automation & Notification Rules
 - Brand Mark
 - Community 213
@@ -264,15 +246,11 @@
 - Failure Memory Index (2)
 - AI & Knowledge Base Rules
 - Community 216
-- HtmlSanitizer.java
 - Community 217
 - Community 219
 - README Overview (2)
 - README Overview (3)
 - Failure Memory Index (3)
-- NoteStatus
-- RecommendationController.java
-- intelligence
 - LanguageDetector
 - TextCleaner
 - EmbeddingDimensionMismatchException.java
@@ -293,8 +271,8 @@
 ## Surprising Connections (you probably didn't know these)
 - `Consequences` --references--> `Unparsed`  [INFERRED]
   docs/adr/0018-brokerage-allocation-reports.md → backend/src/main/java/com/investary/research/allocation/AllocationReportParser.java
-- `Detection` --references--> `EmbeddingServiceTest`  [INFERRED]
-  docs/failures/0015-n-plus-one-job-history.md → backend/src/test/java/com/investary/knowledge/embedding/EmbeddingServiceTest.java
+- `Context` --references--> `LocalOnlyRequestFilter`  [INFERRED]
+  docs/adr/0020-local-binding-and-security-headers.md → backend/src/main/java/com/investary/automation/api/LocalOnlyRequestFilter.java
 - `Rules` --references--> `LocalOnlyRequestFilter`  [INFERRED]
   docs/phase-6-milestone-3.md → backend/src/main/java/com/investary/automation/api/LocalOnlyRequestFilter.java
 - `Decision` --references--> `Unparsed`  [INFERRED]
@@ -322,351 +300,367 @@
 - **Cited Answer Rendering with Citation Buttons and Sources Aside** — frontend_src_app_features_assistant_research_assistant_citation_sources_panel, frontend_src_app_features_briefs_brief_detail_brief_citations_panel, frontend_src_app_features_assistant_research_assistant_template, frontend_src_app_features_briefs_brief_detail_template [INFERRED 0.85]
 - **Automation Center Pages** — frontend_src_app_features_automation_automation_overview_template, frontend_src_app_features_automation_source_rules_template, frontend_src_app_features_automation_job_history_template, frontend_src_app_features_automation_job_detail_template, frontend_src_app_features_automation_automation_settings_template, frontend_src_app_features_automation_ai_usage_template [INFERRED 0.95]
 
-## Communities (268 total, 72 thin omitted)
+## Communities (247 total, 61 thin omitted)
 
-### Community 0 - "org.springframework.test.web.servlet.MockMvc"
-Cohesion: 0.15
-Nodes (4): DecisionControllerTest, KnowledgeControllerTest, ResearchControllerTest, RecommendationControllerTest
+### Community 0 - "AutomationControllersTest.java"
+Cohesion: 0.06
+Nodes (14): AutomationExceptions, BroadSourceRuleException, DuplicateSourceRuleException, GmailNotConnectedException, InvalidSourceRuleException, SourceRuleNotFoundException, SyncInProgressException, SyncRunNotFoundException (+6 more)
 
-### Community 1 - "JobType"
-Cohesion: 0.17
-Nodes (4): AssessStage, StageHandler, StageResult, Handler
+### Community 1 - "EvidenceResolver.java"
+Cohesion: 0.07
+Nodes (9): Authorization, TokenUnreadableException, SettingsExceptions, SettingsConflictException, UnknownSettingsSectionException, EmailNotFoundException, EvidenceSourceNotFoundException, ChunkLookupService (+1 more)
 
 ### Community 2 - "Portfolio & Instrument API Client"
-Cohesion: 0.04
-Nodes (40): INSTRUMENT_API, InstrumentApiService, INVESTOR_API, InvestorApiService, PORTFOLIO_API, PortfolioApiService, TransactionLink, Allocation (+32 more)
+Cohesion: 0.03
+Nodes (87): INSTRUMENT_API, InstrumentApiService, INVESTOR_API, InvestorApiService, PORTFOLIO_API, PortfolioApiService, DECISION_TYPE_LABELS, DECISION_TYPES (+79 more)
 
 ### Community 3 - "list"
-Cohesion: 0.05
-Nodes (12): NotificationPriority, HIGH, LOW, NORMAL, EmailSourceRuleRepository, SourceAttachmentRepository, InvestorGoalRepository, InvestorProfileRepository (+4 more)
+Cohesion: 0.09
+Nodes (3): ImpactAssessmentItemRepository, DownloadJobRepository, ResearchItemRepository
 
-### Community 4 - "errorMessage"
-Cohesion: 0.04
-Nodes (32): errorMessage(), clean(), NotebookApiService, NOTEBOOKS_API, url(), AskResult, FaqContent, Note (+24 more)
-
-### Community 5 - "DecisionService.java"
+### Community 4 - "notebook-detail.ts"
 Cohesion: 0.07
-Nodes (10): JournalExceptions, DecisionConflictException, DuplicateEvidenceException, DuplicateTransactionLinkException, EvidenceNotFoundException, FieldLockedException, InvalidDecisionException, InvalidTransactionLinkException (+2 more)
-
-### Community 6 - "GmailAccountStore"
-Cohesion: 0.10
-Nodes (6): SyncTrigger, MANUAL, SCHEDULED, GmailAccountStore, AccountRow, GmailSyncServiceTest
+Nodes (25): clean(), NotebookApiService, NOTEBOOKS_API, url(), AskResult, FaqContent, Note, NotebookMessage (+17 more)
 
 ### Community 7 - "DecisionJournalIntegrationTest.java"
-Cohesion: 0.12
-Nodes (3): AutomationJobQueueTest, EmailIngestionIntegrationTest, TestDatabase
+Cohesion: 0.08
+Nodes (16): UploadDocumentCommand, ReportType, ETF_RESEARCH, INDUSTRY_ANALYSIS, MACROECONOMIC, MARKET_OVERVIEW, OTHER, STOCK_ANALYSIS (+8 more)
 
 ### Community 8 - "Frontend App Shell & Automation API"
 Cohesion: 0.03
-Nodes (64): AUTOMATION_API, AutomationCenterApiService, GMAIL_API, GmailApiService, JOBS_API, SourceRuleApiService, SOURCES_API, WorkflowApiService (+56 more)
+Nodes (64): AUTOMATION_API, AutomationCenterApiService, GMAIL_API, GmailApiService, JOBS_API, SOURCES_API, WorkflowApiService, WORKFLOWS_API (+56 more)
 
 ### Community 9 - "@angular/core"
-Cohesion: 0.04
-Nodes (83): ADR-0018, RFC-9457, appConfig, routes, flatten(), DocumentApiService, DOCUMENTS_API, EMAILS_API (+75 more)
+Cohesion: 0.03
+Nodes (71): ADR-0018, RFC-9457, dependencies, @angular/common@^22.2.0, @angular/core@^22.2.0, @angular/forms@^22.2.0, @angular/platform-browser@^22.2.0, @angular/router@^22.2.0 (+63 more)
 
 ### Community 10 - "Source Rules Backend"
 Cohesion: 0.06
 Nodes (14): SourceRuleController, SourceRuleRequest, RuleMatcher, SenderVerifier, SourceRuleService, Normalized, SourceRuleCommand, SourceRuleView (+6 more)
 
 ### Community 11 - "org.junit.jupiter.api.Test"
-Cohesion: 0.06
-Nodes (7): ArchitectureTest, Dependency, AutomationControllersTest, GmailQueryValidatorTest, ContentAnalyzerTest, BriefValidatorTest, ResearchItemExtractorTest
-
-### Community 12 - "EmlParser.java"
-Cohesion: 0.06
-Nodes (4): StorageException, TestPdfs, TestEmails, TestResearchPdfs
+Cohesion: 0.04
+Nodes (14): DocumentNotFoundException, CitationValidator, Result, Excerpts, ArchitectureTest, Dependency, AutomationControllersTest, GmailQueryValidatorTest (+6 more)
 
 ### Community 13 - "Journal Frontend & API Client"
 Cohesion: 0.04
-Nodes (47): DECISION_API, JournalApiService, DECISION_STATUSES, DECISION_TYPE_LABELS, DECISION_TYPES, DecisionAction, DecisionContent, DecisionDetail (+39 more)
+Nodes (43): DECISION_API, JournalApiService, DECISION_STATUSES, DecisionAction, DecisionContent, DecisionDetail, DecisionEvidence, DecisionFilters (+35 more)
+
+### Community 14 - "org.springframework.web.bind.annotation.ResponseStatus"
+Cohesion: 0.10
+Nodes (6): NotebookController, AddSourcesRequest, CreateRequest, NoteRequest, SourceFilter, UpdateRequest
 
 ### Community 15 - "Intelligence & Knowledge API Client"
-Cohesion: 0.05
-Nodes (27): clean(), KNOWLEDGE_API, KnowledgeApiService, RESEARCH_API, ResearchApiService, segment(), AssistantAnswer, Citation (+19 more)
+Cohesion: 0.04
+Nodes (50): clean(), INTELLIGENCE_API, IntelligenceApiService, clean(), KNOWLEDGE_API, KnowledgeApiService, RESEARCH_API, ResearchApiService (+42 more)
 
-### Community 16 - "org.springframework.web.bind.annotation.GetMapping"
-Cohesion: 0.08
-Nodes (12): WorkflowController, EmailController, EmailDeletionService, Original, EmailViews, Attachment, EmailDetail, EmailSummary (+4 more)
+### Community 16 - ".complete"
+Cohesion: 0.12
+Nodes (3): Profile, Tokens, GmailConnectionServiceTest
 
 ### Community 17 - "BriefJobProcessorTest.java"
 Cohesion: 0.05
-Nodes (39): Draft, RetryLater, TypeReference<List<Limitation>>, BriefCitation, BriefListItem, BriefSourceRef, BriefView, RevisionRef (+31 more)
+Nodes (36): NotificationPriority, HIGH, LOW, NORMAL, Hashing, Period, BriefListItem, BriefAiStatus (+28 more)
 
-### Community 18 - "org.springframework.web.bind.annotation.PostMapping"
-Cohesion: 0.08
-Nodes (6): GmailIntegrationController, ConnectResponse, SyncStarted, DocumentController, DocumentResponse, UploadMetadataRequest
+### Community 18 - "org.springframework.web.bind.annotation.GetMapping"
+Cohesion: 0.06
+Nodes (18): GmailIntegrationController, ConnectResponse, SyncStarted, NotificationController, WorkflowController, PageResponse, DocumentController, DocumentResponse (+10 more)
 
 ### Community 19 - "ErrorCode Catalogue"
 Cohesion: 0.03
 Nodes (67): ErrorCode, AI_NOT_CONFIGURED, AI_PROVIDER_ERROR, AI_TIMEOUT, ASSESSMENT_NOT_FOUND, AUTOMATION_JOB_NOT_FOUND, BRIEF_JOB_NOT_FOUND, BRIEF_NOT_FOUND (+59 more)
 
-### Community 20 - "intelligence.model.ts"
-Cohesion: 0.05
-Nodes (30): clean(), INTELLIGENCE_API, IntelligenceApiService, AiStatus, Assessment, AssessmentListItem, EvidenceReference, HoldingResearch (+22 more)
+### Community 20 - "portfolio-dashboard.spec.ts"
+Cohesion: 0.12
+Nodes (6): PortfolioDashboard, allocation, flushLoad(), portfolio, render(), renderFixture()
 
 ### Community 22 - "assertthat"
-Cohesion: 0.05
-Nodes (7): BroadSourceRuleException, GmailProperties, Authorization, TokenUnreadableException, SearchResult, IntelligenceTestData, TestKnowledgeProperties
+Cohesion: 0.04
+Nodes (17): BriefItemKind, AI_INTERPRETATION, PORTFOLIO_FACT, SOURCE_CLAIM, SYSTEM_NOTE, Relevance, DIRECT, MARKET (+9 more)
 
 ### Community 23 - "investary-data.mjs"
 Cohesion: 0.13
 Nodes (29): args, cfg, BACKEND_DIR, backup(), countFiles(), counts(), DATA_DIR, DEFAULT_BACKUP_DIR (+21 more)
 
-### Community 24 - "tools.jackson.databind.json.JsonMapper"
-Cohesion: 0.05
-Nodes (22): SettingsContributor, DuplicateDocumentException, MalformedEmailException, BriefGenerator, BriefJobProcessor, IndexVersion, DownloadRequestService, ResearchIngestionService (+14 more)
+### Community 24 - "DocumentService"
+Cohesion: 0.03
+Nodes (46): StorageException, DocumentService, ContentInfo, DuplicateDocumentException, UploadOrigin, EMAIL_ATTACHMENT, LIBRARY, LINKED_REPORT (+38 more)
 
-### Community 25 - ".value"
-Cohesion: 0.18
-Nodes (5): Money, PortfolioValuator, Row, Valuation, PortfolioValuatorTest
+### Community 25 - "GmailSyncService"
+Cohesion: 0.12
+Nodes (7): GmailSyncScheduler, GmailSyncService, AccountView, GmailStatusView, GmailMessageStore, GmailScheduleTest, GmailSyncServiceTest
 
 ### Community 26 - "ResearchMatcher"
-Cohesion: 0.13
-Nodes (9): IntelligenceProperties, ResearchMatcher, MatchKind, DIRECT, MARKET_CONTEXT, MENTION, ResearchFilters, InstrumentView (+1 more)
+Cohesion: 0.15
+Nodes (8): ResearchMatcher, MatchedEvidence, MatchKind, DIRECT, MARKET_CONTEXT, MENTION, ResearchFilters, ResearchMatcherTest
 
 ### Community 27 - ".parse"
 Cohesion: 0.13
-Nodes (3): MarkdownNoteParser, Builder, MarkdownNoteParserTest
+Nodes (5): MarkdownNoteParser, Builder, NoteSection, ParsedNote, MarkdownNoteParserTest
 
 ### Community 28 - "Brief Frontend & API Client"
-Cohesion: 0.04
-Nodes (34): BRIEF_API, BriefApiService, Brief, BriefAiStatus, BriefCitation, BriefFilters, BriefItem, BriefItemKind (+26 more)
+Cohesion: 0.05
+Nodes (33): BRIEF_API, BriefApiService, Brief, BriefAiStatus, BriefCitation, BriefFilters, BriefItem, BriefItemKind (+25 more)
 
 ### Community 29 - "WorkflowStore"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (5): WorkflowJobProcessor, WorkflowService, SourceRef, WorkflowStore, MatchRow
 
 ### Community 30 - ".snapshot"
-Cohesion: 0.16
-Nodes (11): Observation, PortfolioAnalysis, ResearchCoverage, PortfolioAnalysisService, HoldingResearch, PortfolioResearch, Mode, HYBRID (+3 more)
+Cohesion: 0.10
+Nodes (13): Observation, PortfolioAnalysis, ResearchCoverage, PortfolioAnalysisService, HoldingResearch, PortfolioResearch, ProfileView, Mode (+5 more)
 
-### Community 31 - "NotebookService"
-Cohesion: 0.12
-Nodes (8): UpdateRequest, NotebookProperties, Worker, NotebookService, Scope, NotebookViews, NotebookDetail, SourceView
-
-### Community 32 - ".complete"
+### Community 31 - "NotebookDetail"
 Cohesion: 0.08
-Nodes (10): GmailAccessTokens, Cached, ReconnectRequiredException, GmailConnectionService, Profile, GoogleOAuthClient, Tokens, TokenCipher (+2 more)
+Nodes (7): NotebookViews, NotebookDetail, NotebookSummary, SourceView, NotebookRow, SourceRow, NotebookServiceTest
+
+### Community 32 - "GmailConnectionService"
+Cohesion: 0.12
+Nodes (6): GmailAccessTokens, Cached, ReconnectRequiredException, GmailConnectionService, TokenCipher, TokenCipherTest
 
 ### Community 33 - "Decision Evidence"
 Cohesion: 0.06
-Nodes (14): DecisionViews, EvidenceView, DecisionEvidence, EvidenceKind, CITATION, DOCUMENT, EMAIL, IMPACT_ASSESSMENT (+6 more)
+Nodes (13): EvidenceView, DecisionEvidence, EvidenceKind, CITATION, DOCUMENT, EMAIL, IMPACT_ASSESSMENT, RESEARCH_ITEM (+5 more)
 
-### Community 34 - "DecisionController.java"
-Cohesion: 0.14
-Nodes (4): StorageProperties, PortfolioProperties, AllocationController, VaultProperties
+### Community 34 - "org.springframework.boot.context.properties.ConfigurationProperties"
+Cohesion: 0.19
+Nodes (6): DocumentStorageProperties, StorageProperties, IntelligenceProperties, AiLimitsProperties, PortfolioProperties, VaultProperties
 
 ### Community 35 - "EmailApiService"
-Cohesion: 0.06
-Nodes (13): EmailApiService, hiddenResearchItemCount(), LocalizedResearchItem, localizeResearchItems(), SourceTranslation, sourceTranslation(), recommendation, ResearchItem (+5 more)
+Cohesion: 0.05
+Nodes (9): EmailApiService, EmailDetail, EmailSummary, SourceLink, EmailDetail, email, indexed, EmailInbox (+1 more)
 
 ### Community 36 - "NotificationTriggers.java"
 Cohesion: 0.13
-Nodes (7): NotificationRules, NewRow, BriefGeneratedEvent, Conflict, ImpactAssessmentCreatedEvent, Item, NotificationRulesTest
+Nodes (6): NotificationRules, BriefGeneratedEvent, Conflict, ImpactAssessmentCreatedEvent, Item, NotificationRulesTest
 
 ### Community 37 - "ApiException"
 Cohesion: 0.03
-Nodes (47): AutomationExceptions, AutomationJobNotFoundException, DuplicateSourceRuleException, GmailNotConfiguredException, GmailNotConnectedException, InvalidSourceRuleException, JobNotRetryableException, NotificationNotFoundException (+39 more)
+Nodes (40): AutomationJobNotFoundException, JobNotRetryableException, NotificationNotFoundException, RetryLimitReachedException, WorkflowNotFoundException, ApiException, InvalidDocumentException, BriefExceptions (+32 more)
 
 ### Community 38 - "UploadPanel"
 Cohesion: 0.25
 Nodes (3): PDF Dropzone Upload with Progress, Upload Panel Template, UploadPanel
 
 ### Community 39 - "BriefJobView"
-Cohesion: 0.07
-Nodes (17): BriefController, GenerateRequest, BriefProperties, NoResearchMode, MINIMAL, SKIP, Schedule, Worker (+9 more)
+Cohesion: 0.06
+Nodes (20): BriefJobProcessor, Failure, BriefJobWorker, BriefProperties, Schedule, Worker, BriefScheduler, BriefSettings (+12 more)
 
 ### Community 40 - "AllocationService"
-Cohesion: 0.17
+Cohesion: 0.16
 Nodes (9): AllocationPageReader, HistoryPoint, AllocationStore, StoredRecommendation, AllocationService, Outcome, NOT_ALLOCATION, STORED (+1 more)
 
 ### Community 41 - "Decision Transaction Links"
-Cohesion: 0.08
-Nodes (8): LinkState, CHANGED, CURRENT, DELETED, TransactionLinkView, DecisionTransactionLink, DecisionTransactionLinkRepository, DecisionQueryServiceTest
+Cohesion: 0.10
+Nodes (3): DecisionTransactionLink, DecisionTransactionLinkRepository, DecisionQueryServiceTest
 
-### Community 42 - "org.springframework.stereotype.Component"
-Cohesion: 0.03
-Nodes (24): GmailSyncScheduler, AutomationJobWorker, GmailAccountStatus, CONNECTED, DISCONNECTED, RECONNECT_REQUIRED, SyncRunStatus, FAILED (+16 more)
+### Community 42 - "AutomationSettings"
+Cohesion: 0.11
+Nodes (9): AutomationOverviewService, AutomationSettings, AutomationJobWorker, WorkflowProperties, Worker, KnowledgeIndexWorker, DownloadJobWorker, Worker (+1 more)
 
-### Community 43 - "DecisionService"
-Cohesion: 0.12
-Nodes (4): TransitionCommand, DecisionService, DecisionDetail, InvestmentDecision
+### Community 44 - ".parse"
+Cohesion: 0.19
+Nodes (3): AllocationReportParser, Range, PageText
 
 ### Community 45 - "NoteComposerTest.java"
-Cohesion: 0.25
-Nodes (10): NoteComposer, Composition, FaqContent, FaqItem, Point, Rating, SourceEntry, State (+2 more)
+Cohesion: 0.23
+Nodes (9): NoteComposer, FaqContent, FaqItem, Point, Rating, SourceEntry, State, SummaryContent (+1 more)
 
 ### Community 46 - "Investor, Journal & Portfolio Templates"
 Cohesion: 0.07
 Nodes (30): Investor Goals Section (table + goal subform), Investor Profile Form (experience, risk, horizon, preferred instruments), Investor Profile Template, Decision Evidence Section (attach/remove, unavailable sources), Decision Revision History Section, Decision Lifecycle Actions (Edit/Amend/Finalize/Execute/Cancel), Linked Transactions Section (link/unlink, CHANGED/DELETED state), Snapshot at Finalization Section (+22 more)
 
 ### Community 47 - "Gmail API Client"
-Cohesion: 0.11
+Cohesion: 0.09
 Nodes (13): GmailApiClient, Header, HistoryPage, HistoryRecord, MessageMetadata, MessagePage, MessageRef, Target (+5 more)
 
 ### Community 48 - "ImpactAssessment"
 Cohesion: 0.05
-Nodes (33): ImpactAssessmentService, AssessmentTrigger, Created, Plan, SourceAssessment, Tier, DIRECT, MARKET (+25 more)
+Nodes (33): Plan, ImpactAssessmentService, AssessmentTrigger, Created, Plan, SourceAssessment, Tier, DIRECT (+25 more)
 
 ### Community 49 - "KnowledgeSourceType"
 Cohesion: 0.06
-Nodes (17): AssistantAnswer, Citation, KnowledgeSourceType, DOCUMENT, EMAIL, NOTE, StoredChunk, SourceRef (+9 more)
+Nodes (17): AssistantAnswer, Citation, KnowledgeSourceType, DOCUMENT, EMAIL, NOTE, SourceRef, NotebookExceptions (+9 more)
 
 ### Community 50 - "BriefEvidence"
-Cohesion: 0.13
-Nodes (16): BriefComposer, BriefConflicts, Rating, Stance, NEGATIVE, NEUTRAL, POSITIVE, View (+8 more)
+Cohesion: 0.14
+Nodes (15): BriefComposer, BriefConflicts, Rating, Stance, NEGATIVE, NEUTRAL, POSITIVE, View (+7 more)
 
 ### Community 51 - "Frontend Package Manifest"
-Cohesion: 0.06
-Nodes (43): dependencies, @angular/common@^22.2.0, @angular/compiler@^22.2.0, @angular/core@^22.2.0, @angular/forms@^22.2.0, @angular/platform-browser@^22.2.0, @angular/router@^22.2.0, rxjs@~7.8.0 (+35 more)
-
-### Community 52 - "RestrictedAddressDnsResolver"
-Cohesion: 0.08
-Nodes (6): BlockedAddressException, RestrictedAddressDnsResolver, RestrictedAddressDnsResolverTest, DnsResolver, DnsResolver, DnsResolver
+Cohesion: 0.07
+Nodes (36): @angular/compiler@^22.2.0, tslib@^2.3.0, devDependencies, @angular/build@^22.2.5, @angular/cli@^22.2.5, @angular/compiler-cli@^22.2.0, @angular/localize@^22.2.3, jsdom@^30.0.0 (+28 more)
 
 ### Community 53 - "SourceLink"
-Cohesion: 0.06
-Nodes (15): Download, DownloadJob, DownloadJobStatus, FAILED, PENDING, RUNNING, SUCCEEDED, LinkStatus (+7 more)
+Cohesion: 0.09
+Nodes (9): ReportDownloadedEvent, LinkStatus, DISCOVERED, DOWNLOADED, DOWNLOADING, FAILED, READY, SKIPPED (+1 more)
 
-### Community 54 - "Source Message Queries"
-Cohesion: 0.10
-Nodes (6): ParsingStatus, FAILED, PARSED, PARTIAL, SourceMessage, SourceMessageSpecifications
+### Community 54 - "EmailQueryService"
+Cohesion: 0.04
+Nodes (11): EmailController, EmailQueryService, Original, EmailViews, Attachment, EmailSummary, Sender, SourceMessage (+3 more)
+
+### Community 55 - "FakeAiConfiguration"
+Cohesion: 0.17
+Nodes (3): InvestaryApplication, FakeAiConfiguration, KnowledgeEvaluationTest
 
 ### Community 56 - "Decision Revisions & Status"
-Cohesion: 0.08
-Nodes (18): RevisionView, DecisionRevision, DecisionStatus, CANCELLED, DECIDED, DRAFT, EXECUTED, RevisionKind (+10 more)
+Cohesion: 0.07
+Nodes (19): RevisionView, DecisionRevision, DecisionStatus, CANCELLED, DECIDED, DRAFT, EXECUTED, RevisionKind (+11 more)
+
+### Community 57 - "ChatGatewayTest.java"
+Cohesion: 0.10
+Nodes (6): AiExceptions, AiNotConfiguredException, AiProviderException, AiTimeoutException, EmbeddingException, EmbeddingUnavailableException
 
 ### Community 59 - "Local File Store"
-Cohesion: 0.11
-Nodes (9): LocalFileStore, DocumentStorageProperties, LocalFileSystemDocumentStorage, EmailProperties, Storage, LocalFileSystemEmailStorage, LocalFileStoreTest, LocalFileSystemDocumentStorageTest (+1 more)
+Cohesion: 0.12
+Nodes (6): LocalFileStore, LocalFileSystemDocumentStorage, LocalFileSystemEmailStorage, LocalFileStoreTest, LocalFileSystemDocumentStorageTest, LocalFileSystemEmailStorageTest
 
 ### Community 60 - "EmlParser"
-Cohesion: 0.20
-Nodes (4): EmlParser, Bodies, Sender, ParsedAttachment
+Cohesion: 0.23
+Nodes (3): EmlParser, Bodies, Sender
 
 ### Community 61 - "GmailAccountStore"
-Cohesion: 0.17
-Nodes (9): GmailSyncRunner, LockLostException, Run, MessageOutcome, DUPLICATE, IMPORTED, NOT_IMPORTED, REJECTED (+1 more)
+Cohesion: 0.19
+Nodes (8): GmailSyncRunner, LockLostException, Run, MessageOutcome, DUPLICATE, IMPORTED, NOT_IMPORTED, REJECTED
 
 ### Community 63 - "GmailSyncRunStore"
-Cohesion: 0.08
-Nodes (13): GmailSyncService, AccountView, GmailStatusView, SyncRunView, SyncMode, INCREMENTAL, INITIAL, RECOVERY (+5 more)
+Cohesion: 0.13
+Nodes (11): SyncRunView, SyncMode, INCREMENTAL, INITIAL, RECOVERY, SyncTrigger, MANUAL, SCHEDULED (+3 more)
 
-### Community 64 - "PortfolioService"
-Cohesion: 0.11
-Nodes (10): PortfolioCommands, PortfolioCommand, PriceCommand, TransactionCommand, PortfolioService, TransactionType, BUY, OPENING_POSITION (+2 more)
+### Community 64 - "org.junit.jupiter.api.BeforeEach"
+Cohesion: 0.13
+Nodes (3): PortfolioCommand, SyntheticResearchCorpus, VaultIntegrationTest
+
+### Community 65 - "BriefIntegrationTest"
+Cohesion: 0.16
+Nodes (3): BriefIntegrationTest, ClockConfiguration, MutableClock
 
 ### Community 67 - ".normalize"
-Cohesion: 0.17
-Nodes (7): EmailContent, ContentBlock, EmailTextExtractor, BilingualMode, ALL, PRIMARY_ONLY, EmailTextExtractorTest
+Cohesion: 0.15
+Nodes (8): EmailContent, ContentBlock, EmailTextExtractor, BilingualMode, ALL, PRIMARY_ONLY, Email, EmailTextExtractorTest
 
-### Community 68 - "dashboard.spec.ts"
-Cohesion: 0.09
-Nodes (8): AllocationPage, Dashboard, DocumentDetail, DocumentLibrary, allocationOverview(), emptyAllocationOverview(), page(), researchDocument()
+### Community 68 - "DownloadJob"
+Cohesion: 0.11
+Nodes (7): Download, DownloadJob, DownloadJobStatus, FAILED, PENDING, RUNNING, SUCCEEDED
 
-### Community 69 - "AiSettings"
-Cohesion: 0.14
-Nodes (7): AiUsageReportService, Bucket, BucketBuilder, InvalidUsageRequestException, Limits, PurposeTotal, UsageView
+### Community 69 - "AiUsageService"
+Cohesion: 0.07
+Nodes (15): AiUsageReportService, Bucket, BucketBuilder, InvalidUsageRequestException, Limits, PurposeTotal, UsageView, AssessStage (+7 more)
 
-### Community 70 - "notification-api.service.ts"
-Cohesion: 0.06
-Nodes (17): ADR-0014, App, EmailsStub, NotificationApiService, notificationLink(), NOTIFICATIONS_API, alternateLanguageUrl(), Language (+9 more)
+### Community 70 - "NotificationBell"
+Cohesion: 0.11
+Nodes (5): NotificationApiService, AppNotification, NotificationType, NotificationList, NotificationBell
+
+### Community 71 - "GoogleOAuthClient"
+Cohesion: 0.11
+Nodes (5): GmailProperties, Sync, GoogleHttp, Response, GoogleOAuthClient
+
+### Community 72 - "ResearchWorkflowIntegrationTest"
+Cohesion: 0.10
+Nodes (3): ResearchWorkflowIntegrationTest, EmailIngestionIntegrationTest, Builder
 
 ### Community 73 - "Email Content Analyzer"
-Cohesion: 0.16
+Cohesion: 0.18
 Nodes (5): AnalyzedContent, ContentAnalyzer, MutableLink, State, ExtractedLink
 
 ### Community 74 - "HoldingCalculator Replay"
-Cohesion: 0.17
-Nodes (5): HoldingCalculator, Oversell, Position, Trade, HoldingCalculatorTest
+Cohesion: 0.09
+Nodes (14): HoldingCalculator, Oversell, Position, Trade, Money, PortfolioValuator, Row, PortfolioViews (+6 more)
 
 ### Community 75 - "RuntimeSettings"
-Cohesion: 0.14
-Nodes (7): AutomationCenterController, UpdateSettingsRequest, RuntimeSettings, Cached, FieldView, SectionView, InvalidSettingsException
+Cohesion: 0.09
+Nodes (10): AutomationCenterController, UpdateSettingsRequest, RuntimeSettings, Cached, FieldView, SectionView, InvalidSettingsException, SettingsStore (+2 more)
 
 ### Community 76 - ".overview"
-Cohesion: 0.15
-Nodes (4): InvalidPeriodException, Metrics, OverviewView, AutomationStatsStore
+Cohesion: 0.09
+Nodes (14): InvalidPeriodException, Metrics, OverviewView, SystemHealth, ComponentHealth, GmailFacts, State, DEGRADED (+6 more)
 
 ### Community 77 - "Runtime Settings (2)"
-Cohesion: 0.12
-Nodes (9): SettingField, SettingType, BOOLEAN, ENUM, INTEGER, TEXT, TIME, UUID (+1 more)
+Cohesion: 0.09
+Nodes (11): SettingField, SettingsContributor, SettingType, BOOLEAN, ENUM, INTEGER, TEXT, TIME (+3 more)
 
 ### Community 78 - "KnowledgeProperties"
-Cohesion: 0.12
-Nodes (13): AutomationOverviewService, EmbeddingService, Sleeper, KnowledgeIndexService, KnowledgeIndexWorker, KnowledgeProperties, Assistant, Chunking (+5 more)
+Cohesion: 0.09
+Nodes (13): ChatGateway, EmbeddingService, Sleeper, PdfTextExtractor, KnowledgeIndexService, IndexVersion, KnowledgeProperties, Assistant (+5 more)
 
 ### Community 79 - "PortfolioAssistantServiceTest.java"
-Cohesion: 0.08
-Nodes (17): ProfileRequest, ProfileCommand, ProfileView, ExperienceLevel, ADVANCED, BEGINNER, INTERMEDIATE, NONE (+9 more)
+Cohesion: 0.11
+Nodes (15): ProfileCommand, ExperienceLevel, ADVANCED, BEGINNER, INTERMEDIATE, NONE, InvestmentHorizon, LONG (+7 more)
 
 ### Community 80 - "Source Rules UI"
-Cohesion: 0.12
-Nodes (9): SourceRule, emptyDraft(), normalizeDomain(), ruleRequest(), SourceRules, RULE, splitList(), toRequest() (+1 more)
+Cohesion: 0.10
+Nodes (11): SourceRuleApiService, SourceRule, SourceRuleRequest, emptyDraft(), normalizeDomain(), ruleRequest(), SourceRules, RULE (+3 more)
+
+### Community 81 - "LocalOnlyRequestFilter"
+Cohesion: 0.13
+Nodes (8): LocalOnlyRequestFilter, SecurityHeadersFilter, ADR 0020 — Enforce the single-user threat model: loopback binding and security headers, Alternatives considered, Consequences, Context, Decision, Status
 
 ### Community 82 - "Report Downloader Tests"
-Cohesion: 0.20
-Nodes (3): DownloadProperties, Worker, ReportDownloaderTest
+Cohesion: 0.14
+Nodes (4): PdfSignatureValidator, DownloadProperties, PdfSignatureValidatorTest, ReportDownloaderTest
+
+### Community 83 - ".generate"
+Cohesion: 0.30
+Nodes (4): NoResearchMode, MINIMAL, SKIP, BriefGeneratorTest
 
 ### Community 84 - ".neutralise"
-Cohesion: 0.14
-Nodes (6): Plan, BriefPrompts, PlanLine, PromptBuilder, PriorTurn, PromptBuilderTest
+Cohesion: 0.11
+Nodes (8): BriefPrompts, PlanLine, IntelligencePrompts, HoldingPrompt, PortfolioContext, PromptBuilder, PriorTurn, PromptBuilderTest
 
 ### Community 85 - "KnowledgeBaseIntegrationTest"
 Cohesion: 0.12
-Nodes (6): ReindexScope, ALL, FAILED, MISSING, STALE, KnowledgeBaseIntegrationTest
+Nodes (3): IntelligenceIntegrationTest, KnowledgeBaseIntegrationTest, ScriptedChatModel
 
-### Community 86 - "InstrumentServiceTest.java"
-Cohesion: 0.09
-Nodes (12): PortfolioExceptions, CurrencyMismatchException, DuplicateInstrumentException, DuplicatePortfolioException, DuplicatePriceException, FutureDateException, InstrumentInUseException, InstrumentNotFoundException (+4 more)
+### Community 86 - "RestrictedAddressDnsResolverTest"
+Cohesion: 0.18
+Nodes (4): RestrictedAddressDnsResolverTest, DnsResolver, DnsResolver, DnsResolver
 
 ### Community 87 - "OAuthStateStore"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (4): PendingAuthorization, OAuthStateStore, Pending, OAuthStateStoreTest
 
-### Community 88 - "org.springframework.web.bind.annotation.ResponseStatus"
-Cohesion: 0.15
-Nodes (4): InstrumentController, InstrumentRequest, PriceRequest, PriceView
+### Community 88 - "InstrumentView"
+Cohesion: 0.17
+Nodes (7): InstrumentController, InstrumentRequest, PriceRequest, Valuation, InstrumentView, PriceView, PortfolioValuatorTest
 
 ### Community 89 - "ResearchAvailabilityService"
-Cohesion: 0.15
-Nodes (6): BriefEvidenceCollector, Candidate, ImpactAssessmentRepository, ResearchAvailabilityService, AvailableSource, BriefEvidenceCollectorTest
+Cohesion: 0.26
+Nodes (4): BriefEvidenceCollector, Candidate, AvailableSource, BriefEvidenceCollectorTest
 
 ### Community 91 - "VaultNoteKind"
 Cohesion: 0.06
-Nodes (24): VaultController, VaultQueryService, NoteText, VaultSyncService, Parsed, VaultViews, NoteDetail, NoteSummary (+16 more)
-
-### Community 92 - ".validate"
-Cohesion: 0.17
-Nodes (3): CitationValidator, Result, CitationValidatorTest
+Nodes (22): VaultExceptions, VaultNoteNotFoundException, VaultQueryService, NoteText, VaultSyncService, Parsed, VaultViews, NoteDetail (+14 more)
 
 ### Community 93 - "NotificationType"
-Cohesion: 0.10
-Nodes (13): NotificationController, NotificationService, NotificationView, NotificationType, DAILY_BRIEF_READY, NEW_RESEARCH, PORTFOLIO_RESEARCH, PROCESSING_FAILED (+5 more)
+Cohesion: 0.08
+Nodes (22): NotificationService, NotificationView, NotificationEntity, ASSESSMENT, BRIEF, BRIEF_JOB, DOCUMENT, EMAIL (+14 more)
+
+### Community 94 - "GoogleApiException"
+Cohesion: 0.19
+Nodes (5): GoogleExceptions, GoogleApiException, HistoryExpiredException, InvalidGrantException, MessageNotFoundException
 
 ### Community 95 - "check-harness.mjs"
 Cohesion: 0.12
 Nodes (22): 0010 gitignore storage/ hid Java storage packages, LocalFileStore / storage packages, AGENT_DOCS, checkCodeMap(), checkDocsDrift(), checkFailureMemory(), checkIgnoredSources(), checkMigrations() (+14 more)
 
 ### Community 96 - "NoteQueue"
-Cohesion: 0.11
-Nodes (8): NoteJobProcessor, Draft, UnreadableReply, NoteWorker, NoteQueue, ClaimedNote, NoteRow, NoteWorkerTest
+Cohesion: 0.14
+Nodes (7): NoteJobProcessor, Draft, UnreadableReply, NoteWorker, NoteQueue, ClaimedNote, NoteWorkerTest
 
 ### Community 97 - "Architecture ADRs 0001-0008"
-Cohesion: 0.11
-Nodes (16): ADR 0001 Modular monolith, Module boundaries enforced by package convention, Database-backed download jobs (SKIP LOCKED, leases, backoff), ADR 0005 Spring AI for models, own pgvector schema, Hybrid retrieval SQL (pgvector + full text + tickers), Index version (embedding model + dimensions), LangChain4j (rejected), ADR 0006 Citation integrity and evidence states (+8 more)
+Cohesion: 0.10
+Nodes (17): ADR 0001 Modular monolith, Module boundaries enforced by package convention, Deterministic tracking-link unwrapping (Amazon SES L0), ADR 0005 Spring AI for models, own pgvector schema, Hybrid retrieval SQL (pgvector + full text + tickers), Index version (embedding model + dimensions), LangChain4j (rejected), ADR 0006 Citation integrity and evidence states (+9 more)
 
 ### Community 98 - "Instrument"
-Cohesion: 0.14
-Nodes (4): InstrumentService, InstrumentCommand, InstrumentRepository, InstrumentServiceTest
+Cohesion: 0.06
+Nodes (20): InstrumentService, PortfolioCommands, InstrumentCommand, PriceCommand, Exchange, HNX, HOSE, OTHER (+12 more)
 
 ### Community 99 - "ResearchQueryService"
-Cohesion: 0.12
-Nodes (8): MatchStage, PrepareStage, StageUpdate, WorkflowSources, SourceRelevanceService, PortfolioRelevance, RelevantHolding, MatchStageTest
+Cohesion: 0.14
+Nodes (6): MatchStage, WorkflowSources, SourceRelevanceService, PortfolioRelevance, RelevantHolding, MatchStageTest
 
 ### Community 100 - "DecisionAction"
-Cohesion: 0.25
-Nodes (8): DecisionAction, AMEND, ATTACH_EVIDENCE, CANCEL, EDIT, EXECUTE, FINALIZE, LINK_TRANSACTION
+Cohesion: 0.14
+Nodes (13): DecisionViews, DecisionAction, AMEND, ATTACH_EVIDENCE, CANCEL, EDIT, EXECUTE, FINALIZE (+5 more)
 
 ### Community 101 - "Gmail OAuth Design (ADR 0009)"
 Cohesion: 0.15
@@ -674,59 +668,59 @@ Nodes (17): ADR 0009 Gmail OAuth and Synchronization, RECONNECT_REQUIRED Status,
 
 ### Community 102 - ".snapshot"
 Cohesion: 0.17
-Nodes (11): Composition, AssessmentRef, BriefSectionKey, EXECUTIVE_SUMMARY, FOLLOW_UPS, MARKET_OVERVIEW, OPPORTUNITIES, PORTFOLIO_UPDATES (+3 more)
+Nodes (12): Composition, AssessmentRef, BriefSectionKey, EXECUTIVE_SUMMARY, FOLLOW_UPS, MARKET_OVERVIEW, OPPORTUNITIES, PORTFOLIO_UPDATES (+4 more)
 
-### Community 103 - "BriefJobQueue"
+### Community 103 - "BriefStore"
 Cohesion: 0.08
-Nodes (11): TransactionSynchronization, BriefStats, BriefJobStatus, FAILED, PENDING, RUNNING, SUCCEEDED, BriefJobQueue (+3 more)
+Nodes (18): BriefService, BriefStats, TypeReference<List<Limitation>>, BriefViews, BriefCitation, BriefSourceRef, BriefView, RevisionRef (+10 more)
 
 ### Community 104 - "DecisionQueryService"
-Cohesion: 0.13
-Nodes (9): DecisionQueryService, DecisionFilter, DecisionSummary, EvidenceResolver, Resolved, DecisionPortfolioSnapshot, DecisionRevisionRepository, DecisionSnapshotRepository (+1 more)
+Cohesion: 0.14
+Nodes (13): DecisionQueryService, DecisionFilter, DecisionSummary, EvidenceResolver, Resolved, DecisionType, BUY, HOLD (+5 more)
 
 ### Community 105 - "Report Downloader Errors"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (11): UrlCodec, DownloadException, Kind, BLOCKED, PERMANENT, TRANSIENT, ReportDownloader, Done (+3 more)
 
 ### Community 106 - "Application Config A"
-Cohesion: 0.13
-Nodes (16): max-concurrent-chat, max-concurrent-embedding, allowed-origins, max-size, storage, investary, ai, cors (+8 more)
+Cohesion: 0.10
+Nodes (22): max-concurrent-chat, max-concurrent-embedding, allowed-origins, max-size, storage, concentration-threshold-pct, evidence-per-holding, market-context-results (+14 more)
 
 ### Community 107 - "Dev Profile Config"
 Cohesion: 0.08
 Nodes (24): import, allowed-origins, password, url, username, temp-dir, storage, console (+16 more)
 
 ### Community 108 - "JobRow"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (16): RetryPolicy, WorkflowViews, AttemptView, JobDetailView, JobView, MatchView, StageView, WorkflowView (+8 more)
 
 ### Community 109 - "AllocationService.java"
-Cohesion: 0.20
-Nodes (5): AllocationReport, NotAllocation, Parsed, ParseResult, Range
+Cohesion: 0.23
+Nodes (4): AllocationReport, NotAllocation, Parsed, ParseResult
 
 ### Community 110 - "WebConfig"
 Cohesion: 0.15
 Nodes (3): CorsProperties, WebConfig, DownloadConfiguration
 
 ### Community 112 - "org.springframework.web.bind.annotation.PostMapping"
-Cohesion: 0.17
-Nodes (8): DecisionController, DecisionRequest, EvidenceRequest, LinkRequest, TransitionRequest, DecisionCommands, EvidenceCommand, LinkCommand
+Cohesion: 0.16
+Nodes (10): DecisionController, DecisionRequest, EvidenceRequest, LinkRequest, TransitionRequest, DecisionCommands, EvidenceCommand, LinkCommand (+2 more)
 
 ### Community 113 - "KnowledgeProperties"
-Cohesion: 0.19
+Cohesion: 0.21
 Nodes (4): Chunk, TextChunker, Piece, TextChunkerTest
 
-### Community 115 - "EmailQueryService"
+### Community 114 - ".search"
 Cohesion: 0.10
-Nodes (4): EmailQueryService, SourceMessageRepository, IdSubject, SenderSummary
+Nodes (7): ResearchAssistantService, ResearchAssistantServiceTest, HybridSearchServiceTest, 0015 — Per-row lookups made the Job history page slow (N+1), Detection, Prevention, What happened
 
 ### Community 116 - "Application Config B"
 Cohesion: 0.09
 Nodes (22): name, web, password, url, username, enabled, locations, ddl-auto (+14 more)
 
-### Community 117 - "SourceLoader"
-Cohesion: 0.10
-Nodes (14): ExtractedText, SkipReason, NO_TEXT, OCR_REQUIRED, PARSING_FAILED, PdfTextExtractor, SourceLoader, SourceText (+6 more)
+### Community 117 - "SourceText"
+Cohesion: 0.15
+Nodes (11): ExtractedText, SkipReason, NO_TEXT, OCR_REQUIRED, PARSING_FAILED, SourceText, DateBasis, EMAIL_SENT (+3 more)
 
 ### Community 118 - "AllocationViews"
 Cohesion: 0.29
@@ -734,31 +728,31 @@ Nodes (7): AllocationViews, AllocationOverview, Basis, CHART, REPORT, Recommenda
 
 ### Community 119 - "InvestorQueryService"
 Cohesion: 0.09
-Nodes (13): InvestorController, GoalRequest, GoalCommand, GoalNotFoundException, GoalView, InvestorProfileService, InvestorQueryService, GoalPriority (+5 more)
+Nodes (15): InvestorController, GoalRequest, ProfileRequest, GoalCommand, GoalView, InvestorProfileService, InvestorQueryService, GoalPriority (+7 more)
 
 ### Community 121 - "WorkflowStore"
-Cohesion: 0.16
+Cohesion: 0.17
 Nodes (4): DownloadStage, Wait, GmailSource, DownloadStageTest
 
-### Community 122 - "DecisionType"
-Cohesion: 0.14
-Nodes (8): DecisionCommand, DecisionContent, DecisionType, BUY, HOLD, OBSERVE, REBALANCE, SELL
+### Community 122 - "DecisionService"
+Cohesion: 0.19
+Nodes (4): DecisionCommand, DecisionService, DecisionContent, DecisionControllerTest
 
 ### Community 123 - "Phase 2-4 Design Docs"
 Cohesion: 0.07
 Nodes (31): EmailTextExtractor, EmbeddingService, FakeEmbeddingModel, HybridSearchService, IndexStatus card, knowledge_chunks table, knowledge_sources table (index state + job), KnowledgeChunkStore (+23 more)
 
-### Community 124 - "ChatGateway"
-Cohesion: 0.09
-Nodes (12): ChatGateway, Reply, ModelAnswer, AiPurpose, ASSESSMENT, BRIEF, INDEXING, NOTEBOOK_NOTE (+4 more)
+### Community 124 - "AiPurpose"
+Cohesion: 0.18
+Nodes (9): AiPurpose, ASSESSMENT, BRIEF, INDEXING, NOTEBOOK_NOTE, OTHER, PORTFOLIO_ASSISTANT, RESEARCH_ASSISTANT (+1 more)
 
-### Community 125 - "PageResponse"
-Cohesion: 0.09
-Nodes (14): PageResponse, PortfolioController, PortfolioRequest, TransactionRequest, PortfolioViews, Allocation, AllocationBasis, COST_BASIS (+6 more)
+### Community 125 - "PortfolioQueryService"
+Cohesion: 0.05
+Nodes (18): TransactionLinkView, PortfolioController, PortfolioRequest, TransactionRequest, TransactionCommand, PortfolioQueryService, PortfolioService, Allocation (+10 more)
 
 ### Community 126 - "BriefPeriods"
 Cohesion: 0.19
-Nodes (4): BriefPeriods, InvalidPeriodException, Period, BriefPeriodsTest
+Nodes (3): BriefPeriods, InvalidPeriodException, BriefPeriodsTest
 
 ### Community 127 - "Application Config C"
 Cohesion: 0.10
@@ -768,21 +762,21 @@ Nodes (22): ollama, model, options, batch-size, dimensions, down-backoff, max-re
 Cohesion: 0.10
 Nodes (20): max-context-chars, model-label, timeout, max-tokens, overlap-tokens, target-tokens, bilingual-mode, knowledge (+12 more)
 
-### Community 129 - "RuntimeSettingsTest"
-Cohesion: 0.11
-Nodes (4): SettingsStore, Row, RuntimeSettingsTest, SettingsContributor
+### Community 129 - "health"
+Cohesion: 0.15
+Nodes (13): default, enabled, health, access, web, include, access, show-details (+5 more)
 
 ### Community 130 - "Docker Compose Postgres"
 Cohesion: 0.10
 Nodes (19): POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, interval, retries, test, timeout, name (+11 more)
 
 ### Community 131 - "AutomationJobQueue"
-Cohesion: 0.10
-Nodes (5): AutomationJobQueue, AttemptRow, ClaimedJob, JobFilter, AutomationJobWorkerTest
+Cohesion: 0.14
+Nodes (3): AutomationJobQueue, AttemptRow, JobFilter
 
-### Community 132 - ".upload"
-Cohesion: 0.13
-Nodes (4): DocumentDeletedEvent, DocumentRepository, DocumentStorage, DocumentServiceTest
+### Community 132 - "Document"
+Cohesion: 0.09
+Nodes (5): DocumentDeletedEvent, DocumentDownload, Document, SourceLoader, DocumentServiceTest
 
 ### Community 133 - "note-list.ts"
 Cohesion: 0.10
@@ -793,12 +787,12 @@ Cohesion: 0.22
 Nodes (3): Unparsed, AllocationReportParserTest, Page
 
 ### Community 137 - "NotebookStore"
-Cohesion: 0.07
-Nodes (13): NotebookChatService, NotebookJson, AskResult, CitationView, MessageView, NotebookSummary, MessageRole, ASSISTANT (+5 more)
+Cohesion: 0.09
+Nodes (16): AskRequest, NotebookChatService, NotebookProperties, Worker, NotebookService, Scope, AskResult, MessageView (+8 more)
 
 ### Community 138 - "Research Item Extraction"
-Cohesion: 0.30
-Nodes (5): Result, ResearchSource, Block, ResearchItemExtractor, ExtractedItem
+Cohesion: 0.28
+Nodes (6): Result, ResearchSource, Block, Link, ResearchItemExtractor, ExtractedItem
 
 ### Community 139 - "Daily Brief Design (ADR 0011)"
 Cohesion: 0.18
@@ -809,28 +803,28 @@ Cohesion: 0.17
 Nodes (14): ADR 0013 Investment Decision Journal Module, Decision Lifecycle, Investary architecture document, V8__daily_briefs.sql Migration, Post-finalization Amendment of Narrative Fields, decision_portfolio_snapshots, decision_revisions, decision_transaction_links (+6 more)
 
 ### Community 141 - "DecisionSnapshotFactory.java"
-Cohesion: 0.26
+Cohesion: 0.24
 Nodes (9): DecisionSnapshot, AllocationEntry, Goal, Holding, InvestorState, PortfolioState, Position, DecisionSnapshotFactory (+1 more)
 
 ### Community 142 - "MatchStageTest.java"
-Cohesion: 0.06
-Nodes (42): AutomationSettings, Done, NextJob, WorkflowStatusPolicy, JobType, ASSESS, DOWNLOADS, INDEX (+34 more)
+Cohesion: 0.04
+Nodes (55): GmailNotConfiguredException, PrepareStage, StageHandler, StageResult, Done, NextJob, StageUpdate, WorkflowStatusPolicy (+47 more)
 
 ### Community 143 - "KnowledgeSourceStatus"
 Cohesion: 0.18
 Nodes (8): KnowledgeSourceStatus, FAILED, INDEXED, PENDING, PROCESSING, SKIPPED, KnowledgeStatus, Model
 
 ### Community 144 - ".ask"
-Cohesion: 0.14
-Nodes (6): IntelligenceController, AskRequest, FilterRequest, PortfolioAssistantService, IntelligenceControllerTest, PortfolioAssistantServiceTest
+Cohesion: 0.12
+Nodes (7): IntelligenceController, AskRequest, FilterRequest, PortfolioAssistantService, ModelAnswer, IntelligenceControllerTest, PortfolioAssistantServiceTest
 
 ### Community 145 - "SourceState"
-Cohesion: 0.15
-Nodes (5): SourceState, NoteEvidenceCollector, NoteEvidence, SourceGroup, NoteComposerTest
+Cohesion: 0.17
+Nodes (6): SourceState, NoteEvidenceCollector, NoteEvidence, SourceGroup, NotePrompts, NoteComposerTest
 
-### Community 146 - "Instrument"
-Cohesion: 0.12
-Nodes (12): Exchange, HNX, HOSE, OTHER, UPCOM, Instrument, InstrumentType, BOND (+4 more)
+### Community 146 - "ReindexScope"
+Cohesion: 0.21
+Nodes (7): ReindexRequest, ReindexResponse, ReindexScope, ALL, FAILED, MISSING, STALE
 
 ### Community 147 - "Research Workflow Design (ADR 0010)"
 Cohesion: 0.17
@@ -841,8 +835,8 @@ Cohesion: 0.13
 Nodes (15): dryRun, ROOT, args, CODE_PATHS, codeFingerprint(), LOCK_FILE, lockHeld(), LOG_FILE (+7 more)
 
 ### Community 151 - "DownloadJobProcessor"
-Cohesion: 0.19
-Nodes (4): ReportDownloadedEvent, DownloadJobQueue, ClaimedJob, DownloadJobQueueTest
+Cohesion: 0.24
+Nodes (3): DownloadJobQueue, ClaimedJob, DownloadJobQueueTest
 
 ### Community 152 - "Link Classification (2)"
 Cohesion: 0.19
@@ -864,33 +858,25 @@ Nodes (8): ADR 0007 Portfolio accounting, BigDecimal DECIMAL128, display roundin
 Cohesion: 0.18
 Nodes (12): ADR 0012 Runtime Setting Overrides and In-app Notifications, Configuration-only Kill Switches, SettingsContributor, AI Limits Enforcement, Automation Center, automation_job_attempts, Automation Metrics, Broad Source Rule Warnings (+4 more)
 
-### Community 157 - "PortfolioSnapshot"
-Cohesion: 0.14
-Nodes (3): PortfolioContext, PortfolioSnapshot, SourceRelevanceServiceTest
+### Community 160 - "LinkCategory"
+Cohesion: 0.22
+Nodes (7): LinkCategory, MARKET_REPORT, NAVIGATION, OTHER, PROMOTION, RESEARCH_REPORT, STOCK_RESEARCH
 
 ### Community 161 - "ADR 0016 Research notebooks as a read-only notebook module"
 Cohesion: 0.12
 Nodes (19): Backend notes: notebook module classes (NotebookService, NoteJobProcessor, NoteComposer), ADR 0016 Research notebooks as a read-only notebook module, Note fingerprint reuse (identical inputs, no model call), Notebook notes queue (notebook_notes row is its own job), Scoped retrieval (SearchFilters documentIds/messageIds), Daily brief pipeline (brief_jobs, BriefGenerator, BriefValidator), Knowledge base indexing and RAG pipeline (Phase 3), Research notebook flow (Phase 6 / M2) (+11 more)
 
-### Community 163 - "RecommendationService"
-Cohesion: 0.17
-Nodes (8): RecommendationService, RecommendationViews, RecommendationEntry, RecommendationOverview, TickerDocument, TickerRecommendation, RecommendationServiceTest, Decision
-
 ### Community 164 - ".generate"
-Cohesion: 0.26
-Nodes (3): Failure, BriefJobProcessorTest, TestApiException
-
-### Community 165 - "Portfolio"
-Cohesion: 0.15
-Nodes (3): Portfolio, PortfolioRepository, PortfolioTransactionRepository
+Cohesion: 0.10
+Nodes (8): TransactionSynchronization, BriefGenerator, Draft, RetryLater, BriefJobFailedEvent, ClaimedJob, BriefJobProcessorTest, TestApiException
 
 ### Community 166 - "Application Config G"
 Cohesion: 0.14
 Nodes (14): workflow, assess-market-context, auto-assess, download-wait-timeout, enabled, index-wait-timeout, max-attempts, max-auto-assessments-per-day (+6 more)
 
 ### Community 167 - "map"
-Cohesion: 0.04
-Nodes (40): GmailQueryValidator, ErrorSummaries, Hashing, PortfolioAnswer, BriefItemKind, AI_INTERPRETATION, PORTFOLIO_FACT, SOURCE_CLAIM (+32 more)
+Cohesion: 0.03
+Nodes (24): GmailQueryValidator, GoogleTransientException, ErrorSummaries, AfterCommit, HtmlSanitizer, TrackingLinkUnwrapper, PortfolioAnswer, Citations (+16 more)
 
 ### Community 168 - "research"
 Cohesion: 0.33
@@ -905,16 +891,16 @@ Cohesion: 0.17
 Nodes (9): Decision journal flow (Phase 6 / M1), Portfolio intelligence flow (Phase 4), Report download flow (Phase 2), Research workflow stages PREPARE/DOWNLOADS/INDEX/MATCH/ASSESS (Phase 5 / M2), Automated research processing (Phase 5 / Milestone 2), Decision journal (Phase 6 / Milestone 1), download_jobs background queue (SKIP LOCKED, claim token, lease), Portfolios and portfolio intelligence (Phase 4) (+1 more)
 
 ### Community 171 - "ADR 0019 — Brokerage stock recommendations page from extracted email items"
-Cohesion: 0.33
-Nodes (5): ADR 0019 — Brokerage stock recommendations page from extracted email items, Alternatives considered, Consequences, Context, Status
+Cohesion: 0.29
+Nodes (6): ADR 0019 — Brokerage stock recommendations page from extracted email items, Alternatives considered, Consequences, Context, Decision, Status
 
 ### Community 172 - "Phase 6 / Milestone 3 — Personal notes"
-Cohesion: 0.10
-Nodes (10): SearchFilters, SearchFiltersTest, NotebookServiceTest, ADR 0017 — Personal markdown notes as a separate, labelled knowledge source, Alternatives considered, Consequences, Context, Decision (+2 more)
+Cohesion: 0.09
+Nodes (17): SearchFilters, SearchFiltersTest, ADR 0017 — Personal markdown notes as a separate, labelled knowledge source, Alternatives considered, Consequences, Context, Decision, Status (+9 more)
 
 ### Community 173 - "Application Config H"
-Cohesion: 0.15
-Nodes (12): web, include, console, logging, structured, management, endpoints, server (+4 more)
+Cohesion: 0.22
+Nodes (8): console, logging, structured, server, address, tomcat, format, max-swallow-size
 
 ### Community 174 - "Application Config I"
 Cohesion: 0.15
@@ -922,7 +908,7 @@ Nodes (13): additional-allowed-domains, allow-any-port, allow-http, allow-privat
 
 ### Community 175 - "ADR 0004 Report download policy and tracking-link unwrapping"
 Cohesion: 0.09
-Nodes (22): ADR 0002 Duplicate document handling, ADR 0003 Preserve original EML files, Derived email data (text, HTML, links, research items), ADR 0004 Report download policy and tracking-link unwrapping, Content policy (size cap, deadline, PDF signature, dedup), Connection-time address policy (DNS resolver rejecting private/loopback), SSRF threat, Deterministic tracking-link unwrapping (Amazon SES L0) (+14 more)
+Nodes (21): ADR 0002 Duplicate document handling, ADR 0003 Preserve original EML files, Derived email data (text, HTML, links, research items), ADR 0004 Report download policy and tracking-link unwrapping, Content policy (size cap, deadline, PDF signature, dedup), Database-backed download jobs (SKIP LOCKED, leases, backoff), Connection-time address policy (DNS resolver rejecting private/loopback), SSRF threat (+13 more)
 
 ### Community 176 - "Failure Memory & Change Rules"
 Cohesion: 0.18
@@ -932,37 +918,25 @@ Nodes (10): Known pitfalls index (docs/failures), ADR 0014 Bilingual UI with bui
 Cohesion: 0.35
 Nodes (12): worker, worker, worker, worker, concurrency, enabled, lease, max-attempts (+4 more)
 
-### Community 179 - "recommendation-page.spec.ts"
-Cohesion: 0.18
-Nodes (10): RecommendationApiService, RECOMMENDATIONS_API, RecommendationEntry, RecommendationOverview, TickerDocument, TickerRecommendation, emptyRecommendationOverview(), entry() (+2 more)
+### Community 179 - "recommendation-page.ts"
+Cohesion: 0.08
+Nodes (24): ADR-0014, RecommendationApiService, RECOMMENDATIONS_API, alternateLanguageUrl(), Language, otherLanguage(), toLanguage(), hiddenResearchItemCount() (+16 more)
 
 ### Community 180 - "DocumentUploadedEvent"
-Cohesion: 0.14
-Nodes (11): DocumentUploadedEvent, UploadOrigin, EMAIL_ATTACHMENT, LIBRARY, LINKED_REPORT, ADR 0018 — Brokerage cash / stock allocation read deterministically from weekly reports, Alternatives considered, Consequences (+3 more)
-
-### Community 181 - "DocumentService"
-Cohesion: 0.06
-Nodes (20): DocumentService, ContentInfo, UploadDocumentCommand, ReportType, ETF_RESEARCH, INDUSTRY_ANALYSIS, MACROECONOMIC, MARKET_OVERVIEW (+12 more)
+Cohesion: 0.20
+Nodes (7): DocumentUploadedEvent, ADR 0018 — Brokerage cash / stock allocation read deterministically from weekly reports, Alternatives considered, Consequences, Context, Decision, Status
 
 ### Community 182 - "KnowledgeController"
-Cohesion: 0.10
-Nodes (9): IndexStage, Target, KnowledgeController, JobResponse, ReindexRequest, ReindexResponse, KnowledgeJob, KnowledgeJobNotFoundException (+1 more)
+Cohesion: 0.09
+Nodes (7): IndexStage, Target, KnowledgeController, JobResponse, KnowledgeJob, IndexStageTest, KnowledgeControllerTest
 
 ### Community 183 - "import-notes.mjs"
 Cohesion: 0.15
 Nodes (12): added, args, changed, counts, existing, FOLDERS, markdownFiles(), removed (+4 more)
 
-### Community 184 - "SystemHealthTest.java"
-Cohesion: 0.17
-Nodes (10): SystemHealth, ComponentHealth, GmailFacts, State, DEGRADED, DISABLED, OPERATIONAL, UNAVAILABLE (+2 more)
-
 ### Community 186 - "Notebook Configuration"
 Cohesion: 0.18
 Nodes (11): notebook, ai-timeout, chat-history-turns, chat-sources, chunks-per-source, daily-note-limit, max-attempts, max-context-chars (+3 more)
-
-### Community 188 - "AllocationIntegrationTest"
-Cohesion: 0.25
-Nodes (3): AllocationIntegrationTest, TestAllocationPdfs, Text
 
 ### Community 189 - "ImpactCategory"
 Cohesion: 0.13
@@ -975,14 +949,6 @@ Nodes (4): 2026-10-24 (Thứ Sáu), Khuyến nghị, Quyết định của mình
 ### Community 191 - "QQX: Công ty Giả lập QQX (HOSE)"
 Cohesion: 0.50
 Nodes (3): [[invest/daily/2026/10/2026-10-24|2026-10-24]]: Khuyến nghị trong bản tin, [[invest/daily/2026/11/2026-11-05|2026-11-05]]: Kết quả quý 3, QQX: Công ty Giả lập QQX (HOSE)
-
-### Community 195 - "NotificationTriggers"
-Cohesion: 0.20
-Nodes (6): NotificationTriggers, 0015 — Per-row lookups made the Job history page slow (N+1), Cause, Detection, Prevention, What happened
-
-### Community 197 - ".post"
-Cohesion: 0.13
-Nodes (3): NotebookIntegrationTest, PortfolioControllerTest, VaultIntegrationTest
 
 ### Community 198 - "Application Config K"
 Cohesion: 0.20
@@ -1001,20 +967,24 @@ Cohesion: 0.25
 Nodes (8): configurations, production, vi, budgets, buildTarget, outputHashing, define, localize
 
 ### Community 203 - "AiConcurrencyLimits"
-Cohesion: 0.15
-Nodes (4): AiConcurrencyLimits, ResizableSemaphore, AiConcurrencyLimitsTest, ChatGatewayTest
+Cohesion: 0.10
+Nodes (5): AiConcurrencyLimits, ResizableSemaphore, Reply, AiConcurrencyLimitsTest, ChatGatewayTest
 
 ### Community 204 - "HybridSearchService"
-Cohesion: 0.15
-Nodes (4): HybridSearchService, Candidate, QueryAnalysis, QueryAnalysisTest
-
-### Community 205 - "org.springframework.transaction.annotation.Transactional"
 Cohesion: 0.11
-Nodes (13): NotebookController, AskRequest, CreateRequest, NoteRequest, NoteView, NotePrompts, NoteService, NoteKind (+5 more)
+Nodes (9): ResearchController, AskRequest, SearchHitView, SearchRequest, SearchResponse, HybridSearchService, Candidate, QueryAnalysis (+1 more)
 
-### Community 208 - "JobDetailPage"
-Cohesion: 0.25
-Nodes (5): Job Attempt History, JobDetailPage, Job Detail Template, Research Workflow Stages, Brief Generation Status
+### Community 205 - "NoteKind"
+Cohesion: 0.09
+Nodes (13): NotebookJson, NoteView, NoteKind, CONSENSUS, FAQ, SUMMARY, TIMELINE, NoteStatus (+5 more)
+
+### Community 206 - ".process"
+Cohesion: 0.14
+Nodes (4): KnowledgeIndexProcessor, KnowledgeIndexQueue, ClaimedSource, WorkflowTestSupport
+
+### Community 208 - "errorMessage"
+Cohesion: 0.05
+Nodes (10): errorMessage(), NotebookDetail, NotebookSource, AllocationPage, AutomationOverview, JobDetailPage, BriefList, NotebookDetailPage (+2 more)
 
 ### Community 209 - "Angular Workspace Config (4)"
 Cohesion: 0.22
@@ -1022,7 +992,7 @@ Nodes (9): options, assets, browser, i18nMissingTranslation, inlineStyleLanguage
 
 ### Community 212 - "org.junit.jupiter.params.ParameterizedTest"
 Cohesion: 0.12
-Nodes (9): LinkCategory, MARKET_REPORT, NAVIGATION, OTHER, PROMOTION, RESEARCH_REPORT, STOCK_RESEARCH, TrackingLinkUnwrapperTest (+1 more)
+Nodes (4): DownloadRequestService, UrlPolicy, TrackingLinkUnwrapperTest, UrlPolicyTest
 
 ### Community 214 - "Angular Workspace Config (5)"
 Cohesion: 0.25
@@ -1032,29 +1002,17 @@ Nodes (7): cli, analytics, packageManager, newProjectRoot, projects, $schema, ve
 Cohesion: 0.25
 Nodes (8): prefix, projectType, root, schematics, sourceRoot, investary-frontend, style, @schematics/angular:component
 
-### Community 216 - "AiSettings"
-Cohesion: 0.25
-Nodes (3): SettingsChangedEvent, AiLimitsProperties, AiSettings
-
 ### Community 220 - "ResearchItem"
-Cohesion: 0.12
-Nodes (9): ResearchItemView, SourceRecommendation, ResearchItem, ResearchItemType, COMPANY_NEWS, INDUSTRY_UPDATE, MACRO_UPDATE, MARKET_UPDATE (+1 more)
+Cohesion: 0.08
+Nodes (15): RecommendationService, RecommendationViews, RecommendationEntry, RecommendationOverview, TickerDocument, TickerRecommendation, ResearchItem, ResearchItemType (+7 more)
 
 ### Community 221 - "test"
 Cohesion: 0.40
 Nodes (5): test, coverageExclude, coverageInclude, builder, options
 
-### Community 222 - ".importEml"
-Cohesion: 0.15
-Nodes (7): EmailImportedEvent, Analysis, SourceType, EML_UPLOAD, GMAIL, ParsedEmail, Link
-
 ### Community 223 - "Import & Gmail Flow Docs"
 Cohesion: 0.33
 Nodes (7): Document upload flow (Phase 1), Email import flow (Phase 2), Gmail OAuth and sync flow (Phase 5 / M1), Deterministic research items (RULES_V1), Email ingestion workflow (Phase 2), Gmail sync (Phase 5 / Milestone 1), Rule-based link classifier (categories and statuses)
-
-### Community 226 - "NotificationEntity"
-Cohesion: 0.20
-Nodes (9): NotificationEntity, ASSESSMENT, BRIEF, BRIEF_JOB, DOCUMENT, EMAIL, GMAIL, JOB (+1 more)
 
 ### Community 227 - "graphify-updater.md"
 Cohesion: 0.40
@@ -1076,57 +1034,37 @@ Nodes (6): development, buildTarget, extractLicenses, optimization, port, source
 Cohesion: 0.33
 Nodes (6): locales, sourceLocale, i18n, vi, baseHref, translation
 
-### Community 235 - "ResearchController"
-Cohesion: 0.22
-Nodes (5): ResearchController, AskRequest, SearchHitView, SearchRequest, SearchResponse
+### Community 233 - "KnowledgeChunkStore"
+Cohesion: 0.24
+Nodes (3): PgVectors, KnowledgeChunkStore, PreparedChunk
 
 ### Community 236 - "0014 — Git Bash crash dumps (`bash.exe.stackdump`) in source folders"
 Cohesion: 0.33
 Nodes (5): 0014 — Git Bash crash dumps (`bash.exe.stackdump`) in source folders, Cause, Detection, Prevention, What happened
 
-### Community 240 - "scripts"
-Cohesion: 0.22
-Nodes (9): scripts, build, extract-i18n, ng, start, start:en, test, test:coverage (+1 more)
-
-### Community 241 - "Phase 6 / Milestone 3 — Personal notes"
-Cohesion: 0.25
-Nodes (8): API, Configuration, Data (V12), Indexing and search, Not in scope, Note formats, Phase 6 / Milestone 3 — Personal notes, User flow
-
-### Community 242 - "Research Assistant Template"
-Cohesion: 0.25
-Nodes (3): Research Assistant Template, Daily AI Limits (analyses, briefs, token budget), Brief Citations Panel
-
 ### Community 243 - "Automation & Notification Rules"
 Cohesion: 1.00
 Nodes (3): Automation Center and notifications flow (Phase 5 / M4), Automation Center and notifications (Phase 5 / Milestone 4), Runtime settings overrides (app_settings)
 
-### Community 261 - "NoteStatus"
-Cohesion: 0.29
-Nodes (5): NoteStatus, DONE, FAILED, PENDING, RUNNING
-
-### Community 263 - "intelligence"
-Cohesion: 0.33
-Nodes (6): concentration-threshold-pct, evidence-per-holding, market-context-results, max-holdings-in-context, research-fresh-days, intelligence
-
 ## Knowledge Gaps
-- **459 isolated node(s):** `COMPLETED`, `FAILED`, `NOT_CONFIGURED`, `SKIPPED_LIMIT`, `SKIPPED_NO_EVIDENCE` (+454 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1599 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **72 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **459 isolated node(s):** `AMEND`, `ATTACH_EVIDENCE`, `CANCEL`, `EDIT`, `EXECUTE` (+454 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1607 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **61 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Phase 6 / Milestone 3 — Personal notes` connect `Phase 6 / Milestone 3 — Personal notes` to `Phase 6 / Milestone 3 — Personal notes`, `VaultNoteKind`, `Decision Journal Design (ADR 0013)`?**
-  _High betweenness centrality (0.042) - this node is a cross-community bridge._
-- **What connects `COMPLETED`, `FAILED`, `NOT_CONFIGURED` to the rest of the system?**
+- **Why does `Phase 6 / Milestone 3 — Personal notes` connect `Phase 6 / Milestone 3 — Personal notes` to `VaultSyncServiceTest.java`, `Decision Journal Design (ADR 0013)`?**
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
+- **What connects `AMEND`, `ATTACH_EVIDENCE`, `CANCEL` to the rest of the system?**
   _459 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `org.springframework.test.web.servlet.MockMvc` be split into smaller, more focused modules?**
-  _Cohesion score 0.14965986394557823 - nodes in this community are weakly interconnected._
-- **Why does `Investary README` connect `Decision Journal Design (ADR 0013)` to `ADR 0016 Research notebooks as a read-only notebook module`, `Gmail OAuth Design (ADR 0009)`, `AGENTS.md operating guide`, `ADR 0019 — Brokerage stock recommendations page from extracted email items`, `Daily Brief Design (ADR 0011)`, `Failure Memory & Change Rules`, `Research Workflow Design (ADR 0010)`, `DocumentUploadedEvent`, `Phase 2-4 Design Docs`, `Settings & Notifications Design (ADR 0012)`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+- **Should `AutomationControllersTest.java` be split into smaller, more focused modules?**
+  _Cohesion score 0.06354642313546423 - nodes in this community are weakly interconnected._
+- **Why does `Investary architecture document` connect `Decision Journal Design (ADR 0013)` to `Architecture ADRs 0001-0008`, `ADR 0016 Research notebooks as a read-only notebook module`, `Gmail OAuth Design (ADR 0009)`, `AGENTS.md operating guide`, `Daily Brief Design (ADR 0011)`, `Phase 2-4 Design Docs`, `ADR 0004 Report download policy and tracking-link unwrapping`, `Research Workflow Design (ADR 0010)`, `Library & Accounting ADRs`, `Settings & Notifications Design (ADR 0012)`?**
+  _High betweenness centrality (0.048) - this node is a cross-community bridge._
+- **Should `EvidenceResolver.java` be split into smaller, more focused modules?**
+  _Cohesion score 0.06747638326585695 - nodes in this community are weakly interconnected._
+- **Why does `Tests` connect `VaultSyncServiceTest.java` to `org.junit.jupiter.api.BeforeEach`, `.parse`, `Phase 6 / Milestone 3 — Personal notes`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
 - **Should `Portfolio & Instrument API Client` be split into smaller, more focused modules?**
-  _Cohesion score 0.041666666666666664 - nodes in this community are weakly interconnected._
-- **Why does `Tests` connect `VaultNoteKind` to `Phase 6 / Milestone 3 — Personal notes`, `.parse`, `.post`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
-- **Should `list` be split into smaller, more focused modules?**
-  _Cohesion score 0.0454757245363899 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.02910216718266254 - nodes in this community are weakly interconnected._
