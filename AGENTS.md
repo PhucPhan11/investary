@@ -56,7 +56,7 @@ notebook ──▶ knowledge, research, document, email
 |---|---|
 | `com.investary.document` | PDF library |
 | `com.investary.email` | EML import, parsing, sanitizing, original files |
-| `com.investary.research` | Links, classification, downloads/jobs, research items, `message_documents` provenance, brokerage cash / stock allocation (`research.allocation`) |
+| `com.investary.research` | Links, classification, downloads/jobs, research items, `message_documents` provenance, brokerage cash / stock allocation (`research.allocation`), per-ticker stock recommendations view |
 | `com.investary.knowledge` | Extraction, chunking, embeddings, `knowledge_sources` jobs, hybrid search, RAG assistant, citations |
 | `com.investary.investor` | Investor profile and goals |
 | `com.investary.portfolio` | Instruments, prices, portfolios, transactions; holdings/valuation/allocation computed on read |
@@ -263,6 +263,8 @@ Windows note: the default `JAVA_HOME` on this machine is JDK 17. Set JDK 21 firs
   - Chart weeks are used only when every label has exactly one range and the last label is the report date; they are
     always labelled `CHART`, and a week's own report wins.
   - Show allocations as the brokerage's opinion, never Investary advice. Keep `/api/v1/allocations/rescan` local-only.
+- **Brokerage recommendations page:** read-only over `STOCK_RECOMMENDATION` items; show the rating exactly as the source
+  wrote it (never map it to a category or signal), translations only when the source published them.
 - **Config:** new settings go to `application.yml` with an env override, and are documented in the
   `README.md` configuration table.
 - **Test data:**

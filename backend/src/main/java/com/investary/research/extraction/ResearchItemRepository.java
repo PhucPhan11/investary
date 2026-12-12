@@ -12,4 +12,6 @@ public interface ResearchItemRepository extends JpaRepository<ResearchItem, UUID
 
     List<ResearchItem> findBySourceMessageIdInAndItemTypeAndTickerOrderByPublishedAtAscSourceLocationAsc(
             Collection<UUID> sourceMessageIds, ResearchItemType itemType, String ticker);
+
+    List<ResearchItem> findByItemTypeAndBrokerageIgnoreCase(ResearchItemType itemType, String brokerage);
 }

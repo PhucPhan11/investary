@@ -223,6 +223,7 @@ Backend settings live in `backend/src/main/resources/application.yml` (productio
 | `INVESTARY_NOTES_MAX_FILE_SIZE` | `2MB` | Larger note files are skipped by a sync |
 | `INVESTARY_MAX_UPLOAD_SIZE` / `INVESTARY_MAX_REQUEST_SIZE` | `50MB` / `52MB` | Multipart limits (larger → 413) |
 | `INVESTARY_EMAIL_MAX_SIZE` | `25MB` | Largest accepted `.eml` |
+| `INVESTARY_RECOMMENDATIONS_WINDOW_DAYS` | `30` | A stock counts as currently recommended when its newest brokerage recommendation is at most this many days old (`/recommendations`; 1–365) |
 | `INVESTARY_DOWNLOAD_EXTRA_DOMAINS` | — | Extra domains allowed for report downloads (comma-separated) |
 | `INVESTARY_DOWNLOAD_MAX_SIZE` | `50MB` | Largest downloaded report |
 | `INVESTARY_DOWNLOAD_TEMP_DIR` | dev: `data/tmp`; otherwise `~/.investary/tmp` | Partial downloads before validation |
@@ -544,6 +545,19 @@ Your own markdown notes, for example ones you keep in an Obsidian-style vault an
 - **Scan library again** checks reports that were in the library before this feature.
 - The figures are TCBS's opinion, never Investary's advice. Details: [ADR 0018](docs/adr/0018-brokerage-allocation-reports.md).
 
+## Brokerage stock recommendations (TCBS)
+
+**TCBS recommendations** (`/recommendations`) lists the newest rating TCBS gave each stock in its newsletters
+(for example `SAB - Chờ mua - …`), with TCBS's own text, the date, a link to the email and to TCBS's PDFs about the
+ticker in the library.
+
+- The data are the `STOCK_RECOMMENDATION` research items already extracted from the emails; nothing new is parsed and no
+  model is called. Ratings are shown exactly as written.
+- A stock is **current** when its newest recommendation is at most `INVESTARY_RECOMMENDATIONS_WINDOW_DAYS` (30) days old;
+  older ones are behind **Show older recommendations**. Earlier ratings of a stock can be expanded.
+- A translation is shown only when TCBS published it in the same email, labelled as such.
+- The ratings are TCBS's opinion, never Investary's advice. Details: [ADR 0019](docs/adr/0019-brokerage-stock-recommendations-page.md).
+
 ## Research assistant (Phase 3)
 
 1. Install [Ollama](https://ollama.com) and pull the models: `ollama pull bge-m3` and `ollama pull qwen3:8b`.
@@ -702,6 +716,7 @@ git-ignored. Run them one after the other: the frontend coverage workers can be 
 | Research notebooks (Phase 6 / M2) | `NoteComposerTest` (per-source labels, uncited and trading items, figure checks, stored ratings, ordering), `PromptBuilderTest` (history as context, markers stripped), `NotebookControllerTest`, `NotebookIntegrationTest` (scoped chat without a model call outside the scope, history, filter resolution, version conflict, all note kinds, reuse, retries and manual retry, citation outliving a deleted source) |
 | Personal notes (Phase 6 / M3) | `MarkdownNoteParserTest` (daily/ticker/theme sections, entry dates, wikilinks, decision placeholders, rejected files), `VaultSyncServiceTest` (missing folder removes nothing), `VaultIntegrationTest` (sync add/update/remove and idempotency, no paths in responses, NOTE indexing with entry dates, exclusion from portfolio research and briefs, re-indexing of changed notes, notebook over notes with `personal note` sources and citations that outlive the note) |
 | Brokerage allocation | `AllocationReportParserTest` (labelled and headline splits, disagreeing or invalid splits rejected, stance and summary, VN-Index line, chart matched by position, year roll-over, unreadable charts left out), `AllocationIntegrationTest` (synthetic PDFs: extraction on upload, REPORT / CHART weeks and `chartDiffers`, idempotent re-extraction, cascade on delete, other PDFs ignored, rescan counts, local-only rescan); frontend `allocation-page.spec.ts`, `dashboard.spec.ts` |
+| Brokerage recommendations | `RecommendationServiceTest` (latest per ticker, history order, window cut-off, verbatim rating and title fallback, source translations, PDFs by ticker capped), `RecommendationControllerTest` (defaults, window bounds); frontend `recommendation-page.spec.ts` |
 | Frontend | API services, error mapping, file-size pipe, app shell and notification bell, email inbox (search debounce, sender filter), email detail (retry action, download polling), index status, research assistant, briefs (generation status and retry, freshness, citation navigation), Automation Center (overview states, source rule validation and broad-rule acknowledgement, settings forms, job filters and retry, job detail polling, AI usage), notifications, decision journal (list filters, create/amend form, finalize, cancel reason, snapshot, unavailable evidence, link states, history), notebooks (create, citations as buttons, ask, consensus rendering, ticker note polling, source picker incl. notes), personal notes (list, kind filter, sync result, missing folder), source tags |
 
 - Tests that need Docker are **skipped** (not failed) without a Docker daemon; check the surefire summary.
@@ -864,6 +879,12 @@ Upload fields: `file` (required), `brokerageCompany` (≤200), `reportType` (`MA
 |--------|------|--------|
 | `GET` | `/api/v1/allocations?brokerage=` | `{brokerage, latest, weeks, reportCount}`: newest report and weekly timeline (newest first, basis `REPORT` or `CHART`, `chartDiffers`); without `brokerage`, the newest report's brokerage |
 | `POST` | `/api/v1/allocations/rescan` | local-only; check every library document again: `{scanned, found, unparsed}` |
+
+### Brokerage stock recommendations
+
+| Method | Path | Result |
+|--------|------|--------|
+| `GET` | `/api/v1/recommendations?brokerage=TCBS&windowDays=` | `{brokerage, asOf, windowDays, tickers}`: per ticker the latest rating (verbatim), `current`, history (newest first) and up to 5 of the brokerage's PDFs about it; `400 VALIDATION_FAILED` when `windowDays` is outside 1–365 |
 
 ### Personal notes (Phase 6 / M3, local-only)
 

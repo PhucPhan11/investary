@@ -15,7 +15,10 @@ export interface LocalizedResearchItem {
 }
 
 /** The source-provided translation of an item into `language`, if the item carries one. */
-export function sourceTranslation(item: ResearchItem, language: Language): SourceTranslation | null {
+export function sourceTranslation(
+  item: Pick<ResearchItem, 'language' | 'structuredData'>,
+  language: Language,
+): SourceTranslation | null {
   if (item.language === language) {
     return null;
   }

@@ -13264,5 +13264,194 @@
         <target>Cổ phiếu <ph id="0" equiv="stockMin" disp="this.stockMin()"/>–<ph id="1" equiv="stockMax" disp="this.stockMax()"/>%, tiền mặt <ph id="2" equiv="cashMin" disp="100 - this.stockMax()"/>–<ph id="3" equiv="cashMax" disp="100 - this.stockMin()"/>%</target>
       </segment>
     </unit>
+    <unit id="title.recommendations">
+      <notes>
+        <note category="location">src/app/app.routes.ts:47</note>
+      </notes>
+      <segment>
+        <source>TCBS recommendations · Investary</source>
+        <target>Khuyến nghị TCBS · Investary</target>
+      </segment>
+    </unit>
+    <unit id="nav.recommendations">
+      <notes>
+        <note category="location">src/app/layout/shell.ts:41,42</note>
+      </notes>
+      <segment>
+        <source>TCBS recommendations</source>
+        <target>Khuyến nghị TCBS</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.title">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:3,4</note>
+      </notes>
+      <segment>
+        <source>TCBS stock recommendations</source>
+        <target>Khuyến nghị cổ phiếu của TCBS</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.subtitle">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:4,8</note>
+      </notes>
+      <segment>
+        <source>The latest rating TCBS gave each stock in its newsletters, with what TCBS wrote about it.</source>
+        <target>Đánh giá mới nhất TCBS đưa ra cho từng cổ phiếu trong bản tin, kèm nội dung TCBS viết về cổ phiếu đó.</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.disclaimer">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:8,10</note>
+      </notes>
+      <segment>
+        <source>These are TCBS&apos;s recommendations (third-party opinion), not Investary&apos;s advice. Ratings and text are copied from the emails as written.</source>
+        <target>Đây là khuyến nghị của TCBS (ý kiến bên thứ ba), không phải khuyến nghị của Investary. Đánh giá và nội dung được sao chép nguyên văn từ email.</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.olderBadge">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:27,30</note>
+      </notes>
+      <segment>
+        <source>Older</source>
+        <target>Cũ hơn</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.sourceTranslation">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:30,32</note>
+      </notes>
+      <segment>
+        <source>Source-provided translation (<ph id="0" equiv="INTERPOLATION" disp="{{ language }}"/>)</source>
+        <target>Bản dịch do nguồn cung cấp (<ph id="0" equiv="INTERPOLATION" disp="{{ language }}"/>)</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.openEmail">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:39,40</note>
+      </notes>
+      <segment>
+        <source>Open the email</source>
+        <target>Mở email</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.report">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:42,43</note>
+      </notes>
+      <segment>
+        <source>TCBS report</source>
+        <target>Báo cáo TCBS</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.hideHistory">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:54,56</note>
+      </notes>
+      <segment>
+        <source>Hide earlier ratings</source>
+        <target>Ẩn các đánh giá trước</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.showHistory">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:56,57</note>
+      </notes>
+      <segment>
+        <source>Earlier ratings (<ph id="0" equiv="INTERPOLATION" disp="{{ t.history.length - 1 }}"/>)</source>
+        <target>Các đánh giá trước (<ph id="0" equiv="INTERPOLATION" disp="{{ t.history.length - 1 }}"/>)</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.email">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:64,67</note>
+      </notes>
+      <segment>
+        <source>email</source>
+        <target>email</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.loading">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:74,76</note>
+      </notes>
+      <segment>
+        <source>Loading recommendations…</source>
+        <target>Đang tải khuyến nghị…</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.empty">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:78</note>
+      </notes>
+      <segment>
+        <source>No TCBS recommendations yet</source>
+        <target>Chưa có khuyến nghị nào của TCBS</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.emptyHelp">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:78,79</note>
+      </notes>
+      <segment>
+        <source>Import or sync the TCBS newsletters; recommendations written as &quot;TICKER - rating - text&quot; appear here.</source>
+        <target>Hãy nhập hoặc đồng bộ bản tin TCBS; các khuyến nghị viết dạng &quot;MÃ - đánh giá - nội dung&quot; sẽ hiện ở đây.</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.current">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:83,84</note>
+      </notes>
+      <segment>
+        <source>Current recommendations</source>
+        <target>Khuyến nghị hiện tại</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.window">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:84,85</note>
+      </notes>
+      <segment>
+        <source>Newest rating per stock within the last <ph id="0" equiv="INTERPOLATION" disp="{{ o.windowDays }}"/> days</source>
+        <target>Đánh giá mới nhất của mỗi cổ phiếu trong <ph id="0" equiv="INTERPOLATION" disp="{{ o.windowDays }}"/> ngày gần đây</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.noCurrent">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:87,88</note>
+      </notes>
+      <segment>
+        <source>TCBS has not recommended a stock in its newsletters in the last <ph id="0" equiv="INTERPOLATION" disp="{{ o.windowDays }}"/> days.</source>
+        <target>TCBS chưa khuyến nghị cổ phiếu nào trong bản tin <ph id="0" equiv="INTERPOLATION" disp="{{ o.windowDays }}"/> ngày gần đây.</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.hideOlder">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:101,103</note>
+      </notes>
+      <segment>
+        <source>Hide older recommendations</source>
+        <target>Ẩn các khuyến nghị cũ hơn</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.showOlder">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:103,104</note>
+      </notes>
+      <segment>
+        <source>Show older recommendations (<ph id="0" equiv="INTERPOLATION" disp="{{ older().length }}"/>)</source>
+        <target>Xem các khuyến nghị cũ hơn (<ph id="0" equiv="INTERPOLATION" disp="{{ older().length }}"/>)</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.error.load">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.ts:46</note>
+      </notes>
+      <segment>
+        <source>Could not load the recommendations.</source>
+        <target>Không tải được các khuyến nghị.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

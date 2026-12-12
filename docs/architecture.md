@@ -21,7 +21,7 @@ Browser (Angular SPA) ──/api/v1──▶ Spring Boot backend ──JDBC─�
 |--------|-------|----------------|
 | `document` | Phase 1 | Store, list, download and delete research PDFs (the document library) |
 | `email` | Phase 2 | Import EML files, parse MIME, normalize and sanitize content, keep originals |
-| `research` | Phase 2 | Link classification, secure report downloads and jobs, research items, message↔document provenance; brokerage cash / stock allocation read from weekly reports (`research.allocation`, ADR 0018) |
+| `research` | Phase 2 | Link classification, secure report downloads and jobs, research items, message↔document provenance; brokerage cash / stock allocation read from weekly reports (`research.allocation`, ADR 0018); stock recommendations per ticker (ADR 0019) |
 | `knowledge` | Phase 3 | Text extraction, chunking, embeddings, index jobs, hybrid search, RAG assistant with validated citations |
 | `common` | Phase 1 | Error handling (RFC 9457), file store, transaction helpers, CORS, shared web types |
 | `investor` | Phase 4 | Investor profile and goals (self-declared) |
@@ -298,6 +298,17 @@ POST /api/v1/allocations/rescan (local-only)   every library document again
 GET  /api/v1/allocations?brokerage=            latest report + weeks: REPORT (own report) wins over CHART (newest
                                                report whose chart covers the week); chartDiffers when they disagree
 Angular /allocation, Dashboard card            labelled as the brokerage's opinion, each week linked to its PDF
+```
+
+## Brokerage stock recommendations (ADR 0019)
+
+```
+GET /api/v1/recommendations?brokerage=TCBS&windowDays=   research RecommendationController
+  RecommendationService: research_items (STOCK_RECOMMENDATION, brokerage) grouped by ticker, newest first
+  -> rating verbatim (structuredData.sourceRecommendation, else title "TICKER - rating"), source translations
+  -> current = newest publishedAt >= now (Clock) - window (investary.research.recommendations.current-window-days)
+  -> DocumentService.findByTickers(tickers, brokerage): up to 5 PDFs per ticker
+Angular /recommendations                                 current first, older behind a toggle, links to email and PDFs
 ```
 
 ## Personal notes (Phase 6 / Milestone 3)

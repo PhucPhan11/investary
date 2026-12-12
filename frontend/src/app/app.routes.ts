@@ -43,6 +43,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/allocation/allocation-page').then((m) => m.AllocationPage),
   },
   {
+    path: 'recommendations',
+    title: $localize`:@@title.recommendations:TCBS recommendations · Investary`,
+    loadComponent: () => import('./features/recommendations/recommendation-page').then((m) => m.RecommendationPage),
+  },
+  {
     path: 'assistant',
     title: $localize`:@@title.researchAssistant:Research assistant · Investary`,
     loadComponent: () => import('./features/assistant/research-assistant').then((m) => m.ResearchAssistant),

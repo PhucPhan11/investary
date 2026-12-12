@@ -65,9 +65,17 @@
         <source>TCBS allocation · Investary</source>
       </segment>
     </unit>
-    <unit id="title.researchAssistant">
+    <unit id="title.recommendations">
       <notes>
         <note category="location">src/app/app.routes.ts:47</note>
+      </notes>
+      <segment>
+        <source>TCBS recommendations · Investary</source>
+      </segment>
+    </unit>
+    <unit id="title.researchAssistant">
+      <notes>
+        <note category="location">src/app/app.routes.ts:52</note>
       </notes>
       <segment>
         <source>Research assistant · Investary</source>
@@ -75,7 +83,7 @@
     </unit>
     <unit id="title.notebooks">
       <notes>
-        <note category="location">src/app/app.routes.ts:52</note>
+        <note category="location">src/app/app.routes.ts:57</note>
       </notes>
       <segment>
         <source>Research notebooks · Investary</source>
@@ -83,7 +91,7 @@
     </unit>
     <unit id="title.notebook">
       <notes>
-        <note category="location">src/app/app.routes.ts:57</note>
+        <note category="location">src/app/app.routes.ts:62</note>
       </notes>
       <segment>
         <source>Notebook · Investary</source>
@@ -91,7 +99,7 @@
     </unit>
     <unit id="title.portfolios">
       <notes>
-        <note category="location">src/app/app.routes.ts:62</note>
+        <note category="location">src/app/app.routes.ts:67</note>
       </notes>
       <segment>
         <source>Portfolios · Investary</source>
@@ -99,7 +107,7 @@
     </unit>
     <unit id="title.portfolio">
       <notes>
-        <note category="location">src/app/app.routes.ts:67</note>
+        <note category="location">src/app/app.routes.ts:72</note>
       </notes>
       <segment>
         <source>Portfolio · Investary</source>
@@ -107,7 +115,7 @@
     </unit>
     <unit id="title.investorProfile">
       <notes>
-        <note category="location">src/app/app.routes.ts:72</note>
+        <note category="location">src/app/app.routes.ts:77</note>
       </notes>
       <segment>
         <source>Investor profile · Investary</source>
@@ -115,7 +123,7 @@
     </unit>
     <unit id="title.dailyBrief">
       <notes>
-        <note category="location">src/app/app.routes.ts:77</note>
+        <note category="location">src/app/app.routes.ts:82</note>
       </notes>
       <segment>
         <source>Daily brief · Investary</source>
@@ -123,7 +131,7 @@
     </unit>
     <unit id="title.brief">
       <notes>
-        <note category="location">src/app/app.routes.ts:82</note>
+        <note category="location">src/app/app.routes.ts:87</note>
       </notes>
       <segment>
         <source>Brief · Investary</source>
@@ -131,7 +139,7 @@
     </unit>
     <unit id="title.automationCenter">
       <notes>
-        <note category="location">src/app/app.routes.ts:91</note>
+        <note category="location">src/app/app.routes.ts:96</note>
       </notes>
       <segment>
         <source>Automation Center · Investary</source>
@@ -139,7 +147,7 @@
     </unit>
     <unit id="title.sourcesAutomationCenter">
       <notes>
-        <note category="location">src/app/app.routes.ts:96</note>
+        <note category="location">src/app/app.routes.ts:101</note>
       </notes>
       <segment>
         <source>Sources · Automation Center · Investary</source>
@@ -147,7 +155,7 @@
     </unit>
     <unit id="title.jobsAutomationCenter">
       <notes>
-        <note category="location">src/app/app.routes.ts:101</note>
+        <note category="location">src/app/app.routes.ts:106</note>
       </notes>
       <segment>
         <source>Jobs · Automation Center · Investary</source>
@@ -155,7 +163,7 @@
     </unit>
     <unit id="title.jobAutomationCenter">
       <notes>
-        <note category="location">src/app/app.routes.ts:106</note>
+        <note category="location">src/app/app.routes.ts:111</note>
       </notes>
       <segment>
         <source>Job · Automation Center · Investary</source>
@@ -163,7 +171,7 @@
     </unit>
     <unit id="title.settingsAutomationCenter">
       <notes>
-        <note category="location">src/app/app.routes.ts:111</note>
+        <note category="location">src/app/app.routes.ts:116</note>
       </notes>
       <segment>
         <source>Settings · Automation Center · Investary</source>
@@ -171,7 +179,7 @@
     </unit>
     <unit id="title.aiUsageAutomationCenter">
       <notes>
-        <note category="location">src/app/app.routes.ts:116</note>
+        <note category="location">src/app/app.routes.ts:121</note>
       </notes>
       <segment>
         <source>AI usage · Automation Center · Investary</source>
@@ -179,7 +187,7 @@
     </unit>
     <unit id="title.decisionJournal">
       <notes>
-        <note category="location">src/app/app.routes.ts:123</note>
+        <note category="location">src/app/app.routes.ts:128</note>
       </notes>
       <segment>
         <source>Decision journal · Investary</source>
@@ -187,7 +195,7 @@
     </unit>
     <unit id="title.newDecision">
       <notes>
-        <note category="location">src/app/app.routes.ts:128</note>
+        <note category="location">src/app/app.routes.ts:133</note>
       </notes>
       <segment>
         <source>New decision · Investary</source>
@@ -195,7 +203,7 @@
     </unit>
     <unit id="title.decision">
       <notes>
-        <note category="location">src/app/app.routes.ts:133</note>
+        <note category="location">src/app/app.routes.ts:138</note>
       </notes>
       <segment>
         <source>Decision · Investary</source>
@@ -203,7 +211,7 @@
     </unit>
     <unit id="title.editDecision">
       <notes>
-        <note category="location">src/app/app.routes.ts:138</note>
+        <note category="location">src/app/app.routes.ts:143</note>
       </notes>
       <segment>
         <source>Edit decision · Investary</source>
@@ -211,7 +219,7 @@
     </unit>
     <unit id="title.notifications">
       <notes>
-        <note category="location">src/app/app.routes.ts:143</note>
+        <note category="location">src/app/app.routes.ts:148</note>
       </notes>
       <segment>
         <source>Notifications · Investary</source>
@@ -10690,6 +10698,158 @@
         <source>Could not create the instrument.</source>
       </segment>
     </unit>
+    <unit id="recommendations.title">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:3,4</note>
+      </notes>
+      <segment>
+        <source>TCBS stock recommendations</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.subtitle">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:4,8</note>
+      </notes>
+      <segment>
+        <source>The latest rating TCBS gave each stock in its newsletters, with what TCBS wrote about it.</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.disclaimer">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:8,10</note>
+      </notes>
+      <segment>
+        <source>These are TCBS&apos;s recommendations (third-party opinion), not Investary&apos;s advice. Ratings and text are copied from the emails as written.</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.olderBadge">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:27,30</note>
+      </notes>
+      <segment>
+        <source>Older</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.sourceTranslation">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:30,32</note>
+      </notes>
+      <segment>
+        <source>Source-provided translation (<ph id="0" equiv="INTERPOLATION" disp="{{ language }}"/>)</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.openEmail">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:39,40</note>
+      </notes>
+      <segment>
+        <source>Open the email</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.report">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:42,43</note>
+      </notes>
+      <segment>
+        <source>TCBS report</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.hideHistory">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:54,56</note>
+      </notes>
+      <segment>
+        <source>Hide earlier ratings</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.showHistory">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:56,57</note>
+      </notes>
+      <segment>
+        <source>Earlier ratings (<ph id="0" equiv="INTERPOLATION" disp="{{ t.history.length - 1 }}"/>)</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.email">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:64,67</note>
+      </notes>
+      <segment>
+        <source>email</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.loading">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:74,76</note>
+      </notes>
+      <segment>
+        <source>Loading recommendations…</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.empty">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:78</note>
+      </notes>
+      <segment>
+        <source>No TCBS recommendations yet</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.emptyHelp">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:78,79</note>
+      </notes>
+      <segment>
+        <source>Import or sync the TCBS newsletters; recommendations written as &quot;TICKER - rating - text&quot; appear here.</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.current">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:83,84</note>
+      </notes>
+      <segment>
+        <source>Current recommendations</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.window">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:84,85</note>
+      </notes>
+      <segment>
+        <source>Newest rating per stock within the last <ph id="0" equiv="INTERPOLATION" disp="{{ o.windowDays }}"/> days</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.noCurrent">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:87,88</note>
+      </notes>
+      <segment>
+        <source>TCBS has not recommended a stock in its newsletters in the last <ph id="0" equiv="INTERPOLATION" disp="{{ o.windowDays }}"/> days.</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.hideOlder">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:101,103</note>
+      </notes>
+      <segment>
+        <source>Hide older recommendations</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.showOlder">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:103,104</note>
+      </notes>
+      <segment>
+        <source>Show older recommendations (<ph id="0" equiv="INTERPOLATION" disp="{{ older().length }}"/>)</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.error.load">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.ts:46</note>
+      </notes>
+      <segment>
+        <source>Could not load the recommendations.</source>
+      </segment>
+    </unit>
     <unit id="shell.home">
       <notes>
         <note category="location">src/app/layout/shell.ts:14</note>
@@ -10754,9 +10914,17 @@
         <source>TCBS allocation</source>
       </segment>
     </unit>
-    <unit id="nav.assistant">
+    <unit id="nav.recommendations">
       <notes>
         <note category="location">src/app/layout/shell.ts:41,42</note>
+      </notes>
+      <segment>
+        <source>TCBS recommendations</source>
+      </segment>
+    </unit>
+    <unit id="nav.assistant">
+      <notes>
+        <note category="location">src/app/layout/shell.ts:42,43</note>
       </notes>
       <segment>
         <source>Research assistant</source>
@@ -10764,7 +10932,7 @@
     </unit>
     <unit id="nav.notebooks">
       <notes>
-        <note category="location">src/app/layout/shell.ts:42,43</note>
+        <note category="location">src/app/layout/shell.ts:43,44</note>
       </notes>
       <segment>
         <source>Notebooks</source>
@@ -10772,7 +10940,7 @@
     </unit>
     <unit id="nav.notes">
       <notes>
-        <note category="location">src/app/layout/shell.ts:43,44</note>
+        <note category="location">src/app/layout/shell.ts:44,45</note>
       </notes>
       <segment>
         <source>Notes</source>
@@ -10780,7 +10948,7 @@
     </unit>
     <unit id="nav.automation">
       <notes>
-        <note category="location">src/app/layout/shell.ts:44,46</note>
+        <note category="location">src/app/layout/shell.ts:45,47</note>
       </notes>
       <segment>
         <source>Automation</source>
@@ -10788,7 +10956,7 @@
     </unit>
     <unit id="shell.language">
       <notes>
-        <note category="location">src/app/layout/shell.ts:46</note>
+        <note category="location">src/app/layout/shell.ts:47</note>
       </notes>
       <segment>
         <source>Language</source>
@@ -10796,7 +10964,7 @@
     </unit>
     <unit id="shell.footer">
       <notes>
-        <note category="location">src/app/layout/shell.ts:68,71</note>
+        <note category="location">src/app/layout/shell.ts:69,72</note>
       </notes>
       <segment>
         <source> Investary · Phase 5 · local single-user mode, no authentication · not investment advice </source>
@@ -10804,7 +10972,7 @@
     </unit>
     <unit id="shell.switchToEnglish">
       <notes>
-        <note category="location">src/app/layout/shell.ts:80</note>
+        <note category="location">src/app/layout/shell.ts:81</note>
       </notes>
       <segment>
         <source>Switch to English</source>
@@ -10812,7 +10980,7 @@
     </unit>
     <unit id="shell.switchToVietnamese">
       <notes>
-        <note category="location">src/app/layout/shell.ts:81</note>
+        <note category="location">src/app/layout/shell.ts:82</note>
       </notes>
       <segment>
         <source>Switch to Vietnamese</source>

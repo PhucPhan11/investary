@@ -114,6 +114,15 @@ public class DocumentService {
         return repository.findAllById(ids);
     }
 
+    /** Library documents about any of {@code tickers} from {@code brokerage} (case-insensitive), in no particular order. */
+    @Transactional(readOnly = true)
+    public List<Document> findByTickers(Collection<String> tickers, String brokerage) {
+        if (tickers.isEmpty() || brokerage == null || brokerage.isBlank()) {
+            return List.of();
+        }
+        return repository.findByTickerInAndBrokerageCompanyIgnoreCase(tickers, brokerage.strip());
+    }
+
     @Transactional
     public void delete(UUID id) {
         Document document = get(id);
