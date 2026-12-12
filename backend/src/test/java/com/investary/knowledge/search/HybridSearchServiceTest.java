@@ -24,7 +24,6 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 
-import com.investary.knowledge.AiExceptions.AiProviderException;
 import com.investary.knowledge.IndexVersion;
 import com.investary.knowledge.KnowledgeSourceType;
 import com.investary.knowledge.TestKnowledgeProperties;
@@ -73,12 +72,15 @@ class HybridSearchServiceTest {
     }
 
     @Test
-    void anEmbeddingFailureIsReportedWithoutItsDetails() {
+    void anEmbeddingFailureFallsBackToLexicalOnly() {
         when(embeddings.isAvailable()).thenReturn(true);
         when(embeddings.embedQuery(anyString())).thenThrow(new IllegalStateException("connection refused to http://10.0.0.5"));
+        lexical.put("", List.of(hit("FPT cập nhật", "Lợi nhuận FPT tăng.", List.of("FPT"), null, null)));
 
-        assertThatThrownBy(() -> search.search("FPT", SearchFilters.NONE, 5)).isInstanceOf(AiProviderException.class)
-                .hasMessageContaining("IllegalStateException").hasMessageNotContaining("10.0.0.5");
+        SearchResult result = search.search("FPT lợi nhuận", SearchFilters.NONE, 5);
+
+        assertThat(result.mode()).isEqualTo(SearchResult.Mode.LEXICAL_ONLY);
+        assertThat(result.hits()).extracting(SearchHit::title).containsExactly("FPT cập nhật");
     }
 
     @Test

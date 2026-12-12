@@ -403,6 +403,21 @@ class AutomationCenterIntegrationTest {
         mvc.perform(post("/api/v1/automation/jobs/{id}/retry", jobId))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("RETRY_LIMIT_REACHED"));
         assertThat(count("select count(*) from notifications where type = 'PROCESSING_FAILED'")).isEqualTo(1);
+
+        // The job list builds its rows with batched lookups; each row must equal the single-job view.
+        JsonNode page = getJson("/api/v1/automation/jobs?size=100");
+        assertThat(page.path("content").size()).isGreaterThan(1);
+        for (JsonNode row : page.path("content")) {
+            JsonNode single = getJson("/api/v1/automation/jobs/" + row.path("id").asString()).path("job");
+            assertThat(row.path("sourceTitle")).isEqualTo(single.path("sourceTitle"));
+            assertThat(row.path("manualRetries")).isEqualTo(single.path("manualRetries"));
+            assertThat(row.path("retryBlockedReason")).isEqualTo(single.path("retryBlockedReason"));
+            assertThat(row.path("sourceType")).isEqualTo(single.path("sourceType"));
+        }
+        JsonNode capped = java.util.stream.StreamSupport.stream(page.path("content").spliterator(), false)
+                .filter(row -> row.path("id").asString().equals(jobId)).findFirst().orElseThrow();
+        assertThat(capped.path("manualRetries").asInt()).isEqualTo(3);
+        assertThat(capped.path("sourceTitle").asString()).startsWith("IMP cập nhật");
     }
 
     @Test

@@ -72,6 +72,12 @@ Older examples on the web will not compile here. Use:
 - Intelligence tests: `IntelligenceTestData` for unit tests; `IntelligenceIntegrationTest` indexes the
   synthetic corpus and scripts the model from the prompt's `<holding>` / `<source>` elements.
 
+## List views
+
+- Build list pages with batched lookups (one query per lookup per page), never a per-row service call. In particular
+  never call `EmailQueryService.get` for a title: use `EmailQueryService.subjects(ids)` (see
+  `docs/failures/0015-n-plus-one-job-history.md`).
+
 ## Validation gotcha
 
 `@ModelAttribute` records stop at the first binding failure. An invalid enum means the other field

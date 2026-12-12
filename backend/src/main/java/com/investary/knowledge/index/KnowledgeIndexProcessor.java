@@ -65,8 +65,10 @@ public class KnowledgeIndexProcessor {
         String activeVersion = version.current();
         log.info("Indexing started knowledgeSourceId={} type={} sourceId={} attempt={}/{}",
                 job.id(), job.type(), job.sourceId(), job.attempts(), job.maxAttempts());
+        long started = System.nanoTime();
         try {
             Optional<SourceText> loaded = loader.load(job.type(), job.sourceId());
+            long loadedAt = System.nanoTime();
             if (loaded.isEmpty()) {
                 return; // the source was deleted; its index row went with it (ON DELETE CASCADE)
             }
@@ -78,6 +80,7 @@ public class KnowledgeIndexProcessor {
                 return;
             }
             List<Chunk> chunks = chunker.chunk(text.segments());
+            long chunkedAt = System.nanoTime();
             if (chunks.isEmpty()) {
                 queue.skip(job, ExtractedText.SkipReason.NO_TEXT.name(), activeVersion, text.pageCount());
                 return;
@@ -95,12 +98,15 @@ public class KnowledgeIndexProcessor {
             }
 
             List<PreparedChunk> prepared = embed(inputs);
+            long embeddedAt = System.nanoTime();
             if (!store.replace(job, source, prepared, activeVersion, version.embeddingModel(), version.dimensions(), contentHash)) {
                 log.warn("Indexing finished after its claim was lost knowledgeSourceId={}; result discarded", job.id());
                 return;
             }
-            log.info("Indexing succeeded knowledgeSourceId={} chunks={} pages={} skippedBlocks={}",
-                    job.id(), prepared.size(), text.pageCount(), text.skippedBlocks());
+            long storedAt = System.nanoTime();
+            log.info("Indexing succeeded knowledgeSourceId={} chunks={} pages={} skippedBlocks={} loadMs={} chunkMs={} embedMs={} storeMs={}",
+                    job.id(), prepared.size(), text.pageCount(), text.skippedBlocks(), millis(started, loadedAt),
+                    millis(loadedAt, chunkedAt), millis(chunkedAt, embeddedAt), millis(embeddedAt, storedAt));
         } catch (ExtractionException | EmbeddingDimensionMismatchException e) {
             queue.fail(job, truncate(e.getMessage()));
             log.warn("Indexing failed permanently knowledgeSourceId={}: {}", job.id(), e.getMessage());
@@ -147,6 +153,10 @@ public class KnowledgeIndexProcessor {
             queue.fail(job, error);
             log.warn("Indexing failed knowledgeSourceId={} after {} attempts: {}", job.id(), job.attempts(), error);
         }
+    }
+
+    private static long millis(long from, long to) {
+        return (to - from) / 1_000_000;
     }
 
     /**

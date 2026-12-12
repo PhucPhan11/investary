@@ -38,12 +38,15 @@ spring:
         model: ${INVESTARY_EMBEDDING_MODEL:bge-m3}
         options:
           model: ${INVESTARY_EMBEDDING_MODEL:bge-m3}
+          # How long Ollama keeps the model loaded after a request (Ollama's own default is 5m; reloading costs seconds).
+          keep-alive: ${INVESTARY_OLLAMA_KEEP_ALIVE:30m}
       chat:
         model: ${INVESTARY_CHAT_MODEL:qwen3:8b}
         options:
           model: ${INVESTARY_CHAT_MODEL:qwen3:8b}
           temperature: 0.1
           num-ctx: 16384
+          keep-alive: ${INVESTARY_OLLAMA_KEEP_ALIVE:30m}
 
 server:
   tomcat:
@@ -115,6 +118,8 @@ investary:
       batch-size: 16
       max-retries: 2
       retry-backoff: 2s
+      # After an embedding provider failure, searches skip the query embedding (lexical-only) for this long.
+      down-backoff: ${INVESTARY_AI_DOWN_BACKOFF:30s}
     chunking:
       target-tokens: 800
       max-tokens: 900

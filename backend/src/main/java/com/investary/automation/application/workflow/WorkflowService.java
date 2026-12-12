@@ -4,8 +4,11 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -257,7 +260,19 @@ public class WorkflowService {
 
     public PageResponse<JobView> jobs(JobFilter filter, int page, int size) {
         long total = queue.count(filter);
-        List<JobView> content = queue.list(filter, page, size).stream().map(this::jobView).toList();
+        List<JobRow> rows = queue.list(filter, page, size);
+        // One query per lookup for the whole page (never per row): workflows, manual retries, source titles.
+        Map<UUID, WorkflowRow> workflows = store.findAll(rows.stream().map(JobRow::workflowId).filter(Objects::nonNull)
+                .collect(Collectors.toSet()));
+        Map<UUID, Integer> retries = queue.countManualRetries(rows.stream().map(JobRow::id).toList());
+        Map<UUID, String> titles = sources.titles(workflows.values());
+        List<JobView> content = rows.stream().map(job -> {
+            WorkflowRow workflow = job.workflowId() == null ? null : workflows.get(job.workflowId());
+            int manualRetries = retries.getOrDefault(job.id(), 0);
+            String title = workflow == null ? null : titles.get(workflow.sourceId());
+            return WorkflowViews.job(job, workflow, title,
+                    RetryPolicy.blockedReason(job, manualRetries, settings.maxManualRetries()), manualRetries);
+        }).toList();
         return new PageResponse<>(content, page, size, total, size == 0 ? 0 : (int) ((total + size - 1) / size));
     }
 

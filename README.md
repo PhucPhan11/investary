@@ -235,6 +235,8 @@ Backend settings live in `backend/src/main/resources/application.yml` (productio
 | `INVESTARY_EMBEDDING_MODEL` / `INVESTARY_EMBEDDING_DIMENSIONS` | `bge-m3` / `1024` | Embedding model and its vector size (part of the index version) |
 | `INVESTARY_CHAT_MODEL` | `qwen3:8b` | Chat model for answers |
 | `INVESTARY_AI_TIMEOUT` | `120s` | Provider request / answer timeout |
+| `INVESTARY_OLLAMA_KEEP_ALIVE` | `30m` | How long Ollama keeps the chat and embedding models loaded after a request (Ollama's default is 5m; a reload costs seconds) |
+| `INVESTARY_AI_DOWN_BACKOFF` | `30s` | After an embedding failure, searches skip the query embedding (keyword-only, `mode: LEXICAL_ONLY`) for this long instead of waiting on the provider |
 | `INVESTARY_KNOWLEDGE_AUTO_INDEX` | `true` | Track new and existing documents/emails for indexing |
 | `INVESTARY_KNOWLEDGE_WORKER_ENABLED` | `true` | Run the background indexing worker |
 | `INVESTARY_PRICE_STALE_AFTER_DAYS` | `7` | A manual price older than this marks the holding's valuation stale |
@@ -803,7 +805,7 @@ Upload fields: `file` (required), `brokerageCompany` (≤200), `reportType` (`MA
 | `POST` | `/api/v1/knowledge/index/documents/{id}` · `/index/emails/{id}` · `/index/notes/{id}` | `202` job (index, retry or reindex) · `404` |
 | `GET` | `/api/v1/knowledge/documents/{id}` · `/emails/{id}` · `/notes/{id}` · `/jobs/{id}` | index state (`NOT_INDEXED` if untracked) |
 | `POST` | `/api/v1/knowledge/reindex` with `scope` = `ALL`, `FAILED`, `STALE` or `MISSING` | `202 {queued}` |
-| `POST` | `/api/v1/research/search` | hybrid search: `{query, ticker, brokerage, sourceType, from, to, maxResults}` (`sourceType` `DOCUMENT`, `EMAIL` or `NOTE`) |
+| `POST` | `/api/v1/research/search` | hybrid search: `{query, ticker, brokerage, sourceType, from, to, maxResults}` (`sourceType` `DOCUMENT`, `EMAIL` or `NOTE`); when the embedding model is missing or failing it answers keyword-only with `mode: LEXICAL_ONLY` instead of an error |
 | `POST` | `/api/v1/research/ask` | `{question, …same filters}` → answer, `evidenceStatus`, citations, gaps, warnings |
 
 ### Investor, portfolios and intelligence (Phase 4)

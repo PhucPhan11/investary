@@ -153,6 +153,8 @@ KnowledgeIndexWorker ─ trackMissing (auto-index/backfill) ─ claim (SKIP LOCK
   └─ KnowledgeIndexProcessor: SourceLoader → PdfTextExtractor | EmailTextExtractor → TextChunker
        → EmbeddingService (reuse by hash, batches, dims check) → KnowledgeChunkStore.replace (one tx)
 POST /research/ask ─ HybridSearchService (pgvector + full text + tickers, RRF, per-brokerage)
+  │   query embedding: one attempt, no retry; on failure lexical-only (Mode.LEXICAL_ONLY) and query embeddings
+  │   paused for investary.knowledge.embedding.down-backoff (indexing ignores the pause)
   └─ PromptBuilder (S1..Sn, untrusted <source>) → ChatModel → CitationValidator → citations from chunks
 ```
 

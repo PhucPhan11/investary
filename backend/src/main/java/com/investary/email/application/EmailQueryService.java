@@ -1,7 +1,9 @@
 package com.investary.email.application;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -77,6 +79,19 @@ public class EmailQueryService {
                 m.getSentAt(), m.getImportedAt(), m.getMessageId(), m.getBrokerage(), m.getDetectedLanguages(),
                 m.getOriginalFilename(), m.getFileSize(), m.getContentSha256(), m.getParsingStatus(), m.getParsingError(),
                 m.getHtmlContent() != null, m.getNormalizedText(), attachmentViews, statistics, sameMessageId);
+    }
+
+    /**
+     * Subjects of the given emails in one query, for list views (no content loaded). Deleted emails are absent; an email
+     * without a subject maps to null.
+     */
+    public Map<UUID, String> subjects(Collection<UUID> ids) {
+        Map<UUID, String> result = new HashMap<>();
+        if (ids.isEmpty()) {
+            return result;
+        }
+        messages.findSubjects(ids).forEach(row -> result.put(row.getId(), row.getSubject()));
+        return result;
     }
 
     /**

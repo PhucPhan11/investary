@@ -2,7 +2,12 @@ package com.investary.automation.application.workflow;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 
@@ -48,6 +53,23 @@ public class WorkflowSources {
         } catch (ApiException e) {
             return null;
         }
+    }
+
+    /**
+     * Titles of many workflows' sources (email subject or document file name) with one query per source type. A source
+     * that no longer exists is absent from the map, like {@link #title} returning null.
+     */
+    public Map<UUID, String> titles(Collection<WorkflowRow> workflows) {
+        Set<UUID> emailIds = new HashSet<>();
+        Set<UUID> documentIds = new HashSet<>();
+        for (WorkflowRow workflow : workflows) {
+            (workflow.sourceType() == WorkflowSourceType.EMAIL ? emailIds : documentIds).add(workflow.sourceId());
+        }
+        Map<UUID, String> titles = new HashMap<>(emails.subjects(emailIds));
+        if (!documentIds.isEmpty()) {
+            documents.findAll(documentIds).forEach(d -> titles.put(d.getId(), d.getOriginalFilename()));
+        }
+        return titles;
     }
 
     /** @throws DocumentNotFoundException if the document was deleted */

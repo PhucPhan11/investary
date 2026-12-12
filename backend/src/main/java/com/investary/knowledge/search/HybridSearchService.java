@@ -15,11 +15,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 
-import com.investary.knowledge.AiExceptions.AiProviderException;
 import com.investary.knowledge.IndexVersion;
 import com.investary.knowledge.KnowledgeProperties;
 import com.investary.knowledge.KnowledgeSourceType;
@@ -46,6 +47,8 @@ import com.investary.research.link.Keywords;
 @Service
 public class HybridSearchService {
 
+    private static final Logger log = LoggerFactory.getLogger(HybridSearchService.class);
+
     private static final int RRF_K = 60;
     private static final int CANDIDATE_FACTOR = 4;
     private static final double MIN_TERM_COVERAGE = 0.5;
@@ -69,11 +72,12 @@ public class HybridSearchService {
         int limit = Math.min(maxResults == null ? settings.defaultResults() : maxResults, settings.maxResults());
         QueryAnalysis analysis = QueryAnalysis.of(query, brokerages.names());
         boolean vector = embeddings.isAvailable();
-        SearchResult.Mode mode = vector ? SearchResult.Mode.HYBRID : SearchResult.Mode.LEXICAL_ONLY;
         if (filters.emptyScope()) {
-            return new SearchResult(List.of(), mode, analysis, List.of());
+            return new SearchResult(List.of(), vector ? SearchResult.Mode.HYBRID : SearchResult.Mode.LEXICAL_ONLY, analysis, List.of());
         }
+        // A provider that fails (or failed moments ago) must not block search: the lexical leg answers alone and says so.
         String queryVector = vector ? embedQuery(query) : null;
+        SearchResult.Mode mode = queryVector != null ? SearchResult.Mode.HYBRID : SearchResult.Mode.LEXICAL_ONLY;
 
         List<String> requested = filters.brokerage() != null ? List.of(filters.brokerage()) : analysis.brokerages();
         if (requested.isEmpty()) {
@@ -99,12 +103,13 @@ public class HybridSearchService {
         return new SearchResult(merged.stream().limit(Math.max(limit, perBrokerage * requested.size())).toList(), mode, analysis, gaps);
     }
 
+    /** The query vector, or null when the embedding provider fails; never the query text in the log. */
     private String embedQuery(String query) {
         try {
             return PgVectors.format(embeddings.embedQuery(query));
         } catch (RuntimeException e) {
-            throw new AiProviderException("The embedding model could not process the question (" + e.getClass().getSimpleName()
-                    + "). Check that the provider is running and the model is available.");
+            log.warn("Query embedding failed, searching lexical-only: {}", e.getClass().getSimpleName());
+            return null;
         }
     }
 

@@ -1,7 +1,9 @@
 package com.investary.knowledge.embedding;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.LongSupplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,6 +11,7 @@ import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.retry.NonTransientAiException;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.investary.knowledge.AiConcurrencyLimits;
@@ -26,6 +29,10 @@ import com.investary.knowledge.usage.AiUsageService;
  * a bounded number of times with exponential backoff; the indexing job adds its own, slower retry on top.
  * Every vector is checked against the configured dimension so a model change can never store vectors
  * of a different size under the current index version.
+ * <p>
+ * Query embeddings ({@link #embedQuery}) serve a waiting user: they are not retried, and after a provider failure they
+ * are refused at once for {@code investary.knowledge.embedding.down-backoff} so search can fall back to lexical-only
+ * without waiting for a provider that is down. Indexing never consults that back-off.
  */
 @Service
 public class EmbeddingService {
@@ -37,24 +44,35 @@ public class EmbeddingService {
     private final Sleeper sleeper;
     private final AiConcurrencyLimits limits;
     private final AiUsageService usage;
+    private final long downBackoffNanos;
+    private final LongSupplier nanoTime;
+
+    /** {@code nanoTime()} before which query embeddings are refused; 0 when the provider is not known to be down. */
+    private volatile long queriesSuspendedUntil;
 
     @Autowired
     public EmbeddingService(ObjectProvider<EmbeddingModel> models, KnowledgeProperties properties, AiConcurrencyLimits limits,
-                            AiUsageService usage) {
-        this(models, properties.embedding(), Thread::sleep, limits, usage);
+                            AiUsageService usage,
+                            @Value("${investary.knowledge.embedding.down-backoff:" + DEFAULT_DOWN_BACKOFF + "}") Duration downBackoff) {
+        this(models, properties.embedding(), Thread::sleep, limits, usage, downBackoff, System::nanoTime);
     }
 
+    static final String DEFAULT_DOWN_BACKOFF = "30s";
+
     EmbeddingService(ObjectProvider<EmbeddingModel> models, KnowledgeProperties.Embedding settings, Sleeper sleeper) {
-        this(models, settings, sleeper, AiConcurrencyLimits.unlimited(), null);
+        this(models, settings, sleeper, AiConcurrencyLimits.unlimited(), null, Duration.ofSeconds(30),
+                System::nanoTime);
     }
 
     EmbeddingService(ObjectProvider<EmbeddingModel> models, KnowledgeProperties.Embedding settings, Sleeper sleeper,
-                     AiConcurrencyLimits limits, AiUsageService usage) {
+                     AiConcurrencyLimits limits, AiUsageService usage, Duration downBackoff, LongSupplier nanoTime) {
         this.models = models;
         this.settings = settings;
         this.sleeper = sleeper;
         this.limits = limits;
         this.usage = usage;
+        this.downBackoffNanos = downBackoff.toNanos();
+        this.nanoTime = nanoTime;
     }
 
     public boolean isAvailable() {
@@ -69,8 +87,22 @@ public class EmbeddingService {
         return settings.dimensions();
     }
 
+    /**
+     * Embeds a search query: one attempt, no retry. Within the back-off after a provider failure it throws
+     * {@link EmbeddingException} immediately, without calling the provider.
+     */
     public float[] embedQuery(String text) {
+        long until = queriesSuspendedUntil;
+        if (until != 0 && nanoTime.getAsLong() - until < 0) {
+            throw new EmbeddingException("The embedding provider failed recently; query embeddings are paused", null);
+        }
         return embed(List.of(text), AiPurpose.SEARCH).getFirst();
+    }
+
+    /** True while query embeddings are paused after a provider failure. */
+    public boolean queriesSuspended() {
+        long until = queriesSuspendedUntil;
+        return until != 0 && nanoTime.getAsLong() - until < 0;
     }
 
     /** Embeds texts for indexing. */
@@ -101,14 +133,19 @@ public class EmbeddingService {
     }
 
     private List<float[]> embedBatch(EmbeddingModel model, List<String> batch, AiPurpose purpose) {
+        int maxRetries = purpose == AiPurpose.SEARCH ? 0 : settings.maxRetries();
         int attempt = 0;
         while (true) {
             try {
-                return limitedEmbed(model, batch, purpose);
+                List<float[]> vectors = limitedEmbed(model, batch, purpose);
+                queriesSuspendedUntil = 0;
+                return vectors;
             } catch (NonTransientAiException | IllegalArgumentException e) {
                 throw new EmbeddingException("The embedding provider rejected the request: " + e.getMessage(), e, true);
             } catch (RuntimeException e) {
-                if (attempt >= settings.maxRetries()) {
+                if (attempt >= maxRetries) {
+                    // Transient failure (timeout, connection): pause query embeddings so searches do not wait on it.
+                    queriesSuspendedUntil = nanoTime.getAsLong() + downBackoffNanos;
                     throw new EmbeddingException("The embedding provider failed: " + e.getMessage(), e);
                 }
                 long delay = settings.retryBackoff().toMillis() * (1L << attempt);

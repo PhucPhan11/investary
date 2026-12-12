@@ -1,5 +1,6 @@
 package com.investary.email.persistence;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,6 +23,16 @@ public interface SourceMessageRepository extends JpaRepository<SourceMessage, UU
             from SourceMessage m where m.senderAddress is not null
             group by m.senderAddress order by count(m) desc, m.senderAddress""")
     List<SenderSummary> findSenders();
+
+    /** Ids and subjects only; never loads message content. */
+    @Query("select m.id as id, m.subject as subject from SourceMessage m where m.id in :ids")
+    List<IdSubject> findSubjects(Collection<UUID> ids);
+
+    interface IdSubject {
+        UUID getId();
+
+        String getSubject();
+    }
 
     interface SenderSummary {
         String getAddress();

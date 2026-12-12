@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.embedding.EmbeddingModel;
@@ -46,6 +47,45 @@ class EmbeddingServiceTest {
     }
 
     @Test
+    void queryEmbeddingsAreNotRetried() {
+        model.failNext(1);
+
+        assertThatThrownBy(() -> service(model).embedQuery("x")).isInstanceOf(EmbeddingException.class);
+        assertThat(model.calls()).isEqualTo(1);
+        assertThat(sleeps).isEmpty();
+    }
+
+    @Test
+    void afterAFailureQueriesArePausedForTheBackoffThenTriedAgain() {
+        AtomicLong now = new AtomicLong(1_000);
+        EmbeddingService service = timed(now);
+        model.failNext(1);
+        assertThatThrownBy(() -> service.embedQuery("x")).isInstanceOf(EmbeddingException.class);
+
+        now.addAndGet(Duration.ofSeconds(29).toNanos());
+        assertThat(service.queriesSuspended()).isTrue();
+        assertThatThrownBy(() -> service.embedQuery("x")).isInstanceOf(EmbeddingException.class);
+        assertThat(model.calls()).isEqualTo(1);
+
+        now.addAndGet(Duration.ofSeconds(2).toNanos());
+        assertThat(service.queriesSuspended()).isFalse();
+        assertThat(service.embedQuery("x")).hasSize(FakeEmbeddingModel.DIMENSIONS);
+        assertThat(model.calls()).isEqualTo(2);
+    }
+
+    @Test
+    void indexingIgnoresThePauseAndClearsItOnSuccess() {
+        AtomicLong now = new AtomicLong(1_000);
+        EmbeddingService service = timed(now);
+        model.failNext(1);
+        assertThatThrownBy(() -> service.embedQuery("x")).isInstanceOf(EmbeddingException.class);
+
+        assertThat(service.embed(List.of("a"))).hasSize(1);
+        assertThat(service.queriesSuspended()).isFalse();
+        assertThat(service.embedQuery("x")).hasSize(FakeEmbeddingModel.DIMENSIONS);
+    }
+
+    @Test
     void rejectsVectorsOfAnotherDimension() {
         model.returnDimensions(1024);
 
@@ -67,6 +107,13 @@ class EmbeddingServiceTest {
         float[] vector = {0.25f, -1.5f, 3e-5f};
 
         assertThat(PgVectors.parse(PgVectors.format(vector))).containsExactly(vector);
+    }
+
+    private EmbeddingService timed(AtomicLong now) {
+        StaticListableBeanFactory factory = new StaticListableBeanFactory();
+        factory.addBean("embedding", model);
+        return new EmbeddingService(factory.getBeanProvider(EmbeddingModel.class), settings, sleeps::add,
+                com.investary.knowledge.AiConcurrencyLimits.unlimited(), null, Duration.ofSeconds(30), now::get);
     }
 
     private EmbeddingService service(EmbeddingModel embeddingModel) {

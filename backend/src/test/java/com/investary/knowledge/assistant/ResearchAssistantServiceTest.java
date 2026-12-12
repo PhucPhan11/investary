@@ -120,6 +120,25 @@ class ResearchAssistantServiceTest {
     }
 
     @Test
+    void keywordOnlyRetrievalIsSaidInTheWarnings() {
+        when(search.search(anyString(), any(), any())).thenReturn(new SearchResult(List.of(hit("TCBS", "t", "SCS Chờ mua", null, null)),
+                SearchResult.Mode.LEXICAL_ONLY, QueryAnalysis.of("SCS", List.of("TCBS", "SSI")), List.of()));
+        chat.reply("{\"answer\": \"Theo TCBS, SCS Chờ mua [S1].\", \"evidenceStatus\": \"SUPPORTED\", \"unsupportedPoints\": []}");
+
+        AssistantAnswer answer = service.ask("SCS?", SearchFilters.NONE, null);
+
+        assertThat(answer.warnings()).contains(ResearchAssistantService.LEXICAL_ONLY_WARNING);
+    }
+
+    @Test
+    void hybridRetrievalAddsNoKeywordOnlyWarning() {
+        when(search.search(anyString(), any(), any())).thenReturn(result(List.of(hit("TCBS", "t", "SCS Chờ mua", null, null)), List.of()));
+        chat.reply("{\"answer\": \"Theo TCBS, SCS Chờ mua [S1].\", \"evidenceStatus\": \"SUPPORTED\", \"unsupportedPoints\": []}");
+
+        assertThat(service.ask("SCS?", SearchFilters.NONE, null).warnings()).doesNotContain(ResearchAssistantService.LEXICAL_ONLY_WARNING);
+    }
+
+    @Test
     void reasoningAndNonJsonOutputAreHandled() {
         when(search.search(anyString(), any(), any())).thenReturn(result(List.of(hit("TCBS", "t", "SCS Chờ mua", null, null)), List.of()));
         chat.reply("<think>{\"answer\":\"draft\"}</think>Tôi nghĩ SCS Chờ mua [S1].");

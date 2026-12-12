@@ -49,6 +49,10 @@ public class ResearchAssistantService implements DisposableBean {
 
     private static final Logger log = LoggerFactory.getLogger(ResearchAssistantService.class);
 
+    /** Shown when retrieval ran keyword-only (no embedding model, or it failed moments ago). */
+    static final String LEXICAL_ONLY_WARNING = "Chỉ tìm theo từ khóa: mô hình embedding đang không khả dụng, "
+            + "nên có thể thiếu tài liệu liên quan về ý nghĩa nhưng không trùng từ.";
+
     private final HybridSearchService search;
     private final ChatGateway chat;
     private final KnowledgeProperties.Assistant settings;
@@ -108,6 +112,9 @@ public class ResearchAssistantService implements DisposableBean {
         parsed.unsupportedPoints().forEach(point -> warnings.add("Chưa có bằng chứng: " + point));
         if (!result.coverageGaps().isEmpty()) {
             warnings.add("Không tìm thấy tài liệu đã lập chỉ mục từ: " + String.join(", ", result.coverageGaps()) + ".");
+        }
+        if (result.mode() == SearchResult.Mode.LEXICAL_ONLY) {
+            warnings.add(LEXICAL_ONLY_WARNING);
         }
         List<Citation> citations = validated.citedLabels().stream()
                 .map(label -> Citations.of(byLabel.get(label), result.analysis().terms()))

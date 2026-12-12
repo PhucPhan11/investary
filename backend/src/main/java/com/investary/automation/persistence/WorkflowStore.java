@@ -5,9 +5,13 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -71,6 +75,16 @@ public class WorkflowStore {
     public Optional<WorkflowRow> find(UUID id) {
         return jdbc.query("select " + WORKFLOW_COLUMNS + " from research_workflows where id = :id",
                 new MapSqlParameterSource("id", id), WorkflowStore::workflow).stream().findFirst();
+    }
+
+    /** Workflows by id; missing ids are absent from the map. One query. */
+    public Map<UUID, WorkflowRow> findAll(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        return jdbc.query("select " + WORKFLOW_COLUMNS + " from research_workflows where id in (:ids)",
+                        new MapSqlParameterSource("ids", ids), WorkflowStore::workflow).stream()
+                .collect(Collectors.toMap(WorkflowRow::id, Function.identity()));
     }
 
     /** Locks the workflow row for the rest of the transaction (serialises status finalisation). */

@@ -301,3 +301,4 @@ Windows note: the default `JAVA_HOME` on this machine is JDK 17. Set JDK 21 firs
 - Angular specs that mutate plain objects do not re-render → `docs/failures/0012-angular-spec-plain-object-mutation.md`
 - Translated `ng-container` messages losing the space between them → `docs/failures/0013-angular-i18n-lost-space.md`
 - Git Bash crash dumps (`bash.exe.stackdump`) failing the harness → `docs/failures/0014-git-bash-stackdump.md`
+- Per-row lookups in list views (N+1) and search waiting on a down embedding model → `docs/failures/0015-n-plus-one-job-history.md`

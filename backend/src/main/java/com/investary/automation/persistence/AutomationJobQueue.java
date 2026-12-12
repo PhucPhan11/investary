@@ -6,7 +6,10 @@ import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -235,6 +238,22 @@ public class AutomationJobQueue {
                 "select count(*) from automation_job_attempts where job_id = :id and trigger_type = 'MANUAL_RETRY'",
                 new MapSqlParameterSource("id", jobId), Integer.class);
         return count == null ? 0 : count;
+    }
+
+    /** Manual retries per job; jobs without one are absent from the map. One query. */
+    public Map<UUID, Integer> countManualRetries(Collection<UUID> jobIds) {
+        Map<UUID, Integer> counts = new HashMap<>();
+        if (jobIds.isEmpty()) {
+            return counts;
+        }
+        jdbc.query("""
+                select job_id, count(*) as retries from automation_job_attempts
+                where job_id in (:ids) and trigger_type = 'MANUAL_RETRY' group by job_id""",
+                new MapSqlParameterSource("ids", jobIds),
+                rs -> {
+                    counts.put(rs.getObject("job_id", UUID.class), rs.getInt("retries"));
+                });
+        return counts;
     }
 
     /** Attempt history of a job, oldest first. */
