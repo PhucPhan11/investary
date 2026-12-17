@@ -11,31 +11,72 @@
   <app-alert kind="error" [dismissible]="true" (dismissed)="error.set(null)">{{ message }}</app-alert>
 }
 
-<ng-template #tickerCard let-t>
-  @let tr = translation(t.latest);
-  <li class="recommendation" [class.recommendation--older]="!t.current" [attr.data-testid]="'ticker-' + t.ticker">
-    <div class="recommendation__head">
-      <span class="recommendation__ticker">{{ t.ticker }}</span>
-      @if (tr?.sourceRecommendation; as translatedRating) {
+<ng-template #sentence let-s>
+  @for (seg of segments(s); track $index) {
+    @if (seg.figure) {
+      <strong class="recommendation-card__figure">{{ seg.text }}</strong>
+    } @else {
+      {{ seg.text }}
+    }
+  }
+</ng-template>
+
+<ng-template #tickerCard let-c>
+  @let t = c.ticker;
+  @let facts = c.text.facts;
+  @let more = isReadingMore(t.ticker);
+  <li class="recommendation-card" [class.recommendation-card--older]="!t.current" [attr.data-testid]="'ticker-' + t.ticker">
+    <div class="recommendation-card__head">
+      <span class="recommendation-card__ticker">{{ t.ticker }}</span>
+      @if (c.translation?.sourceRecommendation; as translatedRating) {
         <span class="badge badge--info" data-testid="rating">{{ translatedRating }}</span>
-        <span class="muted">({{ t.latest.language }}: {{ t.latest.rating }})</span>
+        <span class="muted small">({{ t.latest.language }}: {{ t.latest.rating }})</span>
       } @else if (t.latest.rating) {
         <span class="badge badge--info" data-testid="rating">{{ t.latest.rating }}</span>
       }
-      <span class="muted recommendation__date">{{ t.latest.publishedAt | date: 'dd/MM/yyyy' }}</span>
       @if (!t.current) {
         <span class="badge badge--muted" i18n="@@recommendations.olderBadge">Older</span>
       }
-      @if (tr) {
-        <span class="tag tag--plain" [attr.lang]="language" i18n="@@recommendations.sourceTranslation">Source-provided translation ({{ language }})</span>
+      <span class="muted recommendation-card__date">{{ t.latest.publishedAt | date: 'dd/MM/yyyy' }}</span>
+    </div>
+
+    @if (c.previous; as p) {
+      <p class="recommendation-card__previous small" data-testid="previous" i18n="@@recommendations.previously">Previously: <strong>{{ p.rating }}</strong> ({{ p.publishedAt | date: 'dd/MM/yyyy' }})</p>
+    }
+    @if (c.translation) {
+      <span class="tag tag--plain" [attr.lang]="language" i18n="@@recommendations.sourceTranslation">Source-provided translation ({{ language }})</span>
+    }
+
+    <div class="recommendation-card__body" [attr.lang]="c.textLanguage" data-testid="content">
+      @if (facts.length > 0) {
+        <ul class="recommendation-card__facts" data-testid="facts">
+          @for (f of facts; track $index) {
+            @if (more || $index < visibleFacts) {
+              <li><ng-container *ngTemplateOutlet="sentence; context: { $implicit: f }" /></li>
+            }
+          }
+        </ul>
+        @if (facts.length > visibleFacts) {
+          <button type="button" class="btn btn--small btn--ghost" data-testid="read-more" (click)="toggleReadMore(t.ticker)" [attr.aria-expanded]="more">
+            @if (more) {
+              <ng-container i18n="@@recommendations.showLess">Show less</ng-container>
+            } @else {
+              <ng-container i18n="@@recommendations.readMore">Read more ({{ facts.length - visibleFacts }})</ng-container>
+            }
+          </button>
+        }
+      }
+      @if (c.text.view.length > 0) {
+        <div class="recommendation-card__view" data-testid="view">
+          <span class="recommendation-card__view-label" i18n="@@recommendations.tcbsView">TCBS's view</span>
+          @for (v of c.text.view; track $index) {
+            <p><ng-container *ngTemplateOutlet="sentence; context: { $implicit: v }" /></p>
+          }
+        </div>
       }
     </div>
-    @if (tr) {
-      <p class="recommendation__content" [attr.lang]="language" data-testid="content">{{ tr.content }}</p>
-    } @else {
-      <p class="recommendation__content" [attr.lang]="t.latest.language" data-testid="content">{{ t.latest.content }}</p>
-    }
-    <div class="recommendation__links">
+
+    <div class="recommendation-card__links small">
       <a class="link" [routerLink]="['/emails', t.latest.sourceMessageId]" i18n="@@recommendations.openEmail">Open the email</a>
       @for (d of t.documents; track d.id) {
         · <a class="link" [routerLink]="['/documents', d.id]" [title]="d.originalFilename">
@@ -48,8 +89,9 @@
         </a>
       }
     </div>
+
     @if (t.history.length > 1) {
-      <button type="button" class="btn btn--small btn--ghost" (click)="toggle(t.ticker)" [attr.aria-expanded]="isExpanded(t.ticker)">
+      <button type="button" class="btn btn--small btn--ghost" data-testid="toggle-history" (click)="toggle(t.ticker)" [attr.aria-expanded]="isExpanded(t.ticker)">
         @if (isExpanded(t.ticker)) {
           <ng-container i18n="@@recommendations.hideHistory">Hide earlier ratings</ng-container>
         } @else {
@@ -57,14 +99,20 @@
         }
       </button>
       @if (isExpanded(t.ticker)) {
-        <ul class="recommendation__history" data-testid="history">
-          @for (h of t.history.slice(1); track h.itemId) {
-            <li>
-              {{ h.publishedAt | date: 'dd/MM/yyyy' }} · <strong>{{ h.rating }}</strong> ·
-              <a class="link" [routerLink]="['/emails', h.sourceMessageId]" i18n="@@recommendations.email">email</a>
-            </li>
+        <ol class="recommendation-card__timeline" data-testid="history">
+          @for (h of t.history; track h.itemId; let i = $index) {
+            @if (i > 0) {
+              <li [class.recommendation-card__timeline-changed]="changedAt(t.history, i)">
+                <span class="muted">{{ h.publishedAt | date: 'dd/MM/yyyy' }}</span>
+                <strong>{{ h.rating }}</strong>
+                @if (changedAt(t.history, i)) {
+                  <span class="tag tag--plain" i18n="@@recommendations.changed">changed</span>
+                }
+                <a class="link" [routerLink]="['/emails', h.sourceMessageId]" i18n="@@recommendations.email">email</a>
+              </li>
+            }
           }
-        </ul>
+        </ol>
       }
     }
   </li>
@@ -78,39 +126,68 @@
       <app-empty-state title="No TCBS recommendations yet" i18n-title="@@recommendations.empty"><ng-container i18n="@@recommendations.emptyHelp">Import or sync the TCBS newsletters; recommendations written as "TICKER - rating - text" appear here.</ng-container></app-empty-state>
     </section>
   } @else {
-    <section class="card" data-testid="current">
-      <div class="card__header">
-        <h2 class="card__title" i18n="@@recommendations.current">Current recommendations</h2>
-        <span class="muted" i18n="@@recommendations.window">Newest rating per stock within the last {{ o.windowDays }} days</span>
-      </div>
-      @if (current().length === 0) {
-        <p class="muted" data-testid="no-current" i18n="@@recommendations.noCurrent">TCBS has not recommended a stock in its newsletters in the last {{ o.windowDays }} days.</p>
-      } @else {
-        <ul class="recommendations">
-          @for (t of current(); track t.ticker) {
-            <ng-container *ngTemplateOutlet="tickerCard; context: { $implicit: t }" />
+    <div class="filters">
+      <label class="field">
+        <span class="field__label" i18n="@@recommendations.search">Search ticker or text</span>
+        <input class="input" type="search" data-testid="search" placeholder="e.g. FPT" i18n-placeholder="@@recommendations.searchPlaceholder"
+               [value]="query()" (input)="query.set($any($event.target).value)" />
+      </label>
+      <label class="field">
+        <span class="field__label" i18n="@@recommendations.ratingFilter">TCBS rating</span>
+        <select class="input" data-testid="rating-filter" [value]="rating()" (change)="rating.set($any($event.target).value)">
+          <option value="" i18n="@@recommendations.allRatings">All ratings</option>
+          @for (r of ratings(); track r) {
+            <option [value]="r">{{ r }}</option>
           }
-        </ul>
-      }
-    </section>
+        </select>
+      </label>
+    </div>
 
-    @if (older().length > 0) {
-      <section class="card" data-testid="older">
-        <button type="button" class="btn btn--ghost" (click)="showOlder.set(!showOlder())" [attr.aria-expanded]="showOlder()" data-testid="toggle-older">
-          @if (showOlder()) {
-            <ng-container i18n="@@recommendations.hideOlder">Hide older recommendations</ng-container>
+    @if (filtering() && current().length === 0 && older().length === 0) {
+      <section class="card" data-testid="no-match">
+        <app-empty-state title="No matching recommendations" i18n-title="@@recommendations.noMatch">
+          <button type="button" class="btn btn--small" (click)="clearFilters()" i18n="@@recommendations.clearFilters">Clear filters</button>
+        </app-empty-state>
+      </section>
+    } @else {
+      <section class="card" data-testid="current">
+        <div class="card__header">
+          <h2 class="card__title" i18n="@@recommendations.current">Current recommendations</h2>
+          <span class="muted" i18n="@@recommendations.window">Newest rating per stock within the last {{ o.windowDays }} days</span>
+        </div>
+        @if (current().length === 0) {
+          @if (filtering()) {
+            <p class="muted" data-testid="no-current" i18n="@@recommendations.noCurrentMatch">No current recommendation matches the filters.</p>
           } @else {
-            <ng-container i18n="@@recommendations.showOlder">Show older recommendations ({{ older().length }})</ng-container>
+            <p class="muted" data-testid="no-current" i18n="@@recommendations.noCurrent">TCBS has not recommended a stock in its newsletters in the last {{ o.windowDays }} days.</p>
           }
-        </button>
-        @if (showOlder()) {
-          <ul class="recommendations">
-            @for (t of older(); track t.ticker) {
-              <ng-container *ngTemplateOutlet="tickerCard; context: { $implicit: t }" />
+        } @else {
+          <ul class="recommendation-grid">
+            @for (c of current(); track c.ticker.ticker) {
+              <ng-container *ngTemplateOutlet="tickerCard; context: { $implicit: c }" />
             }
           </ul>
         }
       </section>
+
+      @if (older().length > 0) {
+        <section class="card" data-testid="older">
+          <button type="button" class="btn btn--ghost" (click)="showOlder.set(!showOlder())" [attr.aria-expanded]="showOlder()" data-testid="toggle-older">
+            @if (showOlder()) {
+              <ng-container i18n="@@recommendations.hideOlder">Hide older recommendations</ng-container>
+            } @else {
+              <ng-container i18n="@@recommendations.showOlder">Show older recommendations ({{ older().length }})</ng-container>
+            }
+          </button>
+          @if (showOlder()) {
+            <ul class="recommendation-grid">
+              @for (c of older(); track c.ticker.ticker) {
+                <ng-container *ngTemplateOutlet="tickerCard; context: { $implicit: c }" />
+              }
+            </ul>
+          }
+        </section>
+      }
     }
   }
 }

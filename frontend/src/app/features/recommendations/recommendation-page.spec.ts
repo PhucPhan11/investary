@@ -64,12 +64,75 @@ describe('RecommendationPage', () => {
     const aaa = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="ticker-AAA"]') as HTMLElement;
     expect(aaa.querySelector('[data-testid="history"]')).toBeNull();
 
-    (aaa.querySelector('button') as HTMLButtonElement).click();
+    (aaa.querySelector('[data-testid="toggle-history"]') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     const history = aaa.querySelector('[data-testid="history"]');
     expect(text(history)).toContain('20/11/2026');
     expect(text(history)).toContain('Nắm giữ');
+  });
+
+  it('shows the previous rating when it changed', () => {
+    const fixture = start(recommendationOverview());
+    const el: HTMLElement = fixture.nativeElement;
+    const aaa = el.querySelector('[data-testid="ticker-AAA"]') as HTMLElement;
+    expect(text(aaa.querySelector('[data-testid="previous"]'))).toContain('Previously: Nắm giữ (20/11/2026)');
+    expect(el.querySelector('[data-testid="ticker-BBB"] [data-testid="previous"]')).toBeNull();
+  });
+
+  it('splits the text into fact bullets with figures, without repeating the lead-in, and sets off TCBS view', () => {
+    const fixture = start(recommendationOverview());
+    const bbb = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="ticker-BBB"]') as HTMLElement;
+    const body = bbb.querySelector('[data-testid="content"]') as HTMLElement;
+
+    expect(text(body)).not.toContain('BBB - Nắm giữ -');
+    const bullets = body.querySelectorAll('[data-testid="facts"] li');
+    expect(bullets.length).toBe(3);
+    expect(text(bullets[0])).toContain('Synthetic recommendation text i3.');
+    const figures = [...body.querySelectorAll('strong')].map((s) => s.textContent?.trim());
+    expect(figures).toContain('1.234 tỷ đồng');
+    expect(figures).toContain('+12%');
+    expect(figures).not.toContain('11/2026');
+    expect(text(body.querySelector('[data-testid="view"]'))).toContain("TCBS's view");
+    expect(text(body.querySelector('[data-testid="view"]'))).toContain('Chúng tôi đánh giá triển vọng ổn định.');
+
+    const readMore = body.querySelector('[data-testid="read-more"]') as HTMLButtonElement;
+    expect(text(readMore)).toContain('Read more (1)');
+    readMore.click();
+    fixture.detectChanges();
+    expect(body.querySelectorAll('[data-testid="facts"] li').length).toBe(4);
+    expect(text(readMore)).toContain('Show less');
+  });
+
+  it('filters by search text and by rating', () => {
+    const fixture = start(recommendationOverview());
+    const el: HTMLElement = fixture.nativeElement;
+    const search = el.querySelector('[data-testid="search"]') as HTMLInputElement;
+
+    search.value = 'doanh thu';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="ticker-BBB"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="ticker-AAA"]')).toBeNull();
+
+    search.value = '';
+    search.dispatchEvent(new Event('input'));
+    const select = el.querySelector('[data-testid="rating-filter"]') as HTMLSelectElement;
+    expect([...select.options].map((o) => o.value)).toEqual(['', 'Chờ mua', 'Nắm giữ', 'Theo dõi']);
+    select.value = 'Chờ mua';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="ticker-AAA"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="ticker-BBB"]')).toBeNull();
+    expect(el.querySelector('[data-testid="older"]')).toBeNull();
+
+    search.value = 'zzz';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="no-match"]')).not.toBeNull();
+    (el.querySelector('[data-testid="no-match"] button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="ticker-BBB"]')).not.toBeNull();
   });
 
   it('hides older recommendations behind a toggle', () => {

@@ -25,6 +25,12 @@ email. The user wanted one page showing which stocks TCBS recommends now and wha
   the cost of a layout-specific parser).
 - **Third-party opinion.** The API, page and README say the ratings are TCBS's statement, never Investary's advice.
   A translation is shown only when the source published it, labelled as such (ADR 0014).
+- **Display for reading, never rewording.** The page shows one card per ticker. `features/recommendations/recommendation-text.ts`
+  structures the text deterministically in the browser: it drops the repeated `TICKER - rating - ` lead-in (only when it
+  names the shown ticker and rating), splits sentences into bullets, sets off sentences in TCBS's own voice
+  (`Chúng tôi …`, `We …`) under "TCBS's view", and emphasises figures. Joining the pieces gives back the source text.
+  The page has search and a rating filter (exact source wording), and a "Previously: …" line when the latest rating
+  differs from the one before (exact string compare). Ratings never get a colour or category.
 - `GET /api/v1/recommendations` is read-only and, like `GET /api/v1/allocations`, is not local-only.
 
 ## Consequences

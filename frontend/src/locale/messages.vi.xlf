@@ -13453,5 +13453,113 @@
         <target>Không tải được các khuyến nghị.</target>
       </segment>
     </unit>
+    <unit id="recommendations.previously">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:44,46</note>
+      </notes>
+      <segment>
+        <source>Previously: <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ p.rating }}"/></pc> (<ph id="2" equiv="INTERPOLATION_1" disp="{{ p.publishedAt | date: &apos;dd/MM/yyyy&apos; }}"/>)</source>
+        <target>Trước đó: <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ p.rating }}"/></pc> (<ph id="2" equiv="INTERPOLATION_1" disp="{{ p.publishedAt | date: &apos;dd/MM/yyyy&apos; }}"/>)</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.showLess">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:62,64</note>
+      </notes>
+      <segment>
+        <source>Show less</source>
+        <target>Thu gọn</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.readMore">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:64,65</note>
+      </notes>
+      <segment>
+        <source>Read more (<ph id="0" equiv="INTERPOLATION" disp="{{ facts.length - visibleFacts }}"/>)</source>
+        <target>Xem thêm (<ph id="0" equiv="INTERPOLATION" disp="{{ facts.length - visibleFacts }}"/>)</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.tcbsView">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:71,72</note>
+      </notes>
+      <segment>
+        <source>TCBS&apos;s view</source>
+        <target>TCBS nhận định</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.changed">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:109,111</note>
+      </notes>
+      <segment>
+        <source>changed</source>
+        <target>thay đổi</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.search">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:131,132</note>
+      </notes>
+      <segment>
+        <source>Search ticker or text</source>
+        <target>Tìm mã hoặc nội dung</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.searchPlaceholder">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:132</note>
+      </notes>
+      <segment>
+        <source>e.g. FPT</source>
+        <target>ví dụ FPT</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.ratingFilter">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:136,137</note>
+      </notes>
+      <segment>
+        <source>TCBS rating</source>
+        <target>Đánh giá của TCBS</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.allRatings">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:138,139</note>
+      </notes>
+      <segment>
+        <source>All ratings</source>
+        <target>Tất cả đánh giá</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.noMatch">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:148</note>
+      </notes>
+      <segment>
+        <source>No matching recommendations</source>
+        <target>Không có khuyến nghị phù hợp</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.clearFilters">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:149,151</note>
+      </notes>
+      <segment>
+        <source>Clear filters</source>
+        <target>Xoá bộ lọc</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.noCurrentMatch">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:160,162</note>
+      </notes>
+      <segment>
+        <source>No current recommendation matches the filters.</source>
+        <target>Không có khuyến nghị hiện tại nào khớp bộ lọc.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

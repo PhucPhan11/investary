@@ -2018,55 +2018,125 @@ h3 {
 
 // ---- Brokerage stock recommendations (ADR 0019) ---------------------------
 
-.recommendations {
+// Cards are deliberately neutral: a rating is TCBS's wording, never mapped to a colour or signal.
+.recommendation-grid {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 1rem;
+  align-items: start;
 }
 
-.recommendation {
-  padding: 0.85rem 0;
-  border-top: 1px solid var(--gray-200);
-
-  &:first-child {
-    border-top: none;
-  }
+.recommendation-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
 
   &--older {
     opacity: 0.85;
+    background: var(--gray-50);
   }
 
   &__head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.45rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--gray-200);
   }
 
   &__ticker {
-    font-size: 1.15rem;
+    font-size: 1.3rem;
     font-weight: 700;
     color: var(--navy-700);
-    letter-spacing: 0.03em;
+    letter-spacing: 0.04em;
   }
 
   &__date {
     margin-left: auto;
+    font-size: 0.85rem;
   }
 
-  &__content {
-    margin: 0.5rem 0;
-    white-space: pre-line;
+  &__previous {
+    margin: 0;
+    color: var(--gray-500);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    line-height: 1.55;
+  }
+
+  &__facts {
+    margin: 0;
+    padding-left: 1.15rem;
+
+    li + li {
+      margin-top: 0.35rem;
+    }
+  }
+
+  &__figure {
+    color: var(--navy-700);
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  &__view {
+    border-left: 3px solid var(--green-600);
+    background: var(--gray-50);
+    border-radius: 0 6px 6px 0;
+    padding: 0.55rem 0.8rem;
+
+    p {
+      margin: 0.25rem 0 0;
+    }
+  }
+
+  &__view-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--green-600);
   }
 
   &__links {
-    font-size: 0.85rem;
-    margin-bottom: 0.25rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--gray-200);
   }
 
-  &__history {
-    margin: 0.5rem 0 0;
-    padding-left: 1.25rem;
+  &__timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 0.85rem;
+    border-left: 2px solid var(--gray-200);
     font-size: 0.85rem;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.2rem 0;
+    }
+  }
+
+  &__timeline-changed strong {
+    color: var(--navy-700);
+  }
+
+  > .btn {
+    align-self: flex-start;
   }
 }

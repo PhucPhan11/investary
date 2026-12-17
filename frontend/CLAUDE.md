@@ -63,3 +63,7 @@
 - Brokerage allocation: `features/allocation/allocation-page.ts` (`/allocation`) and a Dashboard card; the bar is
   `shared/components/split-bar.ts` (CSS widths, no chart library). Fixtures in `testing/allocation-fixtures.ts`. Always show
   the figures as TCBS's opinion and label chart-derived weeks.
+- Brokerage recommendations: `features/recommendations/recommendation-page.ts` (`/recommendations`), a card grid with
+  search and a rating filter. The text is split for reading by `recommendation-text.ts`: lead-in strip, sentences, the
+  "TCBS's view" sentences and figures. It is deterministic and loses no text. Never colour-code or categorise a rating.
+  Fixtures are in `testing/recommendation-fixtures.ts`.

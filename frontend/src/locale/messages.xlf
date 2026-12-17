@@ -10724,23 +10724,55 @@
     </unit>
     <unit id="recommendations.olderBadge">
       <notes>
-        <note category="location">src/app/features/recommendations/recommendation-page.html:27,30</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:38,40</note>
       </notes>
       <segment>
         <source>Older</source>
       </segment>
     </unit>
+    <unit id="recommendations.previously">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:44,46</note>
+      </notes>
+      <segment>
+        <source>Previously: <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ p.rating }}"/></pc> (<ph id="2" equiv="INTERPOLATION_1" disp="{{ p.publishedAt | date: &apos;dd/MM/yyyy&apos; }}"/>)</source>
+      </segment>
+    </unit>
     <unit id="recommendations.sourceTranslation">
       <notes>
-        <note category="location">src/app/features/recommendations/recommendation-page.html:30,32</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:47,50</note>
       </notes>
       <segment>
         <source>Source-provided translation (<ph id="0" equiv="INTERPOLATION" disp="{{ language }}"/>)</source>
       </segment>
     </unit>
+    <unit id="recommendations.showLess">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:62,64</note>
+      </notes>
+      <segment>
+        <source>Show less</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.readMore">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:64,65</note>
+      </notes>
+      <segment>
+        <source>Read more (<ph id="0" equiv="INTERPOLATION" disp="{{ facts.length - visibleFacts }}"/>)</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.tcbsView">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:71,72</note>
+      </notes>
+      <segment>
+        <source>TCBS&apos;s view</source>
+      </segment>
+    </unit>
     <unit id="recommendations.openEmail">
       <notes>
-        <note category="location">src/app/features/recommendations/recommendation-page.html:39,40</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:80,81</note>
       </notes>
       <segment>
         <source>Open the email</source>
@@ -10748,7 +10780,7 @@
     </unit>
     <unit id="recommendations.report">
       <notes>
-        <note category="location">src/app/features/recommendations/recommendation-page.html:42,43</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:83,84</note>
       </notes>
       <segment>
         <source>TCBS report</source>
@@ -10756,7 +10788,7 @@
     </unit>
     <unit id="recommendations.hideHistory">
       <notes>
-        <note category="location">src/app/features/recommendations/recommendation-page.html:54,56</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:96,98</note>
       </notes>
       <segment>
         <source>Hide earlier ratings</source>
@@ -10764,15 +10796,23 @@
     </unit>
     <unit id="recommendations.showHistory">
       <notes>
-        <note category="location">src/app/features/recommendations/recommendation-page.html:56,57</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:98,99</note>
       </notes>
       <segment>
         <source>Earlier ratings (<ph id="0" equiv="INTERPOLATION" disp="{{ t.history.length - 1 }}"/>)</source>
       </segment>
     </unit>
+    <unit id="recommendations.changed">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:109,111</note>
+      </notes>
+      <segment>
+        <source>changed</source>
+      </segment>
+    </unit>
     <unit id="recommendations.email">
       <notes>
-        <note category="location">src/app/features/recommendations/recommendation-page.html:64,67</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:111,113</note>
       </notes>
       <segment>
         <source>email</source>
@@ -10780,7 +10820,7 @@
     </unit>
     <unit id="recommendations.loading">
       <notes>
-        <note category="location">src/app/features/recommendations/recommendation-page.html:74,76</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:122,124</note>
       </notes>
       <segment>
         <source>Loading recommendations…</source>
@@ -10788,7 +10828,7 @@
     </unit>
     <unit id="recommendations.empty">
       <notes>
-        <note category="location">src/app/features/recommendations/recommendation-page.html:78</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:126</note>
       </notes>
       <segment>
         <source>No TCBS recommendations yet</source>
@@ -10796,15 +10836,63 @@
     </unit>
     <unit id="recommendations.emptyHelp">
       <notes>
-        <note category="location">src/app/features/recommendations/recommendation-page.html:78,79</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:126,127</note>
       </notes>
       <segment>
         <source>Import or sync the TCBS newsletters; recommendations written as &quot;TICKER - rating - text&quot; appear here.</source>
       </segment>
     </unit>
+    <unit id="recommendations.search">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:131,132</note>
+      </notes>
+      <segment>
+        <source>Search ticker or text</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.searchPlaceholder">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:132</note>
+      </notes>
+      <segment>
+        <source>e.g. FPT</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.ratingFilter">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:136,137</note>
+      </notes>
+      <segment>
+        <source>TCBS rating</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.allRatings">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:138,139</note>
+      </notes>
+      <segment>
+        <source>All ratings</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.noMatch">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:148</note>
+      </notes>
+      <segment>
+        <source>No matching recommendations</source>
+      </segment>
+    </unit>
+    <unit id="recommendations.clearFilters">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:149,151</note>
+      </notes>
+      <segment>
+        <source>Clear filters</source>
+      </segment>
+    </unit>
     <unit id="recommendations.current">
       <notes>
-        <note category="location">src/app/features/recommendations/recommendation-page.html:83,84</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:155,156</note>
       </notes>
       <segment>
         <source>Current recommendations</source>
@@ -10812,15 +10900,23 @@
     </unit>
     <unit id="recommendations.window">
       <notes>
-        <note category="location">src/app/features/recommendations/recommendation-page.html:84,85</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:156,157</note>
       </notes>
       <segment>
         <source>Newest rating per stock within the last <ph id="0" equiv="INTERPOLATION" disp="{{ o.windowDays }}"/> days</source>
       </segment>
     </unit>
+    <unit id="recommendations.noCurrentMatch">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:160,162</note>
+      </notes>
+      <segment>
+        <source>No current recommendation matches the filters.</source>
+      </segment>
+    </unit>
     <unit id="recommendations.noCurrent">
       <notes>
-        <note category="location">src/app/features/recommendations/recommendation-page.html:87,88</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:162,164</note>
       </notes>
       <segment>
         <source>TCBS has not recommended a stock in its newsletters in the last <ph id="0" equiv="INTERPOLATION" disp="{{ o.windowDays }}"/> days.</source>
@@ -10828,7 +10924,7 @@
     </unit>
     <unit id="recommendations.hideOlder">
       <notes>
-        <note category="location">src/app/features/recommendations/recommendation-page.html:101,103</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:177,179</note>
       </notes>
       <segment>
         <source>Hide older recommendations</source>
@@ -10836,7 +10932,7 @@
     </unit>
     <unit id="recommendations.showOlder">
       <notes>
-        <note category="location">src/app/features/recommendations/recommendation-page.html:103,104</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:179,180</note>
       </notes>
       <segment>
         <source>Show older recommendations (<ph id="0" equiv="INTERPOLATION" disp="{{ older().length }}"/>)</source>
@@ -10844,7 +10940,7 @@
     </unit>
     <unit id="recommendations.error.load">
       <notes>
-        <note category="location">src/app/features/recommendations/recommendation-page.ts:46</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.ts:84</note>
       </notes>
       <segment>
         <source>Could not load the recommendations.</source>
