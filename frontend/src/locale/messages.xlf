@@ -2571,7 +2571,7 @@
     <unit id="nav.briefs">
       <notes>
         <note category="location">src/app/features/automation/automation-settings.ts:25</note>
-        <note category="location">src/app/layout/shell.ts:39,40</note>
+        <note category="location">src/app/layout/shell.ts:31</note>
       </notes>
       <segment>
         <source>Daily brief</source>
@@ -5296,7 +5296,7 @@
     <unit id="nav.documents">
       <notes>
         <note category="location">src/app/features/documents/document-library.html:3,4</note>
-        <note category="location">src/app/layout/shell.ts:34,35</note>
+        <note category="location">src/app/layout/shell.ts:29</note>
       </notes>
       <segment>
         <source>Document library</source>
@@ -11006,81 +11006,33 @@
         <source>Could not load the recommendations.</source>
       </segment>
     </unit>
-    <unit id="shell.home">
-      <notes>
-        <note category="location">src/app/layout/shell.ts:14</note>
-      </notes>
-      <segment>
-        <source>Investary home</source>
-      </segment>
-    </unit>
-    <unit id="shell.menu">
-      <notes>
-        <note category="location">src/app/layout/shell.ts:30,32</note>
-      </notes>
-      <segment>
-        <source> Menu </source>
-      </segment>
-    </unit>
     <unit id="nav.dashboard">
       <notes>
-        <note category="location">src/app/layout/shell.ts:33,34</note>
+        <note category="location">src/app/layout/shell.ts:23</note>
       </notes>
       <segment>
         <source>Dashboard</source>
       </segment>
     </unit>
+    <unit id="nav.group.research">
+      <notes>
+        <note category="location">src/app/layout/shell.ts:27</note>
+      </notes>
+      <segment>
+        <source>Research</source>
+      </segment>
+    </unit>
     <unit id="nav.emails">
       <notes>
-        <note category="location">src/app/layout/shell.ts:35,36</note>
+        <note category="location">src/app/layout/shell.ts:30</note>
       </notes>
       <segment>
         <source>Email research</source>
       </segment>
     </unit>
-    <unit id="nav.portfolios">
-      <notes>
-        <note category="location">src/app/layout/shell.ts:36,37</note>
-      </notes>
-      <segment>
-        <source>Portfolios</source>
-      </segment>
-    </unit>
-    <unit id="nav.journal">
-      <notes>
-        <note category="location">src/app/layout/shell.ts:37,38</note>
-      </notes>
-      <segment>
-        <source>Journal</source>
-      </segment>
-    </unit>
-    <unit id="nav.profile">
-      <notes>
-        <note category="location">src/app/layout/shell.ts:38,39</note>
-      </notes>
-      <segment>
-        <source>Profile</source>
-      </segment>
-    </unit>
-    <unit id="nav.allocation">
-      <notes>
-        <note category="location">src/app/layout/shell.ts:40,41</note>
-      </notes>
-      <segment>
-        <source>TCBS allocation</source>
-      </segment>
-    </unit>
-    <unit id="nav.recommendations">
-      <notes>
-        <note category="location">src/app/layout/shell.ts:41,42</note>
-      </notes>
-      <segment>
-        <source>TCBS recommendations</source>
-      </segment>
-    </unit>
     <unit id="nav.assistant">
       <notes>
-        <note category="location">src/app/layout/shell.ts:42,43</note>
+        <note category="location">src/app/layout/shell.ts:32</note>
       </notes>
       <segment>
         <source>Research assistant</source>
@@ -11088,7 +11040,7 @@
     </unit>
     <unit id="nav.notebooks">
       <notes>
-        <note category="location">src/app/layout/shell.ts:43,44</note>
+        <note category="location">src/app/layout/shell.ts:33</note>
       </notes>
       <segment>
         <source>Notebooks</source>
@@ -11096,23 +11048,95 @@
     </unit>
     <unit id="nav.notes">
       <notes>
-        <note category="location">src/app/layout/shell.ts:44,45</note>
+        <note category="location">src/app/layout/shell.ts:34</note>
       </notes>
       <segment>
         <source>Notes</source>
       </segment>
     </unit>
+    <unit id="nav.group.tcbs">
+      <notes>
+        <note category="location">src/app/layout/shell.ts:40</note>
+      </notes>
+      <segment>
+        <source>TCBS</source>
+      </segment>
+    </unit>
+    <unit id="nav.allocation">
+      <notes>
+        <note category="location">src/app/layout/shell.ts:42</note>
+      </notes>
+      <segment>
+        <source>TCBS allocation</source>
+      </segment>
+    </unit>
+    <unit id="nav.recommendations">
+      <notes>
+        <note category="location">src/app/layout/shell.ts:43</note>
+      </notes>
+      <segment>
+        <source>TCBS recommendations</source>
+      </segment>
+    </unit>
+    <unit id="nav.group.investing">
+      <notes>
+        <note category="location">src/app/layout/shell.ts:49</note>
+      </notes>
+      <segment>
+        <source>Investing</source>
+      </segment>
+    </unit>
+    <unit id="nav.portfolios">
+      <notes>
+        <note category="location">src/app/layout/shell.ts:51</note>
+      </notes>
+      <segment>
+        <source>Portfolios</source>
+      </segment>
+    </unit>
+    <unit id="nav.journal">
+      <notes>
+        <note category="location">src/app/layout/shell.ts:52</note>
+      </notes>
+      <segment>
+        <source>Journal</source>
+      </segment>
+    </unit>
+    <unit id="nav.profile">
+      <notes>
+        <note category="location">src/app/layout/shell.ts:53</note>
+      </notes>
+      <segment>
+        <source>Profile</source>
+      </segment>
+    </unit>
     <unit id="nav.automation">
       <notes>
-        <note category="location">src/app/layout/shell.ts:45,47</note>
+        <note category="location">src/app/layout/shell.ts:56</note>
       </notes>
       <segment>
         <source>Automation</source>
       </segment>
     </unit>
+    <unit id="shell.home">
+      <notes>
+        <note category="location">src/app/layout/shell.ts:71</note>
+      </notes>
+      <segment>
+        <source>Investary home</source>
+      </segment>
+    </unit>
+    <unit id="shell.menu">
+      <notes>
+        <note category="location">src/app/layout/shell.ts:87,89</note>
+      </notes>
+      <segment>
+        <source> Menu </source>
+      </segment>
+    </unit>
     <unit id="shell.language">
       <notes>
-        <note category="location">src/app/layout/shell.ts:47</note>
+        <note category="location">src/app/layout/shell.ts:117</note>
       </notes>
       <segment>
         <source>Language</source>
@@ -11120,7 +11144,7 @@
     </unit>
     <unit id="shell.footer">
       <notes>
-        <note category="location">src/app/layout/shell.ts:69,72</note>
+        <note category="location">src/app/layout/shell.ts:140,143</note>
       </notes>
       <segment>
         <source> Investary · Phase 5 · local single-user mode, no authentication · not investment advice </source>
@@ -11128,7 +11152,7 @@
     </unit>
     <unit id="shell.switchToEnglish">
       <notes>
-        <note category="location">src/app/layout/shell.ts:81</note>
+        <note category="location">src/app/layout/shell.ts:156</note>
       </notes>
       <segment>
         <source>Switch to English</source>
@@ -11136,7 +11160,7 @@
     </unit>
     <unit id="shell.switchToVietnamese">
       <notes>
-        <note category="location">src/app/layout/shell.ts:82</note>
+        <note category="location">src/app/layout/shell.ts:157</note>
       </notes>
       <segment>
         <source>Switch to Vietnamese</source>

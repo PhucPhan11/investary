@@ -13628,5 +13628,32 @@
         <target>Màu cho biết bản tin mới đến đâu và TCBS có đổi đánh giá không; không phải tín hiệu.</target>
       </segment>
     </unit>
+    <unit id="nav.group.research">
+      <notes>
+        <note category="location">src/app/layout/shell.ts:27</note>
+      </notes>
+      <segment>
+        <source>Research</source>
+        <target>Nghiên cứu</target>
+      </segment>
+    </unit>
+    <unit id="nav.group.tcbs">
+      <notes>
+        <note category="location">src/app/layout/shell.ts:40</note>
+      </notes>
+      <segment>
+        <source>TCBS</source>
+        <target>TCBS</target>
+      </segment>
+    </unit>
+    <unit id="nav.group.investing">
+      <notes>
+        <note category="location">src/app/layout/shell.ts:49</note>
+      </notes>
+      <segment>
+        <source>Investing</source>
+        <target>Đầu tư</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

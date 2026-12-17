@@ -13,6 +13,8 @@
 - **Layout:** `core/` holds API services, models and `error-message.ts`; `shared/` holds `Alert`,
   `EmptyState`, `Pager`, `StatusBadge` and pipes; `features/<area>/` holds the lazy-loaded routes in
   `app.routes.ts`.
+- **Top bar:** `layout/shell.ts` `navItems()` has Dashboard, then the dropdown groups Research, TCBS and Investing, then
+  Automation. Put a new page in a group, not at the top level, so the bar stays on one row.
 - **Route params** bind to `input.required<string>()` (`withComponentInputBinding()`).
 - **HttpClient** uses the default XHR backend; it reports upload progress, fetch does not.
 - **Styling:** global tokens and classes in `src/styles.scss` (navy / white / green). Component style
