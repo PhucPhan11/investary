@@ -31,6 +31,14 @@ email. The user wanted one page showing which stocks TCBS recommends now and wha
   (`Chúng tôi …`, `We …`) under "TCBS's view", and emphasises figures. Joining the pieces gives back the source text.
   The page has search and a rating filter (exact source wording), and a "Previously: …" line when the latest rating
   differs from the one before (exact string compare). Ratings never get a colour or category.
+- **Card colours are newsletter facts.** Each stock is a separate card, coloured by a status computed from stored dates
+  and ratings only. The first that applies wins:
+  - *rating changed:* it differs from the previous newsletter;
+  - *new:* published at most 7 days before the server's `asOf`;
+  - *current:* inside the window;
+  - *older:* everything else.
+  The palette avoids green, red and amber, the rating badge stays neutral, and a legend says the colours are not a
+  signal.
 - `GET /api/v1/recommendations` is read-only and, like `GET /api/v1/allocations`, is not local-only.
 
 ## Consequences

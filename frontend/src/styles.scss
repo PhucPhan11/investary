@@ -12,6 +12,11 @@
   --gray-50: #f6f8fb;
   --gray-200: #e3e8ef;
   --gray-500: #6b7686;
+  // Recommendation card statuses (freshness / rating change; deliberately not green, red or amber).
+  --violet-600: #6d4bb5;
+  --violet-50: #f2edfb;
+  --slate-500: #4f6b7a;
+  --slate-50: #eef3f5;
   --text: #13233b;
   --radius: 10px;
   --shadow: 0 1px 2px rgb(11 31 58 / 6%), 0 4px 16px rgb(11 31 58 / 5%);
@@ -84,7 +89,7 @@ h3 {
   z-index: 10;
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 1.5rem;
   padding: 0 clamp(1rem, 4vw, 2.5rem);
   height: 60px;
   background: var(--navy-900);
@@ -114,9 +119,13 @@ h3 {
   }
 }
 
+// Top-level items: a few links plus groups whose pages open in a dropdown (layout/shell.ts navItems()).
 .nav {
   display: flex;
+  align-items: center;
   gap: 0.25rem;
+  flex: 1;
+  min-width: 0;
 
   &__link {
     padding: 0.45rem 0.85rem;
@@ -124,6 +133,7 @@ h3 {
     color: rgb(255 255 255 / 75%);
     text-decoration: none;
     font-weight: 500;
+    white-space: nowrap;
 
     &:hover {
       color: #fff;
@@ -136,6 +146,92 @@ h3 {
       box-shadow: inset 0 -2px 0 var(--green-600);
     }
   }
+
+  &__group {
+    position: relative;
+  }
+
+  &__group-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+
+    &::after {
+      content: "";
+      width: 0.4rem;
+      height: 0.4rem;
+      margin-top: -0.2rem;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(45deg);
+      transition: transform 0.15s ease;
+    }
+  }
+
+  &__group--open &__group-toggle {
+    color: #fff;
+    background: rgb(255 255 255 / 12%);
+
+    &::after {
+      margin-top: 0.2rem;
+      transform: rotate(-135deg);
+    }
+  }
+
+  &__menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    z-index: 20;
+    min-width: 220px;
+    margin: 0;
+    padding: 0.4rem;
+    list-style: none;
+    background: #fff;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 6px rgb(11 31 58 / 8%), 0 12px 32px rgb(11 31 58 / 14%);
+  }
+
+  &__group--open &__menu {
+    display: block;
+  }
+
+  &__menu-link {
+    display: block;
+    padding: 0.5rem 0.9rem;
+    border-left: 3px solid transparent;
+    border-radius: 6px;
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--gray-50);
+      color: var(--navy-700);
+    }
+
+    &--active {
+      background: var(--navy-100);
+      border-left-color: var(--green-600);
+      color: var(--navy-700);
+      font-weight: 600;
+    }
+  }
+}
+
+.topbar__end {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
 }
 
 .topbar__toggle {
@@ -1377,7 +1473,6 @@ h3 {
 
 .lang-switch {
   display: inline-flex;
-  margin-left: auto;
   border: 1px solid rgb(255 255 255 / 30%);
   border-radius: 8px;
   overflow: hidden;
@@ -1404,7 +1499,6 @@ h3 {
 
 .bell {
   position: relative;
-  margin-left: -1rem;
 
   &__button {
     position: relative;
@@ -1735,19 +1829,13 @@ h3 {
     display: inline-block;
   }
 
-  .lang-switch {
-    margin-left: 0;
-  }
-
-  .bell {
-    margin-left: 0;
-  }
 
   .limit-list li {
     grid-template-columns: 1fr;
     gap: 0.3rem;
   }
 
+  // Mobile: the Menu button opens one panel; groups become labelled sections with all their links shown.
   .nav {
     display: none;
     position: absolute;
@@ -1755,12 +1843,65 @@ h3 {
     left: 0;
     right: 0;
     flex-direction: column;
+    align-items: stretch;
+    max-height: calc(100vh - 60px);
+    overflow-y: auto;
     padding: 0.5rem 1rem 1rem;
     background: var(--navy-900);
 
     &--open {
       display: flex;
     }
+
+    &__group-toggle {
+      pointer-events: none;
+      margin-top: 0.5rem;
+      padding-bottom: 0.2rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgb(255 255 255 / 55%);
+      background: transparent;
+      box-shadow: none;
+
+      &::after {
+        display: none;
+      }
+    }
+
+    &__group--open &__group-toggle {
+      background: transparent;
+    }
+
+    &__menu {
+      display: block;
+      position: static;
+      min-width: 0;
+      padding: 0 0 0 0.75rem;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+    }
+
+    &__menu-link {
+      color: rgb(255 255 255 / 80%);
+
+      &:hover,
+      &:focus-visible {
+        background: rgb(255 255 255 / 8%);
+        color: #fff;
+      }
+
+      &--active {
+        background: rgb(255 255 255 / 12%);
+        color: #fff;
+      }
+    }
+  }
+
+  .topbar__end {
+    margin-left: 0;
   }
 
   .card {
@@ -2019,13 +2160,84 @@ h3 {
 // ---- Brokerage stock recommendations (ADR 0019) ---------------------------
 
 // Cards are deliberately neutral: a rating is TCBS's wording, never mapped to a colour or signal.
+// Card colours show newsletter facts (rating changed, how recent), never the rating itself.
+.recommendation-card--changed,
+.status-pill--changed {
+  --status-color: var(--violet-600);
+  --status-tint: var(--violet-50);
+}
+
+.recommendation-card--new,
+.status-pill--new {
+  --status-color: var(--navy-500);
+  --status-tint: var(--navy-100);
+}
+
+.recommendation-card--current,
+.status-pill--current {
+  --status-color: var(--slate-500);
+  --status-tint: var(--slate-50);
+}
+
+.recommendation-card--older,
+.status-pill--older {
+  --status-color: var(--gray-500);
+  --status-tint: var(--gray-50);
+}
+
+.recommendation-section {
+  margin-bottom: 1.75rem;
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1rem;
+    margin-bottom: 0.85rem;
+  }
+}
+
+.recommendation-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: -0.25rem 0 1.25rem;
+
+  &__title {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.12rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  color: var(--status-color);
+  background: var(--status-tint);
+}
+
 .recommendation-grid {
   list-style: none;
-  margin: 0;
+  margin: 1rem 0 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  gap: 1rem;
+  gap: 1.25rem;
   align-items: start;
 }
 
@@ -2035,12 +2247,19 @@ h3 {
   gap: 0.6rem;
   background: #fff;
   border: 1px solid var(--gray-200);
+  border-left: 5px solid var(--status-color);
   border-radius: var(--radius);
-  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow);
+  padding: 0 1.1rem 1rem;
+  overflow: hidden;
+  transition: box-shadow 0.15s ease;
+
+  &:hover {
+    box-shadow: 0 2px 4px rgb(11 31 58 / 8%), 0 8px 24px rgb(11 31 58 / 10%);
+  }
 
   &--older {
     opacity: 0.85;
-    background: var(--gray-50);
   }
 
   &__head {
@@ -2048,7 +2267,9 @@ h3 {
     flex-wrap: wrap;
     align-items: center;
     gap: 0.45rem;
-    padding-bottom: 0.55rem;
+    margin: 0 -1.1rem;
+    padding: 0.7rem 1.1rem;
+    background: var(--status-tint);
     border-bottom: 1px solid var(--gray-200);
   }
 

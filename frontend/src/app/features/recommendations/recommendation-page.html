@@ -21,21 +21,35 @@
   }
 </ng-template>
 
+<ng-template #statusLabel let-s>
+  @if (s === 'changed') {
+    <ng-container i18n="@@recommendations.status.changed">Rating changed</ng-container>
+  } @else if (s === 'new') {
+    <ng-container i18n="@@recommendations.status.new">New this week</ng-container>
+  } @else if (s === 'current') {
+    <ng-container i18n="@@recommendations.status.current">Current</ng-container>
+  } @else {
+    <ng-container i18n="@@recommendations.status.older">Older</ng-container>
+  }
+</ng-template>
+
+<ng-template #statusPill let-s>
+  <span class="status-pill status-pill--{{ s }}" data-testid="status"><ng-container *ngTemplateOutlet="statusLabel; context: { $implicit: s }" /></span>
+</ng-template>
+
 <ng-template #tickerCard let-c>
   @let t = c.ticker;
   @let facts = c.text.facts;
   @let more = isReadingMore(t.ticker);
-  <li class="recommendation-card" [class.recommendation-card--older]="!t.current" [attr.data-testid]="'ticker-' + t.ticker">
+  <li class="recommendation-card recommendation-card--{{ c.status }}"[attr.data-testid]="'ticker-' + t.ticker">
     <div class="recommendation-card__head">
       <span class="recommendation-card__ticker">{{ t.ticker }}</span>
+      <ng-container *ngTemplateOutlet="statusPill; context: { $implicit: c.status }" />
       @if (c.translation?.sourceRecommendation; as translatedRating) {
         <span class="badge badge--info" data-testid="rating">{{ translatedRating }}</span>
         <span class="muted small">({{ t.latest.language }}: {{ t.latest.rating }})</span>
       } @else if (t.latest.rating) {
         <span class="badge badge--info" data-testid="rating">{{ t.latest.rating }}</span>
-      }
-      @if (!t.current) {
-        <span class="badge badge--muted" i18n="@@recommendations.olderBadge">Older</span>
       }
       <span class="muted recommendation-card__date">{{ t.latest.publishedAt | date: 'dd/MM/yyyy' }}</span>
     </div>
@@ -141,6 +155,24 @@
           }
         </select>
       </label>
+      <label class="field">
+        <span class="field__label" i18n="@@recommendations.statusFilter">Status</span>
+        <select class="input" data-testid="status-filter" [value]="status()" (change)="setStatus($any($event.target).value)">
+          <option value="" i18n="@@recommendations.allStatuses">All statuses</option>
+          <option value="changed" i18n="@@recommendations.status.changed">Rating changed</option>
+          <option value="new" i18n="@@recommendations.status.new">New this week</option>
+          <option value="current" i18n="@@recommendations.status.current">Current</option>
+          <option value="older" i18n="@@recommendations.status.older">Older</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="recommendation-legend" data-testid="legend">
+      <span class="recommendation-legend__title" i18n="@@recommendations.legend">Colours:</span>
+      @for (s of statuses; track s) {
+        <ng-container *ngTemplateOutlet="statusPill; context: { $implicit: s }" />
+      }
+      <span class="muted small" i18n="@@recommendations.legendNote">Colours show how recent the newsletter is and whether TCBS changed its rating; they are not a signal.</span>
     </div>
 
     @if (filtering() && current().length === 0 && older().length === 0) {
@@ -150,8 +182,8 @@
         </app-empty-state>
       </section>
     } @else {
-      <section class="card" data-testid="current">
-        <div class="card__header">
+      <section class="recommendation-section" data-testid="current">
+        <div class="recommendation-section__header">
           <h2 class="card__title" i18n="@@recommendations.current">Current recommendations</h2>
           <span class="muted" i18n="@@recommendations.window">Newest rating per stock within the last {{ o.windowDays }} days</span>
         </div>
@@ -171,7 +203,7 @@
       </section>
 
       @if (older().length > 0) {
-        <section class="card" data-testid="older">
+        <section class="recommendation-section" data-testid="older">
           <button type="button" class="btn btn--ghost" (click)="showOlder.set(!showOlder())" [attr.aria-expanded]="showOlder()" data-testid="toggle-older">
             @if (showOlder()) {
               <ng-container i18n="@@recommendations.hideOlder">Hide older recommendations</ng-container>

@@ -104,6 +104,44 @@ describe('RecommendationPage', () => {
     expect(text(readMore)).toContain('Show less');
   });
 
+  it('colours each card by freshness and rating change, never by the rating, with a legend', () => {
+    const fixture = start(recommendationOverview());
+    const el: HTMLElement = fixture.nativeElement;
+    (el.querySelector('[data-testid="toggle-older"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const expected: Record<string, [string, string]> = {
+      AAA: ['changed', 'Rating changed'], // also within NEW_DAYS: changed wins
+      BBB: ['new', 'New this week'],
+      DDD: ['current', 'Current'],
+      CCC: ['older', 'Older'],
+    };
+    for (const [ticker, [status, label]] of Object.entries(expected)) {
+      const card = el.querySelector(`[data-testid="ticker-${ticker}"]`) as HTMLElement;
+      expect(card.classList).toContain(`recommendation-card--${status}`);
+      expect(text(card.querySelector('[data-testid="status"]'))).toContain(label);
+      expect(card.querySelector('[data-testid="rating"]')?.className).toBe('badge badge--info');
+    }
+
+    const legend = el.querySelector('[data-testid="legend"]') as HTMLElement;
+    expect(legend.querySelectorAll('[data-testid="status"]').length).toBe(4);
+    expect(text(legend)).toContain('they are not a signal');
+  });
+
+  it('filters by status', () => {
+    const fixture = start(recommendationOverview());
+    const el: HTMLElement = fixture.nativeElement;
+    const select = el.querySelector('[data-testid="status-filter"]') as HTMLSelectElement;
+    select.value = 'current';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(el.querySelector('[data-testid="ticker-DDD"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="ticker-AAA"]')).toBeNull();
+    expect(el.querySelector('[data-testid="ticker-BBB"]')).toBeNull();
+    expect(el.querySelector('[data-testid="older"]')).toBeNull();
+  });
+
   it('filters by search text and by rating', () => {
     const fixture = start(recommendationOverview());
     const el: HTMLElement = fixture.nativeElement;

@@ -17,6 +17,19 @@ export const RECOMMENDATION_BROKERAGE = 'TCBS';
 /** Fact bullets shown on a card before "Read more". */
 export const VISIBLE_FACTS = 3;
 
+/** A latest rating at most this many days before the overview's `asOf` counts as new. */
+export const NEW_DAYS = 7;
+
+/**
+ * A card's colour: facts about the newsletters (rating changed, how recent), never TCBS's opinion. The first that applies
+ * wins: changed, new, current, older.
+ */
+export type CardStatus = 'changed' | 'new' | 'current' | 'older';
+
+export const CARD_STATUSES: readonly CardStatus[] = ['changed', 'new', 'current', 'older'];
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 /** A ticker prepared for its card: the text to show (original or source translation), split for reading. */
 interface TickerCard {
   ticker: TickerRecommendation;
@@ -28,6 +41,7 @@ interface TickerCard {
   previous: RecommendationEntry | null;
   /** Lower-cased, accent-free ticker + text, for the search box. */
   haystack: string;
+  status: CardStatus;
 }
 
 /**
@@ -52,6 +66,8 @@ export class RecommendationPage implements OnInit {
   protected readonly showOlder = signal(false);
   protected readonly query = signal('');
   protected readonly rating = signal('');
+  protected readonly status = signal<CardStatus | ''>('');
+  protected readonly statuses = CARD_STATUSES;
   private readonly expanded = signal<ReadonlySet<string>>(new Set());
   private readonly readMore = signal<ReadonlySet<string>>(new Set());
 
@@ -65,12 +81,16 @@ export class RecommendationPage implements OnInit {
   private readonly filtered = computed(() => {
     const words = fold(this.query()).split(' ').filter(Boolean);
     const rating = this.rating();
+    const status = this.status();
     return this.cards().filter(
-      (c) => (!rating || c.ticker.latest.rating === rating) && words.every((w) => c.haystack.includes(w)),
+      (c) =>
+        (!rating || c.ticker.latest.rating === rating) &&
+        (!status || c.status === status) &&
+        words.every((w) => c.haystack.includes(w)),
     );
   });
 
-  protected readonly filtering = computed(() => this.query().trim() !== '' || this.rating() !== '');
+  protected readonly filtering = computed(() => this.query().trim() !== '' || this.rating() !== '' || this.status() !== '');
   protected readonly current = computed(() => this.filtered().filter((c) => c.ticker.current));
   protected readonly older = computed(() => this.filtered().filter((c) => !c.ticker.current));
 
@@ -100,6 +120,11 @@ export class RecommendationPage implements OnInit {
   protected clearFilters(): void {
     this.query.set('');
     this.rating.set('');
+    this.status.set('');
+  }
+
+  protected setStatus(value: string): void {
+    this.status.set(CARD_STATUSES.includes(value as CardStatus) ? (value as CardStatus) : '');
   }
 
   protected isExpanded(ticker: string): boolean {
@@ -123,14 +148,23 @@ export class RecommendationPage implements OnInit {
     const content = translation?.content ?? t.latest.content;
     const text = structureRecommendation(content, t.ticker, [t.latest.rating, translation?.sourceRecommendation]);
     const before = t.history[1];
+    const previous = before && before.rating !== t.latest.rating ? before : null;
     return {
       ticker: t,
       translation,
       textLanguage: translation ? this.language : t.latest.language,
       text,
-      previous: before && before.rating !== t.latest.rating ? before : null,
+      previous,
       haystack: fold(`${t.ticker} ${content}`),
+      status: previous ? 'changed' : this.isNew(t.latest) ? 'new' : t.current ? 'current' : 'older',
     };
+  }
+
+  /** Published at most `NEW_DAYS` before the server's `asOf` (the server clock, not the browser's). */
+  private isNew(entry: RecommendationEntry): boolean {
+    const asOf = Date.parse(this.overview()?.asOf ?? '');
+    const published = Date.parse(entry.publishedAt ?? '');
+    return !Number.isNaN(asOf) && !Number.isNaN(published) && asOf - published <= NEW_DAYS * DAY_MS;
   }
 
   /** The source-published translation of an entry into the UI language, if any. */

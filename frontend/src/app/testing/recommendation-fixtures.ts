@@ -43,6 +43,14 @@ export function recommendationOverview(): RecommendationOverview {
         documents: [],
       },
       {
+        // Current (inside the window) but more than NEW_DAYS before asOf, rating unchanged.
+        ticker: 'DDD',
+        latest: entry('i5', 'Nắm giữ', '2026-11-25T02:00:00Z'),
+        current: true,
+        history: [entry('i5', 'Nắm giữ', '2026-11-25T02:00:00Z'), entry('i6', 'Nắm giữ', '2026-11-01T02:00:00Z')],
+        documents: [],
+      },
+      {
         ticker: 'CCC',
         latest: entry('i4', 'Theo dõi', '2026-10-01T02:00:00Z'),
         current: false,

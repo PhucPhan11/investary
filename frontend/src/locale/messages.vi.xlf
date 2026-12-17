@@ -13309,15 +13309,6 @@
         <target>Đây là khuyến nghị của TCBS (ý kiến bên thứ ba), không phải khuyến nghị của Investary. Đánh giá và nội dung được sao chép nguyên văn từ email.</target>
       </segment>
     </unit>
-    <unit id="recommendations.olderBadge">
-      <notes>
-        <note category="location">src/app/features/recommendations/recommendation-page.html:27,30</note>
-      </notes>
-      <segment>
-        <source>Older</source>
-        <target>Cũ hơn</target>
-      </segment>
-    </unit>
     <unit id="recommendations.sourceTranslation">
       <notes>
         <note category="location">src/app/features/recommendations/recommendation-page.html:30,32</note>
@@ -13559,6 +13550,82 @@
       <segment>
         <source>No current recommendation matches the filters.</source>
         <target>Không có khuyến nghị hiện tại nào khớp bộ lọc.</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.status.changed">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:26,28</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:162,163</note>
+      </notes>
+      <segment>
+        <source>Rating changed</source>
+        <target>Đổi đánh giá</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.status.new">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:28,29</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:163,164</note>
+      </notes>
+      <segment>
+        <source>New this week</source>
+        <target>Mới trong tuần</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.status.current">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:30,32</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:164,165</note>
+      </notes>
+      <segment>
+        <source>Current</source>
+        <target>Hiện tại</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.status.older">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:32,36</note>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:165,168</note>
+      </notes>
+      <segment>
+        <source>Older</source>
+        <target>Cũ hơn</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.statusFilter">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:159,160</note>
+      </notes>
+      <segment>
+        <source>Status</source>
+        <target>Trạng thái</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.allStatuses">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:161,162</note>
+      </notes>
+      <segment>
+        <source>All statuses</source>
+        <target>Tất cả trạng thái</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.legend">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:171,172</note>
+      </notes>
+      <segment>
+        <source>Colours:</source>
+        <target>Màu sắc:</target>
+      </segment>
+    </unit>
+    <unit id="recommendations.legendNote">
+      <notes>
+        <note category="location">src/app/features/recommendations/recommendation-page.html:175,178</note>
+      </notes>
+      <segment>
+        <source>Colours show how recent the newsletter is and whether TCBS changed its rating; they are not a signal.</source>
+        <target>Màu cho biết bản tin mới đến đâu và TCBS có đổi đánh giá không; không phải tín hiệu.</target>
       </segment>
     </unit>
   </file>
