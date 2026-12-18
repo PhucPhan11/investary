@@ -30,7 +30,9 @@
           </option>
           <option name="jreName" value="#USE_PROJECT_JDK" />
           <option name="mavenProperties">
-            <map />
+            <map>
+              <entry key="maven.test.skip" value="true" />
+            </map>
           </option>
           <option name="passParentEnv" value="true" />
           <option name="skipTests" value="true" />

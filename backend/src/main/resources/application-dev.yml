@@ -3,6 +3,15 @@
 spring:
   config:
     import: optional:file:../infrastructure/.env[.properties]
+  # Faster local startup (ADR 0021): beans are created on first use and warmed up in the background right after
+  # startup (common.config.LazyStartupConfiguration); Spring Data repositories are lazy too and Hibernate builds its EntityManagerFactory on a background thread.
+  # Set INVESTARY_LAZY_INIT=false to start eagerly like tests and the packaged jar.
+  main:
+    lazy-initialization: ${INVESTARY_LAZY_INIT:true}
+  data:
+    jpa:
+      repositories:
+        bootstrap-mode: lazy
   datasource:
     url: ${INVESTARY_DB_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:investary}}
     username: ${INVESTARY_DB_USERNAME:${POSTGRES_USER:investary}}
