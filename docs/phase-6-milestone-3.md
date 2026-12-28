@@ -5,6 +5,22 @@ Obsidian-style vault that you fill from brokerage newsletters: one note per trad
 ticker, one per theme. The research assistant and notebooks can search and cite these notes, always as **your notes**,
 never as brokerage research. Decision record: [ADR 0017](adr/0017-personal-notes-source.md).
 
+## Source of the notes
+
+The notes come from the [second-brain](https://github.com/PhucPhan11/second-brain) repository, folder
+[`invest/`](https://github.com/PhucPhan11/second-brain/tree/main/invest):
+
+```
+second-brain/invest --import-notes.mjs--> data/notes --Sync notes--> vault_notes --indexing--> knowledge_sources (NOTE)
+```
+
+- second-brain holds the originals. Correct a note there and import again; an edit in `data/notes` is overwritten.
+- The folder layout and the [note formats](#note-formats) below are a contract between the two repositories: change
+  `MarkdownNoteParser` or the import script together with second-brain's `CLAUDE.md`, which describes the same format.
+- second-brain reports new or changed notes with an issue in this repository, titled
+  "Knowledge update from second-brain (YYYY-MM-DD)". It lists file names and dates only, because this repository is
+  public. Close the issue after the import and sync.
+
 ## User flow
 
 1. **Copy the notes** into the notes folder (`INVESTARY_NOTES_ROOT`, dev default `data/notes`, git-ignored):

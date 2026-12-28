@@ -88,6 +88,11 @@ notebook ──▶ knowledge, research, document, email
   items are **derived**.
 - In development all local data lives in the git-ignored `data/` folder (`documents`, `emails`, `notes`, `tmp`, `backups`);
   the database stays in the Docker volume. Never commit, quote or graphify anything under `data/` (ADR 0015).
+- Personal notes come from the "invest" folder of the user's **second-brain** repository
+  (https://github.com/PhucPhan11/second-brain/tree/main/invest). That folder is the original; `data/notes` is a copy and
+  `vault_notes` is derived. Correct a note there, never in `data/notes` (the next import overwrites it). Only its daily,
+  tickers and themes folders are imported. An issue titled "Knowledge update from second-brain (…)" means there are new
+  notes to import.
 - Never put storage keys or file paths in API responses or error messages.
 - Research data copies values from the source and never invents them. A source rating such as
   "Chờ mua" is the brokerage's statement, not Investary advice.

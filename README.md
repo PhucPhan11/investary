@@ -518,6 +518,12 @@ Your own markdown notes, for example ones you keep in an Obsidian-style vault an
 <notes folder>/themes/<kebab-case>.md        one append-only file per sector or macro theme
 ```
 
+**Source:** the notes in this project come from the
+[second-brain](https://github.com/PhucPhan11/second-brain) repository, folder
+[`invest/`](https://github.com/PhucPhan11/second-brain/tree/main/invest). Only its `daily/`, `tickers/` and `themes/`
+folders are imported; `outlook/`, `reports/` and `data/` are not. Edit notes there, not in the copy. To refresh, pull
+second-brain, then follow steps 1 and 2 with its `invest` folder.
+
 1. Copy them into the notes folder (default `data/notes`, git-ignored). The script mirrors the three folders and shows
    what would change; `--yes` copies. Other files (`reports/index.md`, `data/*.csv`, hidden folders) are not copied.
 
