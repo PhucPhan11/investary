@@ -86,6 +86,8 @@ investary:
         domains: [vndirect.com.vn]
       - name: VCBS
         domains: [vcbs.com.vn]
+      - name: MBS
+        domains: [mbs.com.vn]
     # Stock recommendations page: a ticker counts as current when its newest recommendation is at most this many days old.
     recommendations:
       current-window-days: ${INVESTARY_RECOMMENDATIONS_WINDOW_DAYS:30}

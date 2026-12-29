@@ -62,7 +62,7 @@ export class ResearchAssistant {
   private readonly intelligence = inject(IntelligenceApiService);
   private readonly portfolioApi = inject(PortfolioApiService);
 
-  protected readonly brokerages = ['TCBS', 'SSI', 'VNDIRECT', 'VCBS'];
+  protected readonly brokerages = ['TCBS', 'SSI', 'VNDIRECT', 'VCBS', 'MBS'];
   protected readonly examples = [
     $localize`:@@researchAssistant.example1:What is TCBS recommending for SCS shares?`,
     $localize`:@@researchAssistant.example2:What are the main risks for SCS according to the latest report?`,

@@ -84,6 +84,13 @@ describe('ResearchAssistant', () => {
     radio.dispatchEvent(new Event('change'));
   }
 
+  it('offers the known brokerages in the filter', () => {
+    const el = render().nativeElement as HTMLElement;
+
+    const options = [...el.querySelectorAll<HTMLOptionElement>('#brokerage-options option')].map((option) => option.value);
+    expect(options).toEqual(['TCBS', 'SSI', 'VNDIRECT', 'VCBS', 'MBS']);
+  });
+
   it('never picks a portfolio when there are several', async () => {
     const fixture = render([portfolio('p1', 'Dài hạn'), portfolio('p2', 'Lướt sóng')]);
     const el = fixture.nativeElement as HTMLElement;

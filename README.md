@@ -284,9 +284,11 @@ Overrides are stored in `app_settings` and win until reset. Worker on/off switch
 configuration-only (ADR 0012).
 
 **Brokerages** are configured under `investary.research.brokerages` (defaults: TCBS `tcbs.com.vn`,
-SSI `ssi.com.vn`, VNDIRECT `vndirect.com.vn`, VCBS `vcbs.com.vn`). Their domains are used to:
+SSI `ssi.com.vn`, VNDIRECT `vndirect.com.vn`, VCBS `vcbs.com.vn`, MBS `mbs.com.vn`). Their domains are used to:
 - identify the brokerage from the sender's address
 - build the **download allowlist** (sub-domains included)
+
+MBS emails link to a web page, not to the PDF itself, so their reports are not downloaded: upload the PDF by hand.
 
 Download timeouts, redirects, retries and worker settings are under `investary.download.*`. Gmail endpoint
 URLs, timeouts, retries, the sync lock lease and the OAuth state TTL are under `investary.gmail.*`. Workflow
@@ -420,8 +422,8 @@ Nothing is downloaded automatically. A user picks a link, and
    (generate it with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`) into
    `infrastructure/.env` and restart the backend.
 3. Open **http://localhost:4200/automation** (use `localhost`, not `127.0.0.1`). Add a source per brokerage
-   (e.g. TCBS → `tcbs.com.vn`, SSI → `ssi.com.vn`, VNDIRECT → `vndirect.com.vn`, VCBS → `vcbs.com.vn`; these
-   are examples, not built in), then **Connect Gmail** and **Sync now**.
+   (e.g. TCBS → `tcbs.com.vn`, SSI → `ssi.com.vn`, VNDIRECT → `vndirect.com.vn`, VCBS → `vcbs.com.vn`,
+   MBS → `mbs.com.vn`; these are examples, not built in), then **Connect Gmail** and **Sync now**.
 
 - Only messages whose `From` address (never the display name) matches an enabled source are imported, through
   the Phase 2 import (same parser, original bytes, SHA-256 duplicates). Messages Gmail marks `dmarc=fail` are

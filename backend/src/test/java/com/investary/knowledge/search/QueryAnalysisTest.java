@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 class QueryAnalysisTest {
 
-    private static final List<String> BROKERAGES = List.of("TCBS", "SSI", "VNDIRECT", "VCBS");
+    private static final List<String> BROKERAGES = List.of("TCBS", "SSI", "VNDIRECT", "VCBS", "MBS");
 
     @Test
     void separatesBrokeragesFromTickers() {
@@ -16,6 +16,14 @@ class QueryAnalysisTest {
 
         assertThat(analysis.brokerages()).containsExactly("TCBS", "SSI");
         assertThat(analysis.tickers()).containsExactly("FPT");
+    }
+
+    @Test
+    void readsABrokerageThatIsAlsoATickerAsTheBrokerage() {
+        QueryAnalysis analysis = QueryAnalysis.of("MBS nhận định gì về PVT?", BROKERAGES);
+
+        assertThat(analysis.brokerages()).containsExactly("MBS");
+        assertThat(analysis.tickers()).containsExactly("PVT");
     }
 
     @Test
