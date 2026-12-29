@@ -166,6 +166,8 @@ Windows note: the default `JAVA_HOME` on this machine is JDK 17. Set JDK 21 firs
 - Testcontainers tests are **skipped, not failed**, without Docker. Read the surefire summary
   (`Skipped: 0`) before claiming the integration tests passed.
 - IntelliJ run configurations are in `.run/`.
+- CI (`.github/workflows/ci.yml`) runs the backend, frontend and harness checks on every push, on a clean Linux checkout,
+  and fails if a backend test is skipped. If you change a build, test or check command, change it there too.
 
 ## Rules for changes
 
@@ -307,3 +309,4 @@ Windows note: the default `JAVA_HOME` on this machine is JDK 17. Set JDK 21 firs
 - Translated `ng-container` messages losing the space between them → `docs/failures/0013-angular-i18n-lost-space.md`
 - Git Bash crash dumps (`bash.exe.stackdump`) failing the harness → `docs/failures/0014-git-bash-stackdump.md`
 - Per-row lookups in list views (N+1) and search waiting on a down embedding model → `docs/failures/0015-n-plus-one-job-history.md`
+- Checks that only pass on the development machine (file modes, build output) → `docs/failures/0016-checks-that-only-pass-locally.md`

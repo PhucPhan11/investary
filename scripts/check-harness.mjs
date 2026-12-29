@@ -25,6 +25,9 @@ const FIXTURE_DIR = 'backend/src/test/resources/eml/';
 const AGENT_DOCS = ['AGENTS.md', 'CLAUDE.md', 'backend/CLAUDE.md', 'frontend/CLAUDE.md'];
 // Where short paths in agent docs may be rooted, besides the doc's own folder and the repo root.
 const SOURCE_ROOTS = ['backend/src/main/java/com/investary', 'backend/src/test/java/com/investary', 'frontend/src/app'];
+// Local data and build output: git-ignored, so absent from a clean checkout (CI). Keep this an explicit list; asking git
+// would also excuse wrong paths, because the "storage/" ignore rule matches at any depth.
+const UNTRACKED_DIRS = ['data/', 'backend/target/', 'frontend/coverage/', 'frontend/dist/'];
 
 const problems = [];
 const warnings = [];
@@ -150,7 +153,7 @@ function checkDocsDrift() {
   }
 }
 
-/** A repo-relative file or folder path; commands, URLs, globs, placeholders, git-ignored env files and data/ are skipped. */
+/** A repo-relative file or folder path; commands, URLs, globs, placeholders, env files and UNTRACKED_DIRS are skipped. */
 function isCheckablePath(token) {
   return (
     token.includes('/') &&
@@ -160,7 +163,7 @@ function isCheckablePath(token) {
     !token.startsWith('./') &&
     !token.startsWith('-') &&
     !token.endsWith('.env') &&
-    !token.startsWith('data/')
+    !UNTRACKED_DIRS.some((dir) => token.startsWith(dir))
   );
 }
 
