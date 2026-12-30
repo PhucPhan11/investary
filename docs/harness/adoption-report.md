@@ -54,8 +54,8 @@ framework pitfalls found during Phase 1–2 existed only in session transcripts.
 
 ## Assumptions and follow-up
 
-- There is no CI and no git remote yet. When one is added, run `./mvnw verify`, `npm test -- --watch=false`,
-  `npm run build` and `node scripts/check-harness.mjs` in a workflow.
+- Done since: `.github/workflows/ci.yml` runs `./mvnw verify`, `npm test -- --watch=false`, `npm run build` and
+  `node scripts/check-harness.mjs` on every push. There was no CI or git remote when this report was written.
 - Whether Claude Code loads `CLAUDE.md` (and `AGENTS.md` through `@AGENTS.md`) in a new session has
   to be confirmed by starting one; it could not be tested from this session.
 - The docs-drift check only verifies backtick paths that contain `/`. Prose claims about behaviour are

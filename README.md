@@ -1,5 +1,7 @@
 # Investary
 
+[![CI](https://github.com/PhucPhan11/investary/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/PhucPhan11/investary/actions/workflows/ci.yml)
+
 Personal, AI-ready investment research assistant.
 
 - **Phase 1:** a modular-monolith Spring Boot backend, an Angular frontend and PostgreSQL, with
@@ -712,6 +714,11 @@ cd frontend && npm run build
 Coverage: `./mvnw verify` also writes a JaCoCo report to `backend/target/site/jacoco/` (`index.html`, `jacoco.csv`);
 `npm run test:coverage` writes the Vitest (v8) report to `frontend/coverage/` (HTML, lcov, summary). Both folders are
 git-ignored. Run them one after the other: the frontend coverage workers can be killed when memory is short.
+
+**CI:** GitHub Actions (`.github/workflows/ci.yml`) runs on every push to any branch, and by hand from the Actions tab.
+Three jobs run on a clean Linux machine: `backend` (`./mvnw verify`, and it fails if any test was skipped), `frontend`
+(`npm ci`, tests, and the `vi` and `en` builds) and `harness` (`node scripts/check-harness.mjs`). It needs no secrets. When
+the backend job fails, its test reports are attached to the run as `surefire-reports`.
 
 | Area | Suites |
 |------|--------|
